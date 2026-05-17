@@ -1,0 +1,99 @@
+<stdin>:7: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+========================================================================
+TBH.8 — Generación fixture extractor_febrero_golden.json
+========================================================================
+Timestamp: 2026-05-17T03:04:57.170571Z
+Decisión:  D-hard-1 (plan@0.1.5 §7.11)
+Source:    examples/visa/Febrero2026.pdf (PDF real BCP Visa Febrero 2026)
+Tool:      backend/src/workflows/monthly_analysis/extractor.py:extract()
+Modo:      Determinístico (pdfplumber + regex, sin LLM)
+
+Header:
+  card_last4                     = 7703
+  period_start                   = 2026-01-26
+  period_end                     = 2026-02-25
+  payment_due_date               = 2026-03-23
+  linea_credito_soles            = 20700
+  linea_utilizada_soles          = 3089.23
+  credito_disponible_soles       = 17610.77
+  pago_minimo_soles              = 38.41
+  pago_minimo_usd                = 23.05
+  pago_total_soles               = 1095.10
+
+Transacciones totales: 36
+  Por currency: PEN=29, USD=7
+  Por tipo:     PAGO=2, CONSUMO=34
+
+Validación contra mandato (punto 3 del usuario):
+  - Esperado: 36 transacciones totales       → Actual: 36  ✓
+  - Esperado: 29 PEN + 7 USD                 → Actual: 29 PEN + 7 USD  ✓
+
+Listado completo de descripciones raw:
+#   fproc       tipo     cur        monto  desc
+0   2026-01-26  CONSUMO  PEN        14.82  SUPERM METRO HUAYLAS LIMA PE
+1   2026-01-27  CONSUMO  PEN        24.00  GALAX MARKET Chorrillos PE
+2   2026-01-28  CONSUMO  PEN       350.42  133 PVEA GUARDIA CIVIL LIMA PE
+3   2026-01-28  CONSUMO  PEN         9.20  MF I 11 REAL GUARDIA C LIMA PE
+4   2026-01-30  CONSUMO  PEN        28.00  SUPERM METRO HUAYLAS LIMA PE
+5   2026-02-02  CONSUMO  PEN        24.00  GALAX MARKET Chorrillos PE
+6   2026-02-02  CONSUMO  PEN       109.90  SMARTFIT FAISANES LIMA PE
+7   2026-02-02  CONSUMO  PEN        17.60  MFAG62 MATELLINI 2 LIMA PE
+8   2026-02-02  CONSUMO  PEN       111.38  Smart Fit Peru MIRAFLORES PE
+9   2026-02-04  CONSUMO  PEN        24.00  GALAX MARKET Chorrillos PE
+10  2026-02-09  CONSUMO  PEN        35.00  CHORIILLOS SALUD LIMA PE
+11  2026-02-09  CONSUMO  PEN       165.00  IZI*CHORRISALUD LIMA PE
+12  2026-02-09  CONSUMO  PEN        54.80  FERREINKA Chorrillos PE
+13  2026-02-09  CONSUMO  PEN       156.80  MFAA07 HUAYLAS METRO LIMA PE
+14  2026-02-10  CONSUMO  PEN        48.00  GALAX MARKET Chorrillos PE
+15  2026-02-13  PAGO     PEN     -3173.00  PAGO BANCA MOVIL
+16  2026-02-16  CONSUMO  PEN        80.00  IZI*MERCADO SANTA MARI LIMA PE
+17  2026-02-16  CONSUMO  PEN       199.50  MFAE01 GUARDIA PERUANA LIMA PE
+18  2026-02-17  CONSUMO  PEN        20.00  VIA MIX CHORRILLOS LIMA PE
+19  2026-02-19  CONSUMO  PEN       172.60  MFAA07 HUAYLAS METRO LIMA PE
+20  2026-02-20  CONSUMO  PEN        67.60  FERREINKA Chorrillos PE
+21  2026-02-20  CONSUMO  PEN        24.00  GALAX MARKET Chorrillos PE
+22  2026-02-23  CONSUMO  PEN       194.80  PROMART LA CAMPI A LIMA PE
+23  2026-02-24  CONSUMO  PEN        26.00  HOSP LA SOLIDARIDAD CH LIMA PE
+24  2026-02-24  CONSUMO  PEN        60.50  HOSP LA SOLIDARIDAD CH LIMA PE
+25  2026-02-24  CONSUMO  PEN        81.80  POLICLINICO SISOL CHOR LIMA PE
+26  2026-02-25  CONSUMO  PEN        24.70  133 PVEA GUARDIA CIVIL LIMA PE
+27  2026-02-25  CONSUMO  PEN       111.32  SMARTFIT GUARDIA CIVIL LIMA PE
+28  2026-02-25  CONSUMO  PEN        24.00  GALAX MARKET Chorrillos PE
+29  2026-01-26  CONSUMO  USD       191.00  RIMAC REC VH USD LIMA PE
+30  2026-02-02  CONSUMO  USD        16.22  NETFLIX.COM 866-579-7172 CA
+31  2026-02-02  CONSUMO  USD        20.63  APPLE.COM/BILL 866-712-7753 CA
+32  2026-02-04  CONSUMO  USD        13.15  APPLE.COM/BILL 866-712-7753 CA
+33  2026-02-19  CONSUMO  USD        53.88  AIRBNB * HM8BTQ28S5 511-708-9777 GB
+34  2026-02-23  PAGO     USD       -10.00  PAGO A CTA/C.MEN
+35  2026-02-25  CONSUMO  USD       191.00  RIMAC REC VH USD LIMA PE
+
+Distinct merchant raw descriptions (counted):
+  6× GALAX MARKET Chorrillos PE  ← recurrent
+  2× SUPERM METRO HUAYLAS LIMA PE  ← recurrent
+  2× 133 PVEA GUARDIA CIVIL LIMA PE  ← recurrent
+  2× FERREINKA Chorrillos PE  ← recurrent
+  2× MFAA07 HUAYLAS METRO LIMA PE  ← recurrent
+  2× HOSP LA SOLIDARIDAD CH LIMA PE  ← recurrent
+  2× RIMAC REC VH USD LIMA PE  ← recurrent
+  2× APPLE.COM/BILL 866-712-7753 CA  ← recurrent
+  1× MF I 11 REAL GUARDIA C LIMA PE
+  1× SMARTFIT FAISANES LIMA PE
+  1× MFAG62 MATELLINI 2 LIMA PE
+  1× Smart Fit Peru MIRAFLORES PE
+  1× CHORIILLOS SALUD LIMA PE
+  1× IZI*CHORRISALUD LIMA PE
+  1× PAGO BANCA MOVIL
+  1× IZI*MERCADO SANTA MARI LIMA PE
+  1× MFAE01 GUARDIA PERUANA LIMA PE
+  1× VIA MIX CHORRILLOS LIMA PE
+  1× PROMART LA CAMPI A LIMA PE
+  1× POLICLINICO SISOL CHOR LIMA PE
+  1× SMARTFIT GUARDIA CIVIL LIMA PE
+  1× NETFLIX.COM 866-579-7172 CA
+  1× AIRBNB * HM8BTQ28S5 511-708-9777 GB
+  1× PAGO A CTA/C.MEN
+
+Reglas aplicadas:
+  - Fixture es input al Categorizer LLM (no contiene expected categorization).
+  - Los expected.* se curan separadamente en categorizer_benchmark_febrero.json (TBH.10).
+  - Se cumple 'no inventar datos' (mandato): todos los campos raw vienen del PDF.

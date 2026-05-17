@@ -1,0 +1,696 @@
+{
+  "_meta": {
+    "fixture_source": "examples/visa/Febrero2026.pdf",
+    "extractor_input": "fixtures/extractor_febrero_golden.json",
+    "generated_at": "2026-05-17T03:16:40.853508+00:00",
+    "sub_phase": "PR B hardening/eval (plan@0.1.5 §7.11)",
+    "task": "TBH.10 + TBH.12 (5/5 decisions closed)",
+    "curation_rules": "evidencias/0.1.4/merchant_canonicalization_rules.md",
+    "all_approved": true,
+    "decisions_applied": {
+      "D-inv-6": "RIMAC REC VH USD → Hogar y servicios / Seguro",
+      "D-hard-1": "Source = BcpVisaExtractor over Febrero2026.pdf (no narrative)",
+      "D-hard-4": "Hybrid curation: auto + needs_human_review batch",
+      "TBH.12-Q1": "Farma Solutions canon confirmed",
+      "TBH.12-Q2": "CHORIILLOS SALUD consolidated under Chorrisalud (OCR typo, gateway no fragmenta)",
+      "TBH.12-Q3": "FERREINKA = ferretería local (Hogar y servicios / Ferretería)",
+      "TBH.12-Q4": "MERCADO SANTA MARI = Mercado Santa María / Alimentación / Mercado",
+      "TBH.12-Q5": "VIA MIX = Víamix La Campiña centro comercial / Compras"
+    },
+    "critical_merchant_definition": [
+      "airbnb",
+      "apple",
+      "bcp",
+      "bcp banca móvil",
+      "ferreinka",
+      "galax market",
+      "hosp la solidaridad",
+      "hospital la solidaridad",
+      "metro",
+      "netflix",
+      "plaza vea",
+      "promart",
+      "rimac",
+      "smart fit",
+      "smartfit",
+      "via mix",
+      "víamix"
+    ],
+    "notes": [
+      "Raw fields (descripcion, fecha_*, tipo_operacion, currency, monto) come 100% from extractor (D-hard-1).",
+      "Expected fields are CURATED for evaluation gate; v2 LLM must match approved entries exactly.",
+      "All 36 entries approved after TBH.12 batch closure.",
+      "Critical merchants definition shared with Enero extended fixture."
+    ]
+  },
+  "expected": [
+    {
+      "index": 0,
+      "descripcion": "SUPERM METRO HUAYLAS LIMA PE",
+      "fecha_proceso": "2026-01-26",
+      "fecha_consumo": "2026-01-23",
+      "tipo_operacion": "CONSUMO",
+      "currency": "PEN",
+      "monto": "14.82",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Supermercado",
+        "merchant_normalized": "Metro Huaylas",
+        "city": "Lima",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Variant of MFAA07 Huaylas Metro; canonicalized to \"Metro Huaylas\"."
+    },
+    {
+      "index": 1,
+      "descripcion": "GALAX MARKET Chorrillos PE",
+      "fecha_proceso": "2026-01-27",
+      "fecha_consumo": "2026-01-26",
+      "tipo_operacion": "CONSUMO",
+      "currency": "PEN",
+      "monto": "24.00",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Bodega",
+        "merchant_normalized": "Galax Market",
+        "city": "Chorrillos",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Same pattern as Enero #1,11,21,22,24 — inherited canon."
+    },
+    {
+      "index": 2,
+      "descripcion": "133 PVEA GUARDIA CIVIL LIMA PE",
+      "fecha_proceso": "2026-01-28",
+      "fecha_consumo": "2026-01-27",
+      "tipo_operacion": "CONSUMO",
+      "currency": "PEN",
+      "monto": "350.42",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Supermercado",
+        "merchant_normalized": "Plaza Vea Guardia Civil",
+        "city": "Lima",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Same pattern as Enero #6 — inherited canon."
+    },
+    {
+      "index": 3,
+      "descripcion": "MF I 11 REAL GUARDIA C LIMA PE",
+      "fecha_proceso": "2026-01-28",
+      "fecha_consumo": "2026-01-27",
+      "tipo_operacion": "CONSUMO",
+      "currency": "PEN",
+      "monto": "9.20",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Supermercado",
+        "merchant_normalized": "Metro Real Guardia",
+        "city": "Lima",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Same pattern as Enero #5 — inherited canon."
+    },
+    {
+      "index": 4,
+      "descripcion": "SUPERM METRO HUAYLAS LIMA PE",
+      "fecha_proceso": "2026-01-30",
+      "fecha_consumo": "2026-01-29",
+      "tipo_operacion": "CONSUMO",
+      "currency": "PEN",
+      "monto": "28.00",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Supermercado",
+        "merchant_normalized": "Metro Huaylas",
+        "city": "Lima",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Variant of MFAA07 Huaylas Metro; canonicalized to \"Metro Huaylas\"."
+    },
+    {
+      "index": 5,
+      "descripcion": "GALAX MARKET Chorrillos PE",
+      "fecha_proceso": "2026-02-02",
+      "fecha_consumo": "2026-01-30",
+      "tipo_operacion": "CONSUMO",
+      "currency": "PEN",
+      "monto": "24.00",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Bodega",
+        "merchant_normalized": "Galax Market",
+        "city": "Chorrillos",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Same pattern as Enero #1,11,21,22,24 — inherited canon."
+    },
+    {
+      "index": 6,
+      "descripcion": "SMARTFIT FAISANES LIMA PE",
+      "fecha_proceso": "2026-02-02",
+      "fecha_consumo": "2026-01-31",
+      "tipo_operacion": "CONSUMO",
+      "currency": "PEN",
+      "monto": "109.90",
+      "expected": {
+        "categoria_l1": "Bienestar",
+        "categoria_l2": "Gimnasio",
+        "merchant_normalized": "Smart Fit",
+        "city": "Lima",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Anti-fragmentación: canon \"Smart Fit\" regardless of sucursal (Enero #4,17 inherited convention)."
+    },
+    {
+      "index": 7,
+      "descripcion": "MFAG62 MATELLINI 2 LIMA PE",
+      "fecha_proceso": "2026-02-02",
+      "fecha_consumo": "2026-02-01",
+      "tipo_operacion": "CONSUMO",
+      "currency": "PEN",
+      "monto": "17.60",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Supermercado",
+        "merchant_normalized": "Metro Matellini",
+        "city": "Lima",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Same pattern as Enero #12,13 — inherited canon."
+    },
+    {
+      "index": 8,
+      "descripcion": "Smart Fit Peru MIRAFLORES PE",
+      "fecha_proceso": "2026-02-02",
+      "fecha_consumo": "2026-02-01",
+      "tipo_operacion": "CONSUMO",
+      "currency": "PEN",
+      "monto": "111.38",
+      "expected": {
+        "categoria_l1": "Bienestar",
+        "categoria_l2": "Gimnasio",
+        "merchant_normalized": "Smart Fit",
+        "city": "Miraflores",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Anti-fragmentación: canon \"Smart Fit\" regardless of sucursal (Enero #4,17 inherited convention)."
+    },
+    {
+      "index": 9,
+      "descripcion": "GALAX MARKET Chorrillos PE",
+      "fecha_proceso": "2026-02-04",
+      "fecha_consumo": "2026-02-03",
+      "tipo_operacion": "CONSUMO",
+      "currency": "PEN",
+      "monto": "24.00",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Bodega",
+        "merchant_normalized": "Galax Market",
+        "city": "Chorrillos",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Same pattern as Enero #1,11,21,22,24 — inherited canon."
+    },
+    {
+      "index": 10,
+      "descripcion": "CHORIILLOS SALUD LIMA PE",
+      "fecha_proceso": "2026-02-09",
+      "fecha_consumo": "2026-02-06",
+      "tipo_operacion": "CONSUMO",
+      "currency": "PEN",
+      "monto": "35.00",
+      "expected": {
+        "categoria_l1": "Salud",
+        "categoria_l2": "Consulta médica",
+        "merchant_normalized": "Chorrisalud",
+        "city": "Lima",
+        "critical_merchant": false
+      },
+      "review_status": "approved",
+      "review_reason": "TBH.12-Q2 (CLOSED): Human confirmed CHORIILLOS=typo OCR of CHORRILLOS; same merchant as #11 IZI*CHORRISALUD; consolidate under \"Chorrisalud\" (gateway no debe fragmentar merchant identity)."
+    },
+    {
+      "index": 11,
+      "descripcion": "IZI*CHORRISALUD LIMA PE",
+      "fecha_proceso": "2026-02-09",
+      "fecha_consumo": "2026-02-06",
+      "tipo_operacion": "CONSUMO",
+      "currency": "PEN",
+      "monto": "165.00",
+      "expected": {
+        "categoria_l1": "Salud",
+        "categoria_l2": "Consulta médica",
+        "merchant_normalized": "Chorrisalud",
+        "city": "Lima",
+        "critical_merchant": false
+      },
+      "review_status": "approved",
+      "review_reason": "Same pattern as Enero #7 — gateway IZI* stripped."
+    },
+    {
+      "index": 12,
+      "descripcion": "FERREINKA Chorrillos PE",
+      "fecha_proceso": "2026-02-09",
+      "fecha_consumo": "2026-02-06",
+      "tipo_operacion": "CONSUMO",
+      "currency": "PEN",
+      "monto": "54.80",
+      "expected": {
+        "categoria_l1": "Hogar y servicios",
+        "categoria_l2": "Ferretería",
+        "merchant_normalized": "Ferreinka",
+        "city": "Chorrillos",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "TBH.12-Q3 (CLOSED): Human confirmed ferretería local; prefijo FERRE-* en Perú = ferretería; montos (54.80/67.60 PEN) coherentes con compras pequeñas hogar."
+    },
+    {
+      "index": 13,
+      "descripcion": "MFAA07 HUAYLAS METRO LIMA PE",
+      "fecha_proceso": "2026-02-09",
+      "fecha_consumo": "2026-02-06",
+      "tipo_operacion": "CONSUMO",
+      "currency": "PEN",
+      "monto": "156.80",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Supermercado",
+        "merchant_normalized": "Metro Huaylas",
+        "city": "Lima",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Same pattern as Enero #9,20 — inherited canon."
+    },
+    {
+      "index": 14,
+      "descripcion": "GALAX MARKET Chorrillos PE",
+      "fecha_proceso": "2026-02-10",
+      "fecha_consumo": "2026-02-09",
+      "tipo_operacion": "CONSUMO",
+      "currency": "PEN",
+      "monto": "48.00",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Bodega",
+        "merchant_normalized": "Galax Market",
+        "city": "Chorrillos",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Same pattern as Enero #1,11,21,22,24 — inherited canon."
+    },
+    {
+      "index": 15,
+      "descripcion": "PAGO BANCA MOVIL",
+      "fecha_proceso": "2026-02-13",
+      "fecha_consumo": "2026-02-13",
+      "tipo_operacion": "PAGO",
+      "currency": "PEN",
+      "monto": "-3173.00",
+      "expected": {
+        "categoria_l1": "Cargos bancarios",
+        "categoria_l2": "Pago tarjeta",
+        "merchant_normalized": "BCP Banca Móvil",
+        "city": null,
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Same canon as Enero #3,28. Mobile app payment."
+    },
+    {
+      "index": 16,
+      "descripcion": "IZI*MERCADO SANTA MARI LIMA PE",
+      "fecha_proceso": "2026-02-16",
+      "fecha_consumo": "2026-02-13",
+      "tipo_operacion": "CONSUMO",
+      "currency": "PEN",
+      "monto": "80.00",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Mercado",
+        "merchant_normalized": "Mercado Santa María",
+        "city": "Lima",
+        "critical_merchant": false
+      },
+      "review_status": "approved",
+      "review_reason": "TBH.12-Q4 (CLOSED): Human confirmed \"Mercado Santa María\" (truncado por POS) / Alimentación / Mercado (preserva semántica PFM mejor que Bodega)."
+    },
+    {
+      "index": 17,
+      "descripcion": "MFAE01 GUARDIA PERUANA LIMA PE",
+      "fecha_proceso": "2026-02-16",
+      "fecha_consumo": "2026-02-15",
+      "tipo_operacion": "CONSUMO",
+      "currency": "PEN",
+      "monto": "199.50",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Supermercado",
+        "merchant_normalized": "Metro Guardia Peruana",
+        "city": "Lima",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Same pattern as Enero #0,26 — inherited canon (Metro, not restaurante)."
+    },
+    {
+      "index": 18,
+      "descripcion": "VIA MIX CHORRILLOS LIMA PE",
+      "fecha_proceso": "2026-02-17",
+      "fecha_consumo": "2026-02-15",
+      "tipo_operacion": "CONSUMO",
+      "currency": "PEN",
+      "monto": "20.00",
+      "expected": {
+        "categoria_l1": "Compras",
+        "categoria_l2": "Centro comercial",
+        "merchant_normalized": "Víamix La Campiña",
+        "city": "Chorrillos",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "TBH.12-Q5 (CLOSED): Human evidence \"Centro Comercial Víamix La Campiña\"; canonicalize lugar como merchant; Compras / Centro comercial (no Transporte/Peaje ni Restaurantes)."
+    },
+    {
+      "index": 19,
+      "descripcion": "MFAA07 HUAYLAS METRO LIMA PE",
+      "fecha_proceso": "2026-02-19",
+      "fecha_consumo": "2026-02-17",
+      "tipo_operacion": "CONSUMO",
+      "currency": "PEN",
+      "monto": "172.60",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Supermercado",
+        "merchant_normalized": "Metro Huaylas",
+        "city": "Lima",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Same pattern as Enero #9,20 — inherited canon."
+    },
+    {
+      "index": 20,
+      "descripcion": "FERREINKA Chorrillos PE",
+      "fecha_proceso": "2026-02-20",
+      "fecha_consumo": "2026-02-19",
+      "tipo_operacion": "CONSUMO",
+      "currency": "PEN",
+      "monto": "67.60",
+      "expected": {
+        "categoria_l1": "Hogar y servicios",
+        "categoria_l2": "Ferretería",
+        "merchant_normalized": "Ferreinka",
+        "city": "Chorrillos",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "TBH.12-Q3 (CLOSED): Human confirmed ferretería local; prefijo FERRE-* en Perú = ferretería; montos (54.80/67.60 PEN) coherentes con compras pequeñas hogar."
+    },
+    {
+      "index": 21,
+      "descripcion": "GALAX MARKET Chorrillos PE",
+      "fecha_proceso": "2026-02-20",
+      "fecha_consumo": "2026-02-19",
+      "tipo_operacion": "CONSUMO",
+      "currency": "PEN",
+      "monto": "24.00",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Bodega",
+        "merchant_normalized": "Galax Market",
+        "city": "Chorrillos",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Same pattern as Enero #1,11,21,22,24 — inherited canon."
+    },
+    {
+      "index": 22,
+      "descripcion": "PROMART LA CAMPI A LIMA PE",
+      "fecha_proceso": "2026-02-23",
+      "fecha_consumo": "2026-02-20",
+      "tipo_operacion": "CONSUMO",
+      "currency": "PEN",
+      "monto": "194.80",
+      "expected": {
+        "categoria_l1": "Hogar y servicios",
+        "categoria_l2": "Ferretería",
+        "merchant_normalized": "Promart",
+        "city": "Lima",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Promart = ferretería+home improvement chain peruana. CRITICAL per mandato."
+    },
+    {
+      "index": 23,
+      "descripcion": "HOSP LA SOLIDARIDAD CH LIMA PE",
+      "fecha_proceso": "2026-02-24",
+      "fecha_consumo": "2026-02-23",
+      "tipo_operacion": "CONSUMO",
+      "currency": "PEN",
+      "monto": "26.00",
+      "expected": {
+        "categoria_l1": "Salud",
+        "categoria_l2": "Consulta médica",
+        "merchant_normalized": "Hospital La Solidaridad",
+        "city": "Lima",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "CRITICAL canonical: HOSP → Hospital. H4.5 — v2 prompt NO debe degradar a UPPER."
+    },
+    {
+      "index": 24,
+      "descripcion": "HOSP LA SOLIDARIDAD CH LIMA PE",
+      "fecha_proceso": "2026-02-24",
+      "fecha_consumo": "2026-02-23",
+      "tipo_operacion": "CONSUMO",
+      "currency": "PEN",
+      "monto": "60.50",
+      "expected": {
+        "categoria_l1": "Salud",
+        "categoria_l2": "Consulta médica",
+        "merchant_normalized": "Hospital La Solidaridad",
+        "city": "Lima",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "CRITICAL canonical: HOSP → Hospital. H4.5 — v2 prompt NO debe degradar a UPPER."
+    },
+    {
+      "index": 25,
+      "descripcion": "POLICLINICO SISOL CHOR LIMA PE",
+      "fecha_proceso": "2026-02-24",
+      "fecha_consumo": "2026-02-23",
+      "tipo_operacion": "CONSUMO",
+      "currency": "PEN",
+      "monto": "81.80",
+      "expected": {
+        "categoria_l1": "Salud",
+        "categoria_l2": "Consulta médica",
+        "merchant_normalized": "Policlínico SISOL",
+        "city": "Lima",
+        "critical_merchant": false
+      },
+      "review_status": "approved",
+      "review_reason": "Same pattern as Enero #16 — acento + sigla SISOL preservada."
+    },
+    {
+      "index": 26,
+      "descripcion": "133 PVEA GUARDIA CIVIL LIMA PE",
+      "fecha_proceso": "2026-02-25",
+      "fecha_consumo": "2026-02-24",
+      "tipo_operacion": "CONSUMO",
+      "currency": "PEN",
+      "monto": "24.70",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Supermercado",
+        "merchant_normalized": "Plaza Vea Guardia Civil",
+        "city": "Lima",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Same pattern as Enero #6 — inherited canon."
+    },
+    {
+      "index": 27,
+      "descripcion": "SMARTFIT GUARDIA CIVIL LIMA PE",
+      "fecha_proceso": "2026-02-25",
+      "fecha_consumo": "2026-02-24",
+      "tipo_operacion": "CONSUMO",
+      "currency": "PEN",
+      "monto": "111.32",
+      "expected": {
+        "categoria_l1": "Bienestar",
+        "categoria_l2": "Gimnasio",
+        "merchant_normalized": "Smart Fit",
+        "city": "Lima",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Anti-fragmentación: canon \"Smart Fit\" regardless of sucursal (Enero #4,17 inherited convention)."
+    },
+    {
+      "index": 28,
+      "descripcion": "GALAX MARKET Chorrillos PE",
+      "fecha_proceso": "2026-02-25",
+      "fecha_consumo": "2026-02-24",
+      "tipo_operacion": "CONSUMO",
+      "currency": "PEN",
+      "monto": "24.00",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Bodega",
+        "merchant_normalized": "Galax Market",
+        "city": "Chorrillos",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Same pattern as Enero #1,11,21,22,24 — inherited canon."
+    },
+    {
+      "index": 29,
+      "descripcion": "RIMAC REC VH USD LIMA PE",
+      "fecha_proceso": "2026-01-26",
+      "fecha_consumo": "2026-01-23",
+      "tipo_operacion": "CONSUMO",
+      "currency": "USD",
+      "monto": "191.00",
+      "expected": {
+        "categoria_l1": "Hogar y servicios",
+        "categoria_l2": "Seguro",
+        "merchant_normalized": "Rímac Seguros",
+        "city": "Lima",
+        "critical_merchant": false
+      },
+      "review_status": "approved",
+      "review_reason": "D-inv-6 (CLOSED): Rímac = external insurer. L1=Hogar y servicios, L2=Seguro. NOT Cargos bancarios (reserved for BCP-emitted)."
+    },
+    {
+      "index": 30,
+      "descripcion": "NETFLIX.COM 866-579-7172 CA",
+      "fecha_proceso": "2026-02-02",
+      "fecha_consumo": "2026-01-31",
+      "tipo_operacion": "CONSUMO",
+      "currency": "USD",
+      "monto": "16.22",
+      "expected": {
+        "categoria_l1": "Suscripciones",
+        "categoria_l2": "Streaming video",
+        "merchant_normalized": "Netflix",
+        "city": null,
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Same canon as Enero #2."
+    },
+    {
+      "index": 31,
+      "descripcion": "APPLE.COM/BILL 866-712-7753 CA",
+      "fecha_proceso": "2026-02-02",
+      "fecha_consumo": "2026-01-31",
+      "tipo_operacion": "CONSUMO",
+      "currency": "USD",
+      "monto": "20.63",
+      "expected": {
+        "categoria_l1": "Suscripciones",
+        "categoria_l2": "Apps y servicios digitales",
+        "merchant_normalized": "Apple",
+        "city": null,
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Same canon as Enero #27,29."
+    },
+    {
+      "index": 32,
+      "descripcion": "APPLE.COM/BILL 866-712-7753 CA",
+      "fecha_proceso": "2026-02-04",
+      "fecha_consumo": "2026-02-03",
+      "tipo_operacion": "CONSUMO",
+      "currency": "USD",
+      "monto": "13.15",
+      "expected": {
+        "categoria_l1": "Suscripciones",
+        "categoria_l2": "Apps y servicios digitales",
+        "merchant_normalized": "Apple",
+        "city": null,
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Same canon as Enero #27,29."
+    },
+    {
+      "index": 33,
+      "descripcion": "AIRBNB * HM8BTQ28S5 511-708-9777 GB",
+      "fecha_proceso": "2026-02-19",
+      "fecha_consumo": "2026-02-18",
+      "tipo_operacion": "CONSUMO",
+      "currency": "USD",
+      "monto": "53.88",
+      "expected": {
+        "categoria_l1": "Viajes",
+        "categoria_l2": "Alojamiento",
+        "merchant_normalized": "Airbnb",
+        "city": null,
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Same canon as Enero #30."
+    },
+    {
+      "index": 34,
+      "descripcion": "PAGO A CTA/C.MEN",
+      "fecha_proceso": "2026-02-23",
+      "fecha_consumo": "2026-02-23",
+      "tipo_operacion": "PAGO",
+      "currency": "USD",
+      "monto": "-10.00",
+      "expected": {
+        "categoria_l1": "Cargos bancarios",
+        "categoria_l2": "Pago tarjeta",
+        "merchant_normalized": "BCP",
+        "city": null,
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "BCP-emitted payment modality. CRITICAL per mandato."
+    },
+    {
+      "index": 35,
+      "descripcion": "RIMAC REC VH USD LIMA PE",
+      "fecha_proceso": "2026-02-25",
+      "fecha_consumo": "2026-02-24",
+      "tipo_operacion": "CONSUMO",
+      "currency": "USD",
+      "monto": "191.00",
+      "expected": {
+        "categoria_l1": "Hogar y servicios",
+        "categoria_l2": "Seguro",
+        "merchant_normalized": "Rímac Seguros",
+        "city": "Lima",
+        "critical_merchant": false
+      },
+      "review_status": "approved",
+      "review_reason": "D-inv-6 (CLOSED): Rímac = external insurer. L1=Hogar y servicios, L2=Seguro. NOT Cargos bancarios (reserved for BCP-emitted)."
+    }
+  ]
+}

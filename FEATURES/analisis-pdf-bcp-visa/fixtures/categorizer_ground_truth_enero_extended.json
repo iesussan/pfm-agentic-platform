@@ -1,0 +1,445 @@
+{
+  "_meta": {
+    "fixture_source": "examples/visa/Enero2026.PDF.pdf",
+    "extends": "categorizer_ground_truth.json (Enero 31 tx, human-curated)",
+    "generated_at": "2026-05-17T03:16:40.853508+00:00",
+    "sub_phase": "PR B hardening/eval (plan@0.1.5 §7.11)",
+    "task": "TBH.9 + TBH.12 (5/5 decisions closed)",
+    "curation_rules": "evidencias/0.1.4/merchant_canonicalization_rules.md",
+    "all_approved": true,
+    "review_status_legend": {
+      "approved": "Ready to gate against"
+    },
+    "critical_merchant_definition": [
+      "airbnb",
+      "apple",
+      "bcp",
+      "bcp banca móvil",
+      "ferreinka",
+      "galax market",
+      "hosp la solidaridad",
+      "hospital la solidaridad",
+      "metro",
+      "netflix",
+      "plaza vea",
+      "promart",
+      "rimac",
+      "smart fit",
+      "smartfit",
+      "via mix",
+      "víamix"
+    ],
+    "notes": [
+      "L1 enum from models.CategoriaL1 (13 valores fijos).",
+      "Metro uses sufijo de sucursal; Smart Fit no (anti-fragmentación inherited).",
+      "HOSP LA SOLIDARIDAD → Hospital La Solidaridad expandido (regla §1.3); v2 NO debe degradar a UPPER (H4.5).",
+      "Gateways stripped: EBN*NETFLIX → Netflix, IZI*CHORRISALUD → Chorrisalud.",
+      "TBH.12-Q1 (CLOSED): Farma Solutions canon confirmed."
+    ]
+  },
+  "expected": [
+    {
+      "index": 0,
+      "descripcion": "MFAE01 GUARDIA PERUANA LIMA PE",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Supermercado",
+        "merchant_normalized": "Metro Guardia Peruana",
+        "city": "Lima",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    },
+    {
+      "index": 1,
+      "descripcion": "GALAX MARKET Chorrillos PE",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Bodega",
+        "merchant_normalized": "Galax Market",
+        "city": "Chorrillos",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    },
+    {
+      "index": 2,
+      "descripcion": "EBN*NETFLIX LIMA PE",
+      "expected": {
+        "categoria_l1": "Suscripciones",
+        "categoria_l2": "Streaming video",
+        "merchant_normalized": "Netflix",
+        "city": "Lima",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    },
+    {
+      "index": 3,
+      "descripcion": "PAGO BANCA MOVIL",
+      "expected": {
+        "categoria_l1": "Cargos bancarios",
+        "categoria_l2": "Pago tarjeta",
+        "merchant_normalized": "BCP Banca Móvil",
+        "city": null,
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    },
+    {
+      "index": 4,
+      "descripcion": "Smart Fit Peru MIRAFLORES PE",
+      "expected": {
+        "categoria_l1": "Bienestar",
+        "categoria_l2": "Gimnasio",
+        "merchant_normalized": "Smart Fit",
+        "city": "Miraflores",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    },
+    {
+      "index": 5,
+      "descripcion": "MF I 11 REAL GUARDIA C LIMA PE",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Supermercado",
+        "merchant_normalized": "Metro Real Guardia",
+        "city": "Lima",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    },
+    {
+      "index": 6,
+      "descripcion": "133 PVEA GUARDIA CIVIL LIMA PE",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Supermercado",
+        "merchant_normalized": "Plaza Vea Guardia Civil",
+        "city": "Lima",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    },
+    {
+      "index": 7,
+      "descripcion": "IZI*CHORRISALUD LIMA PE",
+      "expected": {
+        "categoria_l1": "Salud",
+        "categoria_l2": "Consulta médica",
+        "merchant_normalized": "Chorrisalud",
+        "city": "Lima",
+        "critical_merchant": false
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    },
+    {
+      "index": 8,
+      "descripcion": "FARMA SOLUTIONS Santiago de S PE",
+      "expected": {
+        "categoria_l1": "Salud",
+        "categoria_l2": "Farmacia",
+        "merchant_normalized": "Farma Solutions",
+        "city": "Santiago de Surco",
+        "critical_merchant": false
+      },
+      "review_status": "approved",
+      "review_reason": "TBH.12-Q1 (CLOSED): Human confirmed canon \"Farma Solutions\" / Salud / Farmacia / Santiago de Surco."
+    },
+    {
+      "index": 9,
+      "descripcion": "MFAA07 HUAYLAS METRO LIMA PE",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Supermercado",
+        "merchant_normalized": "Metro Huaylas",
+        "city": "Lima",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    },
+    {
+      "index": 10,
+      "descripcion": "FARMA SOLUTIONS Santiago de S PE",
+      "expected": {
+        "categoria_l1": "Salud",
+        "categoria_l2": "Farmacia",
+        "merchant_normalized": "Farma Solutions",
+        "city": "Santiago de Surco",
+        "critical_merchant": false
+      },
+      "review_status": "approved",
+      "review_reason": "TBH.12-Q1 (CLOSED): Same as #8."
+    },
+    {
+      "index": 11,
+      "descripcion": "GALAX MARKET Chorrillos PE",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Bodega",
+        "merchant_normalized": "Galax Market",
+        "city": "Chorrillos",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    },
+    {
+      "index": 12,
+      "descripcion": "MFAG62 MATELLINI 2 LIMA PE",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Supermercado",
+        "merchant_normalized": "Metro Matellini",
+        "city": "Lima",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    },
+    {
+      "index": 13,
+      "descripcion": "MFAG62 MATELLINI 2 LIMA PE",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Supermercado",
+        "merchant_normalized": "Metro Matellini",
+        "city": "Lima",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    },
+    {
+      "index": 14,
+      "descripcion": "HOSP LA SOLIDARIDAD CH LIMA PE",
+      "expected": {
+        "categoria_l1": "Salud",
+        "categoria_l2": "Consulta médica",
+        "merchant_normalized": "Hospital La Solidaridad",
+        "city": "Lima",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    },
+    {
+      "index": 15,
+      "descripcion": "HOSP LA SOLIDARIDAD CH LIMA PE",
+      "expected": {
+        "categoria_l1": "Salud",
+        "categoria_l2": "Consulta médica",
+        "merchant_normalized": "Hospital La Solidaridad",
+        "city": "Lima",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    },
+    {
+      "index": 16,
+      "descripcion": "POLICLINICO SISOL CHOR LIMA PE",
+      "expected": {
+        "categoria_l1": "Salud",
+        "categoria_l2": "Consulta médica",
+        "merchant_normalized": "Policlínico SISOL",
+        "city": "Lima",
+        "critical_merchant": false
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    },
+    {
+      "index": 17,
+      "descripcion": "SMARTFIT FAISANES LIMA PE",
+      "expected": {
+        "categoria_l1": "Bienestar",
+        "categoria_l2": "Gimnasio",
+        "merchant_normalized": "Smart Fit",
+        "city": "Lima",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    },
+    {
+      "index": 18,
+      "descripcion": "LABORATORIOS ROE LIMA PE",
+      "expected": {
+        "categoria_l1": "Salud",
+        "categoria_l2": "Laboratorio clínico",
+        "merchant_normalized": "Laboratorios ROE",
+        "city": "Lima",
+        "critical_merchant": false
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    },
+    {
+      "index": 19,
+      "descripcion": "HOSP LA SOLIDARIDAD CH LIMA PE",
+      "expected": {
+        "categoria_l1": "Salud",
+        "categoria_l2": "Consulta médica",
+        "merchant_normalized": "Hospital La Solidaridad",
+        "city": "Lima",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    },
+    {
+      "index": 20,
+      "descripcion": "MFAA07 HUAYLAS METRO LIMA PE",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Supermercado",
+        "merchant_normalized": "Metro Huaylas",
+        "city": "Lima",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    },
+    {
+      "index": 21,
+      "descripcion": "GALAX MARKET Chorrillos PE",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Bodega",
+        "merchant_normalized": "Galax Market",
+        "city": "Chorrillos",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    },
+    {
+      "index": 22,
+      "descripcion": "GALAX MARKET Chorrillos PE",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Bodega",
+        "merchant_normalized": "Galax Market",
+        "city": "Chorrillos",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    },
+    {
+      "index": 23,
+      "descripcion": "INSTITUTO NEUROMETABOL LIMA PE",
+      "expected": {
+        "categoria_l1": "Salud",
+        "categoria_l2": "Consulta médica",
+        "merchant_normalized": "Instituto Neurometabólico",
+        "city": "Lima",
+        "critical_merchant": false
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    },
+    {
+      "index": 24,
+      "descripcion": "GALAX MARKET Chorrillos PE",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Bodega",
+        "merchant_normalized": "Galax Market",
+        "city": "Chorrillos",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    },
+    {
+      "index": 25,
+      "descripcion": "IKF 978 CHORRILLOS 6 LIMA PE",
+      "expected": {
+        "categoria_l1": "Restaurantes",
+        "categoria_l2": "Fast food",
+        "merchant_normalized": "KFC",
+        "city": "Chorrillos",
+        "critical_merchant": false
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    },
+    {
+      "index": 26,
+      "descripcion": "MFAE01 GUARDIA PERUANA LIMA PE",
+      "expected": {
+        "categoria_l1": "Alimentación",
+        "categoria_l2": "Supermercado",
+        "merchant_normalized": "Metro Guardia Peruana",
+        "city": "Lima",
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    },
+    {
+      "index": 27,
+      "descripcion": "APPLE.COM/BILL 866-712-7753 CA",
+      "expected": {
+        "categoria_l1": "Suscripciones",
+        "categoria_l2": "Apps y servicios digitales",
+        "merchant_normalized": "Apple",
+        "city": null,
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    },
+    {
+      "index": 28,
+      "descripcion": "PAGO BANCA MOVIL",
+      "expected": {
+        "categoria_l1": "Cargos bancarios",
+        "categoria_l2": "Pago tarjeta",
+        "merchant_normalized": "BCP Banca Móvil",
+        "city": null,
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    },
+    {
+      "index": 29,
+      "descripcion": "APPLE.COM/BILL 866-712-7753 CA",
+      "expected": {
+        "categoria_l1": "Suscripciones",
+        "categoria_l2": "Apps y servicios digitales",
+        "merchant_normalized": "Apple",
+        "city": null,
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    },
+    {
+      "index": 30,
+      "descripcion": "AIRBNB * HMBZAYKDSR 511-708-9777 GB",
+      "expected": {
+        "categoria_l1": "Viajes",
+        "categoria_l2": "Alojamiento",
+        "merchant_normalized": "Airbnb",
+        "city": null,
+        "critical_merchant": true
+      },
+      "review_status": "approved",
+      "review_reason": "Inherited from human-curated categorizer_ground_truth.json; preserved as-is."
+    }
+  ]
+}
