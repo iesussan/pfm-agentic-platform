@@ -4,6 +4,61 @@ Sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Semantic Ve
 
 ## [Unreleased]
 
+## [0.1.4] — PR A (unreleased) — Categorizer AppError migration + H-inv-1
+
+> **Bump MINOR**. PR A del scope `plan@0.1.4-rc1`. Adopta la taxonomía
+> `AppError` de `observability-and-error-handling@0.1.0` (ADR-004) en el
+> Categorizer, sanitiza 4 leaks identificados y alinea el contrato de entrada
+> al LLM para soportar el futuro prompt v2 sin activarlo todavía.
+>
+> Sin cambios de contrato HTTP externo, sin cambios de schema DB, sin cambios
+> de UI. `PROMPT_VERSION` permanece en `"v1"` y `categorizer_v1.md` sigue
+> activo. La sub-iteración PR B (activación de v2 + gating F1) se publicará
+> como `0.1.4` final cuando se cierre el F1 measurement.
+
+### Changed
+
+- **H4.1** — `CategorizerError(RuntimeError)` eliminado. 8 sitios remapeados a la taxonomía canónica `AppError`:
+  - `_load_system_prompt` ausente → `ConfigError(error_code="categorizer.prompt_missing")`.
+  - `_extract_json` JSON inválido → `BusinessRuleError(error_code="categorizer.invalid_response_shape")`.
+  - `_resolve_categoria_l1` runtime fallback Otros (warning structured `event_code="categorizer.unknown_l1_fallback"`); strict-mode opt-in via env `CATEGORIZER_STRICT_ENUM=true` → `BusinessRuleError(error_code="categorizer.unknown_categoria_l1")`.
+  - `_parse_response` `ValidationError` Pydantic → `BusinessRuleError(error_code="categorizer.invalid_response_shape")`.
+  - `_parse_response` indices faltantes → `BusinessRuleError(error_code="categorizer.response_missing_indices")`.
+  - `categorize_transactions` boundary Foundry (`except Exception`) → delega a `classify_foundry_exception(exc)` (mapea HTTP 429 → `FoundryRateLimitError`; HTTP 401/403 → `FoundryAuthError`; HTTP 5xx + network → `FoundryUnavailableError`); fallback `ProgrammerError(error_code="categorizer.foundry_call_unexpected")`. Log critical con `event_code="categorizer.foundry_call_failed"` y `exc_info=True`. `# noqa: BLE001` justificado.
+  - `categorize_transactions` response sin `.text` → `BusinessRuleError(error_code="categorizer.response_no_text")`.
+- **H4.2 (H-inv-1)** — `_build_user_payload(transactions, prompt_version=PROMPT_VERSION)` ahora acepta `prompt_version` y elige el contrato apropiado:
+  - `v1` (default actual): `{index, descripcion, tipo_operacion, monto: str, currency}` — sin cambios para el prompt v1 vigente.
+  - `v2` (preparado, NO activado): `{index, descripcion, monto: float, fecha: ISO-8601, tipo_operacion}` — alineado con `prompts/categorizer_v2.md §Entrada`.
+
+### Security / Privacy (ADR-004 §6)
+
+- **H4.1** — sanitizadas 4 fugas de información en mensajes de envelope:
+  - El path de filesystem del prompt no se incluye en `ConfigError.message`.
+  - El snippet de respuesta del LLM (primeros 200 chars) no se incluye en `BusinessRuleError.message` (potencial PII en descripciones del usuario).
+  - `str(exc)` de Foundry no se incluye en `ProgrammerError.message` (potencial `tenant_id`/`sub_id`/tokens).
+  - `type(response).__name__` no se incluye en `BusinessRuleError.message`.
+- Toda la información diagnóstica se preserva en logs estructurados (`exc_info=True`, `error_type`, `body_length`, `validation_errors_count`, `missing_count`, `response_type`, `raw_l1` truncado a 32 chars).
+
+### Tests
+
+- 25 tests en `tests/unit/workflows/test_categorizer.py` (9 happy path preservados + 16 nuevos cubriendo taxonomía, leaks, structured logging, strict-mode y payload selector v1/v2).
+- Cobertura módulo `workflows.monthly_analysis.categorizer`: 96% → **100%** (116/116 stmts).
+- Fixture autouse `_structlog_no_cache` para garantizar interceptación de `capture_logs()` sin contaminar otros tests.
+
+### Operational findings
+
+- **H4.1** — `plan.md §7.9` documenta la deuda ADR-004 cerrada en este PR.
+- **H4.2 (H-inv-1)** — `plan.md §7.9` documenta el riesgo de degradación silenciosa del F1 v2 si se activase el prompt v2 sin alinear el payload.
+
+### Evidence
+
+- `evidencias/0.1.4/pr_a_app_error_migration.txt` — pytest, cov, ruff, greps.
+
+### Migration notes
+
+- `CategorizerError` deja de exportarse desde `workflows.monthly_analysis.categorizer`. Ningún caller externo lo importaba (verificado con `grep -RIn "CategorizerError"`). Si fuese necesario en código futuro, se usan las excepciones canónicas de `framework.errors` o `framework.foundry.errors`.
+- Para activar el modo estricto en CI/eval: `CATEGORIZER_STRICT_ENUM=true uv run pytest -m eval_llm`.
+
 ## [0.1.3] — 2026-05-11 (fix observabilidad runtime del workflow)
 
 > PATCH bump. Sin cambios de contrato. Solo logs internos.

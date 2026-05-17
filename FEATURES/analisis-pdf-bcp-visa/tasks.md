@@ -1,18 +1,33 @@
 ---
 feature: analisis-pdf-bcp-visa
 artifact: tasks
-version: 0.1.0
+version: 0.1.1
 status: approved
 depends_on:
   - spec@0.1.0
-  - plan@0.1.0
+  - plan@0.1.4-rc1
   - auth-oauth@>=0.1.2
   - gestion-pdfs@>=0.1.0
+  - observability-and-error-handling@>=0.1.0
+supersedes: tasks@0.1.0
 ---
 
-# Tasks — `analisis-pdf-bcp-visa@0.1.0`
+# Tasks — `analisis-pdf-bcp-visa@0.1.1`
 
-Tareas accionables derivadas de `plan@0.1.0 §4`. Estados: `todo | in_progress | done | blocked | skipped`. Cada task referencia AC-N (spec §6.3) y/o D-N (spec §4).
+Tareas accionables derivadas de `plan@0.1.0 §4` (capas T1–T5) más la nueva sección **T4 PR A** derivada de `plan@0.1.4-rc1 §7.9 (H4.1, H4.2)`. Estados: `todo | in_progress | done | blocked | skipped`. Cada task referencia AC-N (spec §6.3), D-N (spec §4) o H-N (plan §7).
+
+> Nota: PR B (activación de `categorizer_v2.md` + suite de regresión + gating F1) NO está en este tasks. Se añadirá como `tasks@0.1.2` cuando se cierre la medición F1 v1 baseline.
+
+## Capa 4 — PR A: AppError migration + sanitización + H-inv-1 (plan@0.1.4-rc1 §7.9)
+
+| ID | Task | Refs | Estado | Evidencia |
+|---|---|---|---|---|
+| T4.1 | **Tests RED** — Reescribir `tests/unit/workflows/test_categorizer.py`: imports `BusinessRuleError`/`ConfigError`/`FoundryUnavailableError`/`ProgrammerError`; actualizar 4 `pytest.raises`; añadir 3 tests anti-leak (Foundry exc, LLM snippet PII, filesystem path); 3 tests structured logging (`structlog.testing.capture_logs` con `event_code`); 2 tests strict-mode (`CATEGORIZER_STRICT_ENUM`); 3 tests payload selector (H-inv-1 v1/v2/default). Fixture autouse para `cache_logger_on_first_use=False` y rebind del proxy. | H4.1, H4.2, ADR-004 §6 | done | `pytest tests/unit/workflows/test_categorizer.py` 16 fail → 25 pass tras GREEN |
+| T4.2 | **Producción GREEN** — Refactor `src/workflows/monthly_analysis/categorizer.py`: eliminar `CategorizerError`; mapear 8 sitios a taxonomía AppError; sanitizar 4 leaks (paths, LLM snippet, str(exc) Foundry, response type); `_resolve_categoria_l1` helper con strict-mode; `_build_user_payload(transactions, prompt_version=PROMPT_VERSION)` con rama v2 lista (NO activada); usar `classify_foundry_exception` + fallback `ProgrammerError`; logging structured con `event_code`; `# noqa: BLE001` justificado en el boundary Foundry. | H4.1, H4.2 | done | tests verdes + cov 100% módulo (`pytest --cov` 116/116) |
+| T4.3 | **Regression guards** — `grep -RIn "CategorizerError"` en `backend/src backend/tests` debe ser 0 (excepto docstring que documenta la eliminación). `grep -RIn "RuntimeError" backend/src/workflows/monthly_analysis` debe ser 0. Allowlist BLE de `framework/` sigue en cero entradas. | H4.1 | done | greps en `evidencias/0.1.4/pr_a_app_error_migration.txt` |
+| T4.4 | **Full suite + ruff** — `uv run pytest tests/` verde (405 pass). `uv run ruff check src tests` sin nuevos errores frente al baseline previo (40 → 38 errores; PR A no añade y fixea 2). | — | done | `evidencias/0.1.4/pr_a_app_error_migration.txt` |
+| T4.5 | **SDD bump** — `feature.yaml` 0.1.3 (released) → 0.1.4 (in_progress); `plan.md` 0.1.3 → 0.1.4-rc1 (draft) con §7.9 H4.1/H4.2; `tasks.md` 0.1.0 → 0.1.1; CHANGELOG `[Unreleased]` actualizado bajo `## [0.1.4] — PR A (unreleased)`. | — | done | front-matter actualizado |
+| T4.6 | **Evidencia + commit** — `evidencias/0.1.4/pr_a_app_error_migration.txt` con pytest, cov, ruff, greps. Commit conventional `feat(analisis-pdf-bcp-visa): PR A — categorizer AppError migration + payload selector (H4.1, H4.2)`. NO activar `PROMPT_VERSION="v2"`. | H4.1, H4.2 | done | commit SHA en evidencia |
 
 ## Capa 1 — Extractor TDD-first
 

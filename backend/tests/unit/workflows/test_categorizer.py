@@ -11,6 +11,9 @@ ni red. Validan:
 - Error claro cuando faltan indices.
 - Error claro cuando el JSON es inválido.
 - Empty input → empty output sin invocar al LLM.
+- PR A (analisis-pdf-bcp-visa@0.1.4): migración a taxonomía AppError,
+  sanitización de leaks, structured logging con event_code, strict mode,
+  payload selector por PROMPT_VERSION (H-inv-1).
 
 Marker default (sin marker) → corre en CI normal.
 Para Capa 2 (smoke real) y Capa 3 (eval F1), ver tests separados.
@@ -24,13 +27,57 @@ from decimal import Decimal
 from typing import Any
 
 import pytest
+import structlog
 
+from framework.errors import (
+    BusinessRuleError,
+    ConfigError,
+    ProgrammerError,
+)
+from framework.foundry.errors import FoundryUnavailableError
 from workflows.monthly_analysis.categorizer import (
-    CategorizerError,
     PROMPT_VERSION,
+    _build_user_payload,
     categorize_transactions,
 )
 from workflows.monthly_analysis.models import CategoriaL1, RawTransaction
+
+
+# ---------------------------------------------------------------------------
+# Fixture: structlog en modo no-cacheado para que `capture_logs()` siempre
+# intercepte los warnings emitidos por loggers bound a nivel de módulo.
+# Mismo patrón que `tests/integration/framework/test_error_handlers_log_levels.py`.
+# ---------------------------------------------------------------------------
+@pytest.fixture(autouse=True)
+def _structlog_no_cache(monkeypatch):
+    """Resetea structlog a modo no-cacheado y rebindea el logger del módulo.
+
+    Sin esto, el `logger = get_logger()` cached a nivel de módulo en
+    `categorizer.py` puede haberse resuelto a una bound-logger antigua si
+    cualquier test previo lo invocó fuera de `capture_logs()`. Asegurar
+    `cache_logger_on_first_use=False` aquí + rebindear el proxy del módulo
+    garantiza que cada `capture_logs()` intercepte correctamente.
+    """
+    from framework.utils.logging import configure_logging, get_logger
+    from workflows.monthly_analysis import categorizer as cat_mod
+
+    structlog.reset_defaults()
+    structlog.configure(
+        processors=[
+            structlog.contextvars.merge_contextvars,
+            structlog.processors.add_log_level,
+            structlog.processors.StackInfoRenderer(),
+            structlog.processors.format_exc_info,
+            structlog.dev.ConsoleRenderer(),
+        ],
+        wrapper_class=structlog.make_filtering_bound_logger(10),  # DEBUG
+        logger_factory=structlog.PrintLoggerFactory(),
+        cache_logger_on_first_use=False,
+    )
+    monkeypatch.setattr(cat_mod, "logger", get_logger())
+    yield
+    structlog.reset_defaults()
+    configure_logging(log_level="INFO", environment="local")
 
 
 # ---------------------------------------------------------------------------
@@ -250,45 +297,319 @@ async def test_tolerates_list_response_without_items_key():
 # Errores
 # ---------------------------------------------------------------------------
 @pytest.mark.asyncio
-async def test_raises_when_missing_indices():
+async def test_raises_business_rule_error_when_missing_indices():
     raw = [_make_tx(desc="A"), _make_tx(desc="B")]
     fake_response = json.dumps(
         {"items": [{"index": 0, "merchant_normalized": "A",
                     "city": None, "categoria_l1": "Otros", "categoria_l2": "x"}]}
     )
     client = _FakeClient(fake_response)
-    with pytest.raises(CategorizerError, match="faltan indices"):
+    with pytest.raises(BusinessRuleError) as excinfo:
         await categorize_transactions(client, raw, model_deployment="gpt-5.4-mini")
+    assert excinfo.value.error_code == "categorizer.response_missing_indices"
 
 
 @pytest.mark.asyncio
-async def test_raises_when_response_has_no_json():
+async def test_raises_business_rule_error_when_response_has_no_json():
     raw = [_make_tx()]
     client = _FakeClient("Lo siento, no puedo ayudarte con eso.")
-    with pytest.raises(CategorizerError, match="no contiene JSON"):
+    with pytest.raises(BusinessRuleError) as excinfo:
         await categorize_transactions(client, raw, model_deployment="gpt-5.4-mini")
+    assert excinfo.value.error_code == "categorizer.invalid_response_shape"
 
 
 @pytest.mark.asyncio
-async def test_raises_when_response_invalid_json():
+async def test_raises_business_rule_error_when_response_invalid_json():
     raw = [_make_tx()]
     client = _FakeClient("{ items: [malformed,, ] }")
-    with pytest.raises(CategorizerError):
+    with pytest.raises(BusinessRuleError) as excinfo:
         await categorize_transactions(client, raw, model_deployment="gpt-5.4-mini")
+    assert excinfo.value.error_code == "categorizer.invalid_response_shape"
 
 
 @pytest.mark.asyncio
-async def test_raises_when_foundry_client_throws():
+async def test_raises_business_rule_error_when_pydantic_validation_fails():
+    """JSON sintáctico OK pero shape Pydantic inválida (e.g. merchant vacío)."""
+    raw = [_make_tx()]
+    fake_response = json.dumps(
+        {
+            "items": [
+                {
+                    "index": 0,
+                    "merchant_normalized": "",  # min_length=1 → ValidationError
+                    "city": "Lima",
+                    "categoria_l1": "Alimentación",
+                    "categoria_l2": "Bodega",
+                }
+            ]
+        }
+    )
+    client = _FakeClient(fake_response)
+    with pytest.raises(BusinessRuleError) as excinfo:
+        await categorize_transactions(client, raw, model_deployment="gpt-5.4-mini")
+    assert excinfo.value.error_code == "categorizer.invalid_response_shape"
+
+
+@pytest.mark.asyncio
+async def test_raises_business_rule_error_when_response_has_no_text():
+    """Foundry retornó response sin atributo .text utilizable."""
+    raw = [_make_tx()]
+
+    class _NoTextResponse:
+        text = None
+
+    class _NoTextClient:
+        async def get_response(self, **kwargs: Any) -> Any:
+            return _NoTextResponse()
+
+    with pytest.raises(BusinessRuleError) as excinfo:
+        await categorize_transactions(
+            _NoTextClient(), raw, model_deployment="gpt-5.4-mini"
+        )
+    assert excinfo.value.error_code == "categorizer.response_no_text"
+
+
+@pytest.mark.asyncio
+async def test_foundry_http_503_classified_as_unavailable():
+    """classify_foundry_exception mapea HttpResponseError(503) → FoundryUnavailableError."""
+    from azure.core.exceptions import HttpResponseError
+
+    raw = [_make_tx()]
+
+    class _Foundry503:
+        async def get_response(self, **kwargs: Any) -> Any:
+            err = HttpResponseError(message="upstream gone")
+            err.status_code = 503
+            raise err
+
+    with pytest.raises(FoundryUnavailableError):
+        await categorize_transactions(
+            _Foundry503(), raw, model_deployment="gpt-5.4-mini"
+        )
+
+
+@pytest.mark.asyncio
+async def test_foundry_unexpected_exception_wrapped_as_programmer_error():
+    """Excepciones no clasificables por classify_foundry_exception → ProgrammerError."""
     raw = [_make_tx()]
 
     class _BrokenClient:
         async def get_response(self, **kwargs: Any) -> Any:
-            raise RuntimeError("foundry 503")
+            raise RuntimeError("unexpected boom")
 
-    with pytest.raises(CategorizerError, match="foundry get_response falló"):
+    with pytest.raises(ProgrammerError):
         await categorize_transactions(
             _BrokenClient(), raw, model_deployment="gpt-5.4-mini"
         )
+
+
+# ---------------------------------------------------------------------------
+# PR A — Sanitización (anti-leak ADR-004)
+# ---------------------------------------------------------------------------
+@pytest.mark.asyncio
+async def test_no_leak_foundry_str_exc_in_envelope_message():
+    """str(exc) de Foundry puede contener tenant_id/sub_id/tokens.
+
+    ADR-004 §6 prohíbe filtrar str(exc) en `message` del envelope.
+    """
+    raw = [_make_tx()]
+    secret = "tenant_id=SECRETTENANT123 sub_id=ABCDEFGHIJ token=zzz"
+
+    class _LeakyClient:
+        async def get_response(self, **kwargs: Any) -> Any:
+            raise RuntimeError(secret)
+
+    with pytest.raises(ProgrammerError) as excinfo:
+        await categorize_transactions(
+            _LeakyClient(), raw, model_deployment="gpt-5.4-mini"
+        )
+    assert "SECRETTENANT123" not in excinfo.value.message
+    assert "ABCDEFGHIJ" not in excinfo.value.message
+    assert "token=zzz" not in excinfo.value.message
+
+
+@pytest.mark.asyncio
+async def test_no_leak_llm_response_snippet_in_envelope_message():
+    """`_extract_json` no debe filtrar el snippet de respuesta (puede tener PII)."""
+    raw = [_make_tx()]
+    pii_response = "AGUILAR JUAN DNI 12345678 monto 99.00"
+    client = _FakeClient(pii_response)
+
+    with pytest.raises(BusinessRuleError) as excinfo:
+        await categorize_transactions(client, raw, model_deployment="gpt-5.4-mini")
+    assert "12345678" not in excinfo.value.message
+    assert "AGUILAR" not in excinfo.value.message
+    assert "DNI" not in excinfo.value.message
+
+
+@pytest.mark.asyncio
+async def test_no_leak_filesystem_path_in_envelope_message(monkeypatch):
+    """`_load_system_prompt` no debe filtrar el path del prompt."""
+    from pathlib import Path
+
+    from workflows.monthly_analysis import categorizer as cat_mod
+
+    fake_path = Path("/tmp/nonexistent-secret-deploy-path/categorizer_v1.md")
+    monkeypatch.setattr(cat_mod, "PROMPT_PATH", fake_path)
+
+    raw = [_make_tx()]
+    client = _FakeClient('{"items":[]}')
+
+    with pytest.raises(ConfigError) as excinfo:
+        await categorize_transactions(client, raw, model_deployment="gpt-5.4-mini")
+    msg = excinfo.value.message
+    assert "nonexistent-secret-deploy-path" not in msg
+    assert str(fake_path) not in msg
+    assert "/tmp" not in msg
+
+
+# ---------------------------------------------------------------------------
+# PR A — Structured logging (event_code)
+# ---------------------------------------------------------------------------
+@pytest.mark.asyncio
+async def test_unknown_l1_emits_warning_event_code():
+    raw = [_make_tx()]
+    fake_response = json.dumps(
+        {"items": [{"index": 0, "merchant_normalized": "Galax",
+                    "city": "Lima", "categoria_l1": "Inversiones",
+                    "categoria_l2": "x"}]}
+    )
+    client = _FakeClient(fake_response)
+
+    with structlog.testing.capture_logs() as captured:
+        await categorize_transactions(client, raw, model_deployment="gpt-5.4-mini")
+
+    matched = [e for e in captured
+               if e.get("event_code") == "categorizer.unknown_l1_fallback"]
+    assert matched, f"missing event_code: {captured}"
+    assert matched[0].get("log_level") in ("warning", "warn")
+    assert matched[0].get("raw_l1") == "Inversiones"
+
+
+@pytest.mark.asyncio
+async def test_foundry_failure_emits_critical_event_code():
+    raw = [_make_tx()]
+
+    class _BrokenClient:
+        async def get_response(self, **kwargs: Any) -> Any:
+            raise RuntimeError("boom internal")
+
+    with structlog.testing.capture_logs() as captured:
+        with pytest.raises(ProgrammerError):
+            await categorize_transactions(
+                _BrokenClient(), raw, model_deployment="gpt-5.4-mini"
+            )
+
+    matched = [e for e in captured
+               if e.get("event_code") == "categorizer.foundry_call_failed"]
+    assert matched, f"missing event_code: {captured}"
+    assert matched[0].get("log_level") == "critical"
+    # ADR-004: str(exc) NO debe ir en el log message, pero exc_info=True debe
+    # haberse usado (structlog.testing no expone exc_info directamente; basta
+    # con que el log NO incluya el contenido sensible literal en el event).
+    assert "boom internal" not in matched[0].get("event", "")
+
+
+@pytest.mark.asyncio
+async def test_invalid_json_emits_warning_with_body_length_no_snippet():
+    raw = [_make_tx()]
+    client = _FakeClient("no soy json " * 20)
+
+    with structlog.testing.capture_logs() as captured:
+        with pytest.raises(BusinessRuleError):
+            await categorize_transactions(
+                client, raw, model_deployment="gpt-5.4-mini"
+            )
+
+    matched = [e for e in captured
+               if e.get("event_code") == "categorizer.json_extract_failed"]
+    assert matched, f"missing event_code: {captured}"
+    entry = matched[0]
+    assert entry.get("log_level") in ("warning", "warn")
+    assert "body_length" in entry
+    assert entry["body_length"] == len("no soy json " * 20)
+    # No snippet PII en el log
+    assert "body" not in entry
+    assert "snippet" not in entry
+
+
+# ---------------------------------------------------------------------------
+# PR A — Strict mode opt-in (CATEGORIZER_STRICT_ENUM)
+# ---------------------------------------------------------------------------
+@pytest.mark.asyncio
+async def test_strict_mode_env_raises_business_rule_on_unknown_l1(monkeypatch):
+    monkeypatch.setenv("CATEGORIZER_STRICT_ENUM", "true")
+    raw = [_make_tx()]
+    fake_response = json.dumps(
+        {"items": [{"index": 0, "merchant_normalized": "Galax",
+                    "city": "Lima", "categoria_l1": "Inversiones",
+                    "categoria_l2": "x"}]}
+    )
+    client = _FakeClient(fake_response)
+
+    with pytest.raises(BusinessRuleError) as excinfo:
+        await categorize_transactions(client, raw, model_deployment="gpt-5.4-mini")
+    assert excinfo.value.error_code == "categorizer.unknown_categoria_l1"
+
+
+@pytest.mark.asyncio
+async def test_runtime_default_falls_back_to_otros_when_strict_unset(monkeypatch):
+    """Sin CATEGORIZER_STRICT_ENUM: comportamiento histórico (fallback Otros)."""
+    monkeypatch.delenv("CATEGORIZER_STRICT_ENUM", raising=False)
+    raw = [_make_tx()]
+    fake_response = json.dumps(
+        {"items": [{"index": 0, "merchant_normalized": "Galax",
+                    "city": "Lima", "categoria_l1": "Inversiones",
+                    "categoria_l2": "x"}]}
+    )
+    client = _FakeClient(fake_response)
+    enriched, _ = await categorize_transactions(
+        client, raw, model_deployment="gpt-5.4-mini"
+    )
+    assert enriched[0].categoria_l1 == CategoriaL1.OTROS
+
+
+# ---------------------------------------------------------------------------
+# PR A — Payload selector por PROMPT_VERSION (H-inv-1)
+# ---------------------------------------------------------------------------
+def test_v1_payload_unchanged_keeps_currency_and_string_monto():
+    """v1 (default actual): mantiene formato histórico — currency + monto str."""
+    raw = [_make_tx(monto="52.30", currency="USD")]
+    payload_str = _build_user_payload(raw, prompt_version="v1")
+    payload = json.loads(payload_str)
+    item = payload["transactions"][0]
+    assert item["index"] == 0
+    assert item["descripcion"] == "GALAX MARKET Chorrillos PE"
+    assert item["tipo_operacion"] == "CONSUMO"
+    assert item["monto"] == "52.30"            # string preservado
+    assert item["currency"] == "USD"           # currency preservado
+    assert "fecha" not in item                 # v1 NO envía fecha
+
+
+def test_v2_payload_includes_fecha_iso_and_numeric_monto_no_currency():
+    """v2 (H-inv-1): contrato {index, descripcion, monto:number, fecha:ISO, tipo_operacion}."""
+    raw = [_make_tx(monto="52.30", currency="PEN")]
+    payload_str = _build_user_payload(raw, prompt_version="v2")
+    payload = json.loads(payload_str)
+    item = payload["transactions"][0]
+    assert item["index"] == 0
+    assert item["descripcion"] == "GALAX MARKET Chorrillos PE"
+    assert item["tipo_operacion"] == "CONSUMO"
+    # monto numérico (no string)
+    assert isinstance(item["monto"], (int, float))
+    assert float(item["monto"]) == pytest.approx(52.30)
+    # fecha ISO de fecha_consumo
+    assert item["fecha"] == "2026-01-03"
+    # v2 no envía currency
+    assert "currency" not in item
+
+
+def test_payload_selector_defaults_to_prompt_version_constant():
+    """Llamar sin prompt_version usa la constante PROMPT_VERSION del módulo."""
+    raw = [_make_tx()]
+    default_payload = json.loads(_build_user_payload(raw))
+    explicit_payload = json.loads(_build_user_payload(raw, prompt_version=PROMPT_VERSION))
+    assert default_payload == explicit_payload
 
 
 # ---------------------------------------------------------------------------

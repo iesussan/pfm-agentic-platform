@@ -1,0 +1,118 @@
+# PR A — Evidence (analisis-pdf-bcp-visa@0.1.4-rc1)
+
+Generated: 2026-05-17T02:07:57Z
+Plan: plan@0.1.4-rc1
+Tasks: tasks@0.1.1 (T4.1–T4.6)
+Scope: AppError migration + leak sanitization + H-inv-1 payload selector
+Out of scope: PROMPT_VERSION='v2' activation, F1 gating, regression suite
+
+===========================================================================
+1. pytest tests/unit/workflows/test_categorizer.py (categorizer-only suite)
+===========================================================================
+============================= test session starts ==============================
+platform darwin -- Python 3.13.11, pytest-9.0.3, pluggy-1.6.0 -- /Users/jesussan/github/personal/pfm/backend/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/jesussan/github/personal/pfm/backend
+configfile: pyproject.toml
+plugins: mock-3.15.1, cov-7.1.0, asyncio-1.4.0a2, anyio-4.13.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 26 items
+
+tests/unit/workflows/test_categorizer.py::test_happy_path_single_transaction PASSED [  3%]
+tests/unit/workflows/test_categorizer.py::test_happy_path_preserves_order PASSED [  7%]
+tests/unit/workflows/test_categorizer.py::test_prompt_includes_system_and_user_payload PASSED [ 11%]
+tests/unit/workflows/test_categorizer.py::test_tolerates_markdown_json_fence PASSED [ 15%]
+tests/unit/workflows/test_categorizer.py::test_tolerates_alias_without_tildes PASSED [ 19%]
+tests/unit/workflows/test_categorizer.py::test_fallback_to_otros_for_unknown_category PASSED [ 23%]
+tests/unit/workflows/test_categorizer.py::test_tolerates_list_response_without_items_key PASSED [ 26%]
+tests/unit/workflows/test_categorizer.py::test_raises_business_rule_error_when_missing_indices PASSED [ 30%]
+tests/unit/workflows/test_categorizer.py::test_raises_business_rule_error_when_response_has_no_json PASSED [ 34%]
+tests/unit/workflows/test_categorizer.py::test_raises_business_rule_error_when_response_invalid_json PASSED [ 38%]
+tests/unit/workflows/test_categorizer.py::test_raises_business_rule_error_when_pydantic_validation_fails PASSED [ 42%]
+tests/unit/workflows/test_categorizer.py::test_raises_business_rule_error_when_response_has_no_text PASSED [ 46%]
+tests/unit/workflows/test_categorizer.py::test_foundry_http_503_classified_as_unavailable PASSED [ 50%]
+tests/unit/workflows/test_categorizer.py::test_foundry_unexpected_exception_wrapped_as_programmer_error PASSED [ 53%]
+tests/unit/workflows/test_categorizer.py::test_no_leak_foundry_str_exc_in_envelope_message PASSED [ 57%]
+tests/unit/workflows/test_categorizer.py::test_no_leak_llm_response_snippet_in_envelope_message PASSED [ 61%]
+tests/unit/workflows/test_categorizer.py::test_no_leak_filesystem_path_in_envelope_message PASSED [ 65%]
+tests/unit/workflows/test_categorizer.py::test_unknown_l1_emits_warning_event_code PASSED [ 69%]
+tests/unit/workflows/test_categorizer.py::test_foundry_failure_emits_critical_event_code PASSED [ 73%]
+tests/unit/workflows/test_categorizer.py::test_invalid_json_emits_warning_with_body_length_no_snippet PASSED [ 76%]
+tests/unit/workflows/test_categorizer.py::test_strict_mode_env_raises_business_rule_on_unknown_l1 PASSED [ 80%]
+tests/unit/workflows/test_categorizer.py::test_runtime_default_falls_back_to_otros_when_strict_unset PASSED [ 84%]
+tests/unit/workflows/test_categorizer.py::test_v1_payload_unchanged_keeps_currency_and_string_monto PASSED [ 88%]
+tests/unit/workflows/test_categorizer.py::test_v2_payload_includes_fecha_iso_and_numeric_monto_no_currency PASSED [ 92%]
+tests/unit/workflows/test_categorizer.py::test_payload_selector_defaults_to_prompt_version_constant PASSED [ 96%]
+tests/unit/workflows/test_categorizer.py::test_empty_input_returns_empty_without_invoking_client PASSED [100%]
+
+============================== 26 passed in 0.34s ==============================
+
+===========================================================================
+2. coverage (target: ≥96% baseline; achieved: 100%)
+===========================================================================
+..........................                                               [100%]
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.13.11-final-0 _______________
+
+Name                                            Stmts   Miss  Cover   Missing
+-----------------------------------------------------------------------------
+src/workflows/monthly_analysis/categorizer.py     116      0   100%
+-----------------------------------------------------------------------------
+TOTAL                                             116      0   100%
+26 passed in 0.32s
+
+===========================================================================
+3. full backend suite (no regressions)
+===========================================================================
+........................................................................ [ 53%]
+........................................................................ [ 71%]
+........................................................................ [ 88%]
+.............................................                            [100%]
+405 passed, 3 deselected in 22.78s
+
+===========================================================================
+4. ruff check (PR A files)
+===========================================================================
+All checks passed!
+
+===========================================================================
+5. regression greps
+===========================================================================
+--- 5a. CategorizerError matches (expect 1: docstring documenting removal) ---
+backend/src/workflows/monthly_analysis/categorizer.py:23:  `ProgrammerError`). `CategorizerError` fue eliminado.
+
+--- 5b. RuntimeError in workflows/monthly_analysis (expect 0) ---
+(no matches)
+
+--- 5c. framework BLE allowlist (expect 0 entries) ---
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
+# observability-and-error-handling@0.1.0 PR 3 cerró la allowlist temporal.
+
+--- 5d. categorizer.py exception classes ---
+66:class FoundryClientProtocol(Protocol):
+72:class _CategorizerItem(BaseModel):
+82:class _CategorizerResponse(BaseModel):
+92:        raise ConfigError(
+168:            raise BusinessRuleError(
+180:            raise BusinessRuleError(
+236:        raise BusinessRuleError(
+276:        raise BusinessRuleError(
+290:        raise BusinessRuleError(
+368:            raise classified from exc
+369:        raise ProgrammerError(
+381:        raise BusinessRuleError(
+
+===========================================================================
+6. CI/eval strict mode opt-in (smoke)
+===========================================================================
+cachedir: .pytest_cache
+rootdir: /Users/jesussan/github/personal/pfm/backend
+configfile: pyproject.toml
+plugins: mock-3.15.1, cov-7.1.0, asyncio-1.4.0a2, anyio-4.13.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 1 item
+
+tests/unit/workflows/test_categorizer.py::test_strict_mode_env_raises_business_rule_on_unknown_l1 PASSED [100%]
+
+============================== 1 passed in 0.12s ===============================

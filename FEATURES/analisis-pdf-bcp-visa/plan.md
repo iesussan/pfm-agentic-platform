@@ -1,15 +1,26 @@
 ---
 feature: analisis-pdf-bcp-visa
 artifact: plan
-version: 0.1.3
-status: approved
+version: 0.1.4-rc1
+status: draft
 depends_on:
   - spec@0.1.0
   - adr-001
   - adr-002
+  - adr-004
+supersedes: plan@0.1.3
 ---
 
-# Plan de implementación — `analisis-pdf-bcp-visa@0.1.3`
+# Plan de implementación — `analisis-pdf-bcp-visa@0.1.4-rc1`
+
+> **Bump MINOR** desde `0.1.3`. Adopta la taxonomía AppError de
+> `observability-and-error-handling@0.1.0` (ADR-004) en el Categorizer, prepara
+> el contrato de entrada para el prompt v2 y deja el camino abierto para
+> activar `categorizer_v2.md` en una sub-iteración posterior (`0.1.4-rc2 / 0.1.4`).
+>
+> Esta versión RC1 cubre **PR A** únicamente. La activación de `PROMPT_VERSION="v2"`
+> y la suite de regresión asociada (`PR B`) quedan fuera de RC1 y serán
+> añadidas en `plan@0.1.4` cuando se cierre el F1 measurement.
 
 ## 1. Contexto
 
@@ -320,6 +331,33 @@ Sin hallazgos.
 - **Evidencia:** `evidencias/v0.1.3-fix-runtime-observability.md` con output completo de un workflow real Enero 2026 (12 logs estructurados, 8186 ms total: extractor=111ms, categorizer=8016ms LLM, persist=13ms).
 - **Impacto en contrato:** none. Sin cambios de routes, payloads, schemas, RLS, comportamiento HTTP. Solo logging interno.
 - **Versionado afectado:** `plan` PATCH bump 0.1.2 → 0.1.3. `spec` y `tasks` siguen en 0.1.0. `feature.release` PATCH bump 0.1.2 → 0.1.3.
+
+### 7.9 Post-release (v0.1.4-rc1) — adopción ADR-004 en Categorizer
+
+#### H4.1 `CategorizerError(RuntimeError)` no alineado con taxonomía AppError
+
+- **Síntoma:** el Categorizer LLM exponía 8 sitios donde se levantaba `CategorizerError(RuntimeError)` sin diferenciar `BusinessRuleError` (regla de dominio violada por output del LLM), `ConfigError` (prompt file ausente en disco) ni `FoundryRateLimit/Unavailable/AuthError` (taxonomía Foundry definida en `framework/foundry/errors.py`). Todos derivaban a `RuntimeError`, lo que volvía indistinguible un bug de plataforma de una falla de input del LLM.
+- **Causa raíz:** el feature `analisis-pdf-bcp-visa@0.1.3` precede a `observability-and-error-handling@0.1.0` (ADR-004). Cuando ADR-004 cerró la taxonomía `AppError` y los handlers HTTP/SSE canónicos, el Categorizer quedó como deuda: `CategorizerError` no se mapeaba a ningún envelope canónico, y en al menos un sitio (L246) se filtraba `str(exc)` de Foundry (potencial leak de `tenant_id`/`sub_id` según ADR-004 §6).
+- **Fix verificado (PR A):**
+  - Eliminada la clase `CategorizerError`. 8 sitios remapeados:
+    - `_load_system_prompt` ausente → `ConfigError("categorizer prompt missing")` con `error_code=categorizer.prompt_missing`, log critical con `event_code` (sin path).
+    - `_extract_json` JSON no parseable → `BusinessRuleError(error_code=categorizer.invalid_response_shape)`, log warning con `body_length` (sin snippet).
+    - `_normalize_to_enum`: helper retorna `None` para categorías desconocidas. El caller (`_resolve_categoria_l1`) emite warning `event_code=categorizer.unknown_l1_fallback` con `raw_l1` truncado a 32 chars y devuelve `Otros`. Modo estricto opt-in vía env `CATEGORIZER_STRICT_ENUM=true` levanta `BusinessRuleError(error_code=categorizer.unknown_categoria_l1)` (uso CI/eval).
+    - `_parse_response` `ValidationError` Pydantic → `BusinessRuleError(error_code=categorizer.invalid_response_shape)`, log warning con `validation_errors_count`.
+    - `_parse_response` indices faltantes → `BusinessRuleError(error_code=categorizer.response_missing_indices)`, log warning con `missing_count` + `total_count` (sin lista).
+    - `categorize_transactions` boundary Foundry (`except Exception`) → `# noqa: BLE001` justificado, log critical `event_code=categorizer.foundry_call_failed` con `exc_info=True`, delega a `classify_foundry_exception(exc)`; bug genuino se envuelve como `ProgrammerError(error_code=categorizer.foundry_call_unexpected)`. **NUNCA** se incluye `str(exc)` en el `message` del envelope.
+    - `categorize_transactions` response sin `.text` → `BusinessRuleError(error_code=categorizer.response_no_text)`, log warning con `response_type` (type-name solo).
+- **Sanitización (ADR-004 §6):** ningún `message` de envelope incluye paths de filesystem, snippets de LLM response (potencial PII), `str(exc)` de Foundry (potencial tenant/sub/tokens) ni `repr(response)` (potencial internal class leak). Cubierto por 3 tests anti-leak con descripciones controladas (DNI ficticio, tenant_id ficticio, path ficticio).
+- **Impacto en contrato:** none externo (handlers HTTP siguen produciendo envelopes ADR-004 canónicos). Sí cambio en jerarquía de excepciones del módulo: `CategorizerError` desaparece. Tests propios actualizados. Verificado por grep que ningún caller externo importaba `CategorizerError`.
+- **Versionado afectado:** `feature.release` MINOR 0.1.3 → 0.1.4 (in_progress). `plan` MINOR 0.1.3 → 0.1.4-rc1. `tasks` MINOR 0.1.0 → 0.1.1. `spec` sin cambio (mismo contrato externo).
+
+#### H4.2 (H-inv-1) Contrato de entrada al LLM desalineado con `categorizer_v2.md`
+
+- **Síntoma:** durante la investigación del prompt v2 (ver `investigations/categorizer_v2_impact.md`) se detectó que `_build_user_payload` envía `{index, descripcion, tipo_operacion, monto: str, currency}` mientras que `prompts/categorizer_v2.md §Entrada` declara `{index, descripcion, monto: number, fecha: ISO-8601, tipo_operacion}`. Sin alinear el payload, la futura activación de `PROMPT_VERSION="v2"` degradaría F1 silenciosamente (el LLM v2 no recibiría `fecha`, recibiría `currency` no documentado y `monto` como string en lugar de numérico).
+- **Causa raíz:** el prompt v1 no exigía `fecha` y aceptaba strings, lo que toleró la implementación inicial. El v2 endurece el contrato.
+- **Fix verificado (PR A):** `_build_user_payload(transactions, prompt_version=PROMPT_VERSION)` ahora acepta `prompt_version`. La rama `v1` preserva el formato histórico (`currency`, `monto: str`, sin `fecha`). La rama `v2` envía `{index, descripcion, monto: float(Decimal), fecha: fecha_consumo.isoformat(), tipo_operacion}` sin `currency`. El default sigue siendo `PROMPT_VERSION="v1"`. La rama v2 queda lista pero **NO activada**.
+- **Impacto en contrato:** none externo. Función pública sigue siendo `categorize_transactions` con la misma firma. El selector interno solo se ejerce cuando `PROMPT_VERSION` se mueva a `"v2"` en una sub-iteración futura (`plan@0.1.4`, PR B).
+- **Versionado afectado:** mismo bump que H4.1.
 
 ## 8. Referencias
 

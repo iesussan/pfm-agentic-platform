@@ -1,4 +1,4 @@
-"""Categorizer LLM — analisis-pdf-bcp-visa v0.1.0.
+"""Categorizer LLM — analisis-pdf-bcp-visa@0.1.4 (PR A).
 
 Toma una lista de `RawTransaction` (output del Extractor) y produce una lista
 de `Transaction` enriquecida con `merchant_normalized`, `city`, `categoria_l1`
@@ -16,31 +16,51 @@ Estrategia de testing (spec §D4):
 Versionado:
 - `PROMPT_VERSION` y `MODEL_VERSION_FALLBACK` se exponen para checkpoints
   livianos del orquestador (D2 retry inteligente).
+
+PR A (analisis-pdf-bcp-visa@0.1.4) — observability hardening:
+- Excepciones siguen taxonomía AppError (`BusinessRuleError`, `ConfigError`,
+  `FoundryRateLimitError|FoundryUnavailableError|FoundryAuthError`, fallback
+  `ProgrammerError`). `CategorizerError` fue eliminado.
+- Logging estructurado con `event_code`. Foundry boundary loguea critical con
+  `exc_info=True`; bug message NO incluye `str(exc)` (ADR-004 §6).
+- Sanitización: paths de filesystem, snippets de LLM response y tipo de
+  response NO se incluyen en `message` del envelope.
+- `_normalize_to_enum` retorna `None` para categorías desconocidas. El caller
+  emite warning + fallback Otros; con `CATEGORIZER_STRICT_ENUM=true` el
+  fallback se reemplaza por `BusinessRuleError` (modo CI/eval).
+- `_build_user_payload` acepta `prompt_version` para serializar al contrato
+  esperado por cada prompt (H-inv-1). v2 listo pero NO activado por defecto.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import re
+from decimal import Decimal
 from pathlib import Path
 from typing import Any, Protocol
 
 from agent_framework import Message
 from pydantic import BaseModel, Field, ValidationError
 
+from framework.errors import (
+    BusinessRuleError,
+    ConfigError,
+    ProgrammerError,
+)
+from framework.foundry.errors import classify_foundry_exception
+from framework.utils.logging import get_logger
 from workflows.monthly_analysis.models import (
     CategoriaL1,
     RawTransaction,
     Transaction,
 )
 
-
 PROMPT_VERSION = "v1"
 PROMPT_PATH = Path(__file__).parent / "prompts" / "categorizer_v1.md"
 
-
-class CategorizerError(RuntimeError):
-    """Error de invocación o parseo del Categorizer."""
+logger = get_logger()
 
 
 class FoundryClientProtocol(Protocol):
@@ -65,22 +85,54 @@ class _CategorizerResponse(BaseModel):
 
 def _load_system_prompt() -> str:
     if not PROMPT_PATH.exists():
-        raise CategorizerError(f"prompt no encontrado en {PROMPT_PATH}")
+        logger.critical(
+            "categorizer prompt file missing on disk",
+            event_code="categorizer.prompt_missing",
+        )
+        raise ConfigError(
+            "categorizer prompt missing", error_code="categorizer.prompt_missing"
+        )
     return PROMPT_PATH.read_text(encoding="utf-8")
 
 
-def _build_user_payload(transactions: list[RawTransaction]) -> str:
-    """Serializa las transacciones de input como JSON compacto con `index`."""
-    items = [
-        {
-            "index": i,
-            "descripcion": tx.descripcion,
-            "tipo_operacion": tx.tipo_operacion,
-            "monto": str(tx.monto),
-            "currency": tx.currency,
-        }
-        for i, tx in enumerate(transactions)
-    ]
+def _build_user_payload(
+    transactions: list[RawTransaction],
+    prompt_version: str = PROMPT_VERSION,
+) -> str:
+    """Serializa las transacciones de input como JSON compacto con `index`.
+
+    El contrato de entrada al LLM varía por `prompt_version` (H-inv-1):
+
+    - ``v1`` (default actual): ``{index, descripcion, tipo_operacion,
+      monto: str, currency}``. Mantiene compatibilidad con prompt v1.
+    - ``v2`` (preparado, NO activado por defecto): ``{index, descripcion,
+      monto: number, fecha: ISO-8601, tipo_operacion}`` — alineado con
+      `prompts/categorizer_v2.md §Entrada`.
+    """
+    if prompt_version == "v2":
+        items = [
+            {
+                "index": i,
+                "descripcion": tx.descripcion,
+                "monto": float(tx.monto)
+                if isinstance(tx.monto, Decimal)
+                else tx.monto,
+                "fecha": tx.fecha_consumo.isoformat(),
+                "tipo_operacion": tx.tipo_operacion,
+            }
+            for i, tx in enumerate(transactions)
+        ]
+    else:
+        items = [
+            {
+                "index": i,
+                "descripcion": tx.descripcion,
+                "tipo_operacion": tx.tipo_operacion,
+                "monto": str(tx.monto),
+                "currency": tx.currency,
+            }
+            for i, tx in enumerate(transactions)
+        ]
     return json.dumps({"transactions": items}, ensure_ascii=False)
 
 
@@ -92,9 +144,13 @@ def _extract_json(text: str) -> dict[str, Any]:
 
     Tolerante a respuestas envueltas en markdown ```json ... ``` o con texto
     explicativo alrededor (degradación graceful).
+
+    Raises:
+        BusinessRuleError: si el response no contiene JSON parseable. El
+            ``message`` NO incluye el snippet del response (puede contener PII).
     """
+    body_length = len(text)
     text = text.strip()
-    # Remover fences markdown
     if text.startswith("```"):
         text = re.sub(r"^```(?:json)?\s*", "", text)
         text = re.sub(r"\s*```$", "", text)
@@ -104,26 +160,44 @@ def _extract_json(text: str) -> dict[str, Any]:
     except json.JSONDecodeError:
         m = _JSON_BLOCK_RE.search(text)
         if not m:
-            raise CategorizerError(f"respuesta LLM no contiene JSON: {text[:200]!r}")
+            logger.warning(
+                "categorizer LLM response is not valid JSON",
+                event_code="categorizer.json_extract_failed",
+                body_length=body_length,
+            )
+            raise BusinessRuleError(
+                "LLM response is not valid JSON",
+                error_code="categorizer.invalid_response_shape",
+            ) from None
         try:
             return json.loads(m.group(0))
-        except json.JSONDecodeError as exc:
-            raise CategorizerError(f"JSON inválido: {exc}") from exc
+        except json.JSONDecodeError:
+            logger.warning(
+                "categorizer LLM response JSON block invalid",
+                event_code="categorizer.json_extract_failed",
+                body_length=body_length,
+            )
+            raise BusinessRuleError(
+                "LLM response is not valid JSON",
+                error_code="categorizer.invalid_response_shape",
+            ) from None
 
 
-def _normalize_to_enum(raw: str) -> CategoriaL1:
+def _normalize_to_enum(raw: str) -> CategoriaL1 | None:
     """Mapea variantes razonables al enum L1 cerrado.
 
     Tolera mayúsculas/minúsculas, sin tildes, y aliases comunes que el LLM
     podría retornar (e.g. 'Alimentacion' sin tilde).
+
+    Retorna ``None`` si la categoría no se reconoce. El caller decide entre
+    warning + fallback Otros (default) o `BusinessRuleError` (strict mode via
+    ``CATEGORIZER_STRICT_ENUM=true``).
     """
-    # Match exacto primero
     for cat in CategoriaL1:
         if cat.value == raw:
             return cat
 
     norm = raw.strip().lower()
-    # Quitar tildes
     replacements = {"á": "a", "é": "e", "í": "i", "ó": "o", "ú": "u", "ñ": "n"}
     for k, v in replacements.items():
         norm = norm.replace(k, v)
@@ -144,9 +218,33 @@ def _normalize_to_enum(raw: str) -> CategoriaL1:
         "cargos bancarios": CategoriaL1.CARGOS_BANCARIOS,
         "otros": CategoriaL1.OTROS,
     }
-    if norm in alias_map:
-        return alias_map[norm]
-    raise CategorizerError(f"categoria_l1 desconocida: {raw!r}")
+    return alias_map.get(norm)
+
+
+def _resolve_categoria_l1(raw: str) -> CategoriaL1:
+    """Resuelve `categoria_l1` aplicando strict-mode env var.
+
+    - Default runtime: unknown → warning event_code + fallback Otros.
+    - ``CATEGORIZER_STRICT_ENUM=true`` (CI/eval): unknown → BusinessRuleError.
+    """
+    normalized = _normalize_to_enum(str(raw))
+    if normalized is not None:
+        return normalized
+
+    strict = os.getenv("CATEGORIZER_STRICT_ENUM", "").lower() == "true"
+    if strict:
+        raise BusinessRuleError(
+            "LLM returned an unknown categoria_l1 value",
+            error_code="categorizer.unknown_categoria_l1",
+        )
+
+    # Tronco truncado a 32 chars para evitar log bloat / leak de payloads largos.
+    logger.warning(
+        "categorizer LLM returned unknown categoria_l1, falling back to Otros",
+        event_code="categorizer.unknown_l1_fallback",
+        raw_l1=str(raw)[:32],
+    )
+    return CategoriaL1.OTROS
 
 
 def _parse_response(
@@ -159,31 +257,39 @@ def _parse_response(
     """
     data = _extract_json(text)
 
-    # Tolerar payloads sin clave 'items' si vienen como lista directa
     if isinstance(data, list):
         data = {"items": data}
 
     try:
-        # Normalizar categoria_l1 antes de validar pydantic
         for item in data.get("items", []):
             if isinstance(item, dict) and "categoria_l1" in item:
-                try:
-                    item["categoria_l1"] = _normalize_to_enum(
-                        str(item["categoria_l1"])
-                    ).value
-                except CategorizerError:
-                    # Fallback: si el enum no se reconoce, asignar Otros
-                    item["categoria_l1"] = CategoriaL1.OTROS.value
+                item["categoria_l1"] = _resolve_categoria_l1(
+                    str(item["categoria_l1"])
+                ).value
         parsed = _CategorizerResponse.model_validate(data)
     except ValidationError as exc:
-        raise CategorizerError(f"shape inválida del response: {exc}") from exc
+        logger.warning(
+            "categorizer LLM response shape invalid",
+            event_code="categorizer.invalid_response_shape",
+            validation_errors_count=len(exc.errors()),
+        )
+        raise BusinessRuleError(
+            "LLM response shape invalid",
+            error_code="categorizer.invalid_response_shape",
+        ) from None
 
     by_index = {item.index: item for item in parsed.items}
     missing = [i for i in range(len(raw_transactions)) if i not in by_index]
     if missing:
-        raise CategorizerError(
-            f"response LLM faltan indices {missing} de "
-            f"{len(raw_transactions)} transacciones"
+        logger.warning(
+            "categorizer LLM response missing transaction indices",
+            event_code="categorizer.response_missing_indices",
+            missing_count=len(missing),
+            total_count=len(raw_transactions),
+        )
+        raise BusinessRuleError(
+            "LLM response missing transaction indices",
+            error_code="categorizer.response_missing_indices",
         )
 
     enriched: list[Transaction] = []
@@ -225,7 +331,13 @@ async def categorize_transactions(
         checkpoints livianos del orquestador.
 
     Raises:
-        CategorizerError: si la respuesta del LLM no se puede parsear.
+        ConfigError: prompt file ausente en disco.
+        BusinessRuleError: response del LLM con shape inválida, sin JSON,
+            sin texto utilizable, o con indices faltantes.
+        FoundryRateLimitError: Foundry respondió HTTP 429.
+        FoundryUnavailableError: Foundry HTTP 5xx o network error.
+        FoundryAuthError: credenciales del backend rechazadas por Foundry.
+        ProgrammerError: cualquier excepción no clasificable (bug).
     """
     if not transactions:
         return [], {
@@ -243,13 +355,32 @@ async def categorize_transactions(
 
     try:
         response = await client.get_response(messages=messages)
-    except Exception as exc:
-        raise CategorizerError(f"foundry get_response falló: {exc}") from exc
+    except Exception as exc:  # noqa: BLE001 - foundry SDK boundary; classify_foundry_exception clasifica a taxonomía AppError y bug genuino se envuelve como ProgrammerError; nunca filtramos str(exc) al envelope.
+        logger.critical(
+            "categorizer foundry client raised",
+            event_code="categorizer.foundry_call_failed",
+            model_deployment=model_deployment,
+            error_type=type(exc).__name__,
+            exc_info=True,
+        )
+        classified = classify_foundry_exception(exc)
+        if classified is not None:
+            raise classified from exc
+        raise ProgrammerError(
+            "categorizer foundry call failed with unexpected exception",
+            error_code="categorizer.foundry_call_unexpected",
+        ) from exc
 
     text = getattr(response, "text", None)
     if not text or not isinstance(text, str):
-        raise CategorizerError(
-            f"response sin texto utilizable: {type(response).__name__}"
+        logger.warning(
+            "categorizer LLM response has no usable text",
+            event_code="categorizer.response_no_text",
+            response_type=type(response).__name__,
+        )
+        raise BusinessRuleError(
+            "LLM response has no usable text",
+            error_code="categorizer.response_no_text",
         )
 
     enriched = _parse_response(text, transactions)
