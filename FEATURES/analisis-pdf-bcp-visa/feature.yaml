@@ -2,7 +2,15 @@ feature: analisis-pdf-bcp-visa
 release: 0.1.4
 status: in_progress
 artifacts:
-  spec: 0.1.0
-  plan: 0.1.4
-  tasks: 0.1.2
-last_updated: 2026-05-16
+  spec: 0.1.1
+  plan: 0.1.5
+  tasks: 0.1.3
+last_updated: 2026-05-17
+notes: |
+  blocked_for_ship — PR B hardening/eval pending (plan@0.1.5 §7.11).
+  Runtime current = PROMPT_VERSION "v1" (commit 968c549).
+  PR B functional code (parser v1/v2, _flatten_location validator,
+  confidence_observed log buckets, categorizer_v2.md on disk) merged
+  as candidate in commit fd88f91. Re-activation of v2 conditioned on
+  AC-18 gate (spec@0.1.1) passing. See tasks@0.1.3 Capa PR-B-Hardening
+  (TBH.1..TBH.23) for active gates and decision tree.

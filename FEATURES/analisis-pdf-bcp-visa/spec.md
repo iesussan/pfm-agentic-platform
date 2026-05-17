@@ -1,17 +1,31 @@
 ---
 feature: analisis-pdf-bcp-visa
 artifact: spec
-version: 0.1.0
+version: 0.1.1
 status: approved
 depends_on:
   - framework-base@>=0.1.0
   - auth-oauth@>=0.1.2
   - gestion-pdfs@>=0.1.0
+  - observability-and-error-handling@>=0.1.0
   - adr-001       # GUC RLS namespace
   - adr-002       # Testing pyramid (TDD + BDD)
+  - adr-004       # Observability & error taxonomy
+supersedes: spec@0.1.0
 ---
 
-# Spec — `analisis-pdf-bcp-visa@0.1.0` (vertical slim)
+# Spec — `analisis-pdf-bcp-visa@0.1.1` (vertical slim)
+
+> **Bump PATCH** desde `0.1.0`. **Contract sharpening**: formaliza
+> `merchant_normalized` como contrato funcional auditable con reglas
+> explícitas, ejemplos normativos y gate de quality.
+>
+> El comportamiento externo no cambia. La estructura de `Transaction` no
+> cambia. La spec preexistente ya mostraba ejemplo `"Galax Market" desde
+> "GALAX MARKET Chorrillos PE"` (§3.3), pero sin AC verificable. Esta
+> versión añade `AC-18` para que la canonicalización deje de ser implícita
+> y `F1 macro L1` deje de ser tratado como gate único de calidad LLM
+> (mandato §6.3, D13).
 
 ## 1. Objetivo
 
@@ -133,6 +147,72 @@ class Transaction(RawTransaction):
     categoria_l1: CategoriaL1
     categoria_l2: str                  # libre, string corto
 ```
+
+#### 3.3.1 Merchant normalization — contrato funcional (0.1.1)
+
+`merchant_normalized` no es un detalle estético. Es un campo de
+**contrato funcional PFM downstream**. Drift no detectado en este campo
+degrada todo el ecosistema de funcionalidades aguas abajo (presentes y
+planeadas):
+
+- **Aggregations por merchant** (`/app/analysis` resumen) — un merchant
+  fragmentado en `"HOSP LA SOLIDARIDAD"` + `"Hospital La Solidaridad"`
+  produce dos rows distintos en la lista y dos buckets distintos en
+  cualquier `group by merchant`.
+- **Recurring expense detection** (`pattern-detector` v0.2.0+) — la
+  detección de gastos recurrentes (Netflix, Apple, Smart Fit, seguros)
+  se basa en igualdad de `merchant_normalized` entre meses. Drift entre
+  meses **rompe la detección de suscripciones**.
+- **Anomaly detection** (`pattern-detector` v0.2.0+) — la baseline de
+  un merchant requiere historia multi-mes consistente. Si en Enero el
+  merchant es `"Smart Fit"` y en Febrero `"SMART FIT GYM"`, la anomalía
+  de monto se calcula sobre dos historias distintas.
+- **Cross-month analytics** (`analisis-multimes` Fase 2) — comparar
+  gasto en `"Apple"` entre meses requiere que el string sea idéntico.
+- **UX consistency** — el usuario debe ver el mismo nombre comercial
+  todos los meses para confiar en sus reportes.
+
+Reglas de canonicalización (normativas):
+
+1. **Title Case** por defecto (`"Galax Market"`, no `"galax market"`
+   ni `"GALAX MARKET"`).
+2. **Expandir abreviaturas obvias**: `HOSP → Hospital`,
+   `LAB → Laboratorio(s)`, `INKA → Inka` (si forma parte del nombre).
+3. **Preservar marcas comerciales oficiales** tal como las usa la
+   marca (`"KFC"`, `"BCP"`, `"PROMART"` si la marca lo escribe así).
+   Cuando una marca usa ALL CAPS, ese es su canon.
+4. **No fragmentar merchants equivalentes**. `"Smart Fit"` y
+   `"SmartFit"` no coexisten: se elige uno como canónico y se aplica
+   en todas las apariciones (Enero, Febrero, ...).
+5. **No inferir merchants no presentes en la descripción**. Si la
+   descripción es `"VIA MIX"` y no hay evidencia clara de qué merchant
+   real es, no inventar: marcar como `needs_human_review` en evaluación
+   o devolver la descripción tal cual.
+6. **City stripping**: separar ciudad del nombre del merchant cuando
+   la descripción la incluya (`"GALAX MARKET Chorrillos PE"` →
+   `merchant_normalized="Galax Market"`, `city="Chorrillos"`).
+
+Ejemplos normativos:
+
+| Descripción raw                  | `merchant_normalized` esperado |
+|----------------------------------|--------------------------------|
+| `GALAX MARKET Chorrillos PE`     | `Galax Market`                 |
+| `HOSP LA SOLIDARIDAD`            | `Hospital La Solidaridad`      |
+| `LAB ROE LIMA`                   | `Laboratorio Roe`              |
+| `INKAFARMA SJL`                  | `Inkafarma`                    |
+| `METRO MFAE LIMA`                | `Metro`                        |
+| `PLAZA VEA PVEA SAN BORJA`       | `Plaza Vea`                    |
+| `APPLE.COM/BILL CUPERTINO US`    | `Apple`                        |
+| `NETFLIX.COM`                    | `Netflix`                      |
+| `BCP BANCA MOVIL`                | `BCP Banca Móvil`              |
+| `KFC IKF MIRAFLORES`             | `KFC`                          |
+
+Contrato de evaluación:
+
+- **F1 macro L1 no es gate suficiente** para validar cambios de prompt
+  LLM. La spec exige también métricas de canonicalización (ver AC-18 y
+  D13). Esto cierra la sub-fase `PR B hardening/eval` documentada en
+  `plan@0.1.5`.
 
 **Configuración**:
 
@@ -328,6 +408,7 @@ Encapsulado en `src/app/widgets/analysis/` — NO imports desde `src/app/compone
 | D10 | **Orquestador async propio** v0.1.0 (función `run_monthly_analysis(analysis_id)` con lectura/escritura DB por step). NO usar `WorkflowBuilder` MAF | Para 2 nodos, MAF agrega complejidad sin ganancia. v0.2.0 evalúa migrar si se agregan PatternDetector + Advisor | spec@0.1.0 |
 | D11 | **TDD-first para Extractor** con golden values exactos (31 transacciones + 13 campos header) del fixture `Enero2026.PDF.pdf` | Lógica 100% determinística → cae en §6.1 SDD v2 (golden data obligatoria). ADR-002 capa 1 (TDD unit) | spec@0.1.0 |
 | D12 | **Diferido a v0.2.0+**: Normalizer separado · PatternDetector (hormigas/anomalías/suscripciones) · Advisor (recomendaciones Markdown) · SSE streaming · 6 widgets adicionales · Throttle por user · MAF `WorkflowBuilder` formal · Foundry Continuous Evaluation · ADR-004 workflow execution model · Redis cache layer | Mantiene vertical slim factible y reduce riesgo de integración. Cada release subsiguiente agrega 1-2 nodos sin re-arquitectura | spec@0.1.0 |
+| D13 | **Merchant canonicalization es contrato funcional**, no estético. `merchant_normalized` debe ser estable multi-run, multi-mes y multi-prompt-version. Reglas explícitas: Title Case, expandir abreviaturas obvias (`HOSP→Hospital`, `LAB→Laboratorio`), preservar marcas comerciales, anti-fragmentación. Cambios de `prompt_version` que degraden `merchant_normalized` en critical merchants requieren waiver humano explícito en evidencia. **`F1 macro L1` NO es gate suficiente** para validar cambios de prompt LLM en este feature. | Drift en `merchant_normalized` invalida silenciosamente downstream PFM: aggregations, recurring detection, anomaly baseline, cross-month analytics, UX consistency (§3.3.1). H4.5 demostró que un prompt v2 puede mantener F1 macro L1 = 1.000 mientras degrada `"Hospital La Solidaridad"` → `"HOSP LA SOLIDARIDAD"` sin ser detectado por el gate F1. Formalizar el contrato es la única forma de hacer auditable el gate de quality LLM. | spec@0.1.1 |
 
 ## 5. Out of scope (explícito)
 
@@ -434,6 +515,16 @@ Escenario AC-UI-03 — Reintento tras fallo
 15. Botón "Analizar" en `<pdfs-list>` navega correctamente a `/app/analysis/:pdfId`.
 16. **Tests backend** `pytest tests/ -q` → todos pass (incluye los nuevos).
 17. **`pytest tests/ --cov=app.analysis --cov=workflows.monthly_analysis --cov-fail-under=80`** → coverage ≥80% en código nuevo.
+18. **Merchant canonicalization stability gate (D13, 0.1.1)** — antes de aprobar un cambio de `PROMPT_VERSION`, el evaluador extendido (ver `plan@0.1.5 §PR-B-hardening`) debe verificar todas estas métricas contra ground truth curado (`fixtures/categorizer_ground_truth_enero_extended.json` y `fixtures/categorizer_benchmark_febrero.json`):
+    - **L1 accuracy = 1.000** sobre ground truth Enero.
+    - **F1 macro L1 ≥ 0.99** sobre ground truth Enero.
+    - **L2 exact match ≥ 0.98** sobre ground truth Enero.
+    - **`merchant_normalized` exact accuracy ≥ 0.95** sobre ground truth Enero curado humano (no v1 output automático).
+    - **0 regressions en critical merchants** entre v_prev y v_new salvo waiver humano explícito documentado en `evidencias/<release>/diff_per_tx_v1_vs_v2.json`.
+    - **Stability multi-run**: ≥3 runs sobre el mismo input deben producir `categoria_l1`, `categoria_l2`, `merchant_normalized` y `city` idénticos. `confidence` puede variar pero el bucket (low/medium/high) debe coincidir.
+    - **Stability multi-mes (recurring merchants)**: Apple, Netflix, Smart Fit, Metro, Plaza Vea, BCP Banca Móvil y demás recurring merchants deben canonicalizar idénticos entre meses del mismo `prompt_version`.
+    - **Anti-silent degradation parser**: tests dedicados verifican que ningún campo extra no aprobado (`district`, futuros) se persista en `Transaction` sin decisión explícita, y que merchants con abreviaturas (`HOSP LA SOLIDARIDAD`) canonicalicen al canon esperado o queden `needs_human_review`.
+    - **Cualquier gate fallido bloquea la activación del nuevo `PROMPT_VERSION`** en runtime. El nuevo prompt puede vivir en disco como experimental sin ser default.
 
 ## 7. Riesgos
 
@@ -448,6 +539,7 @@ Escenario AC-UI-03 — Reintento tras fallo
 | Coste Foundry desproporcionado | Media | gpt-5.4-mini ~50x más barato que gpt-5.4; 1 call por análisis; cache evita re-runs; throttle diferido v0.2.0 |
 | NGX Charts ↔ Angular 20 zoneless incompatibilidad | Media | Smoke test del componente al final de Capa 4 antes de cerrar; documentar versión específica `@swimlane/ngx-charts` que funciona |
 | Foundry no acepta `gpt-5.4-mini` con structured output JSON Schema | Media | Probarlo en smoke real (D4 capa 2) antes de cerrar Capa 2 |
+| **Merchant canonicalization drift entre `prompt_versions` no detectado por F1 macro L1** (0.1.1, H4.5) | **Alta** | `D13` + `AC-18` formalizan el contrato. Sub-fase `PR-B-hardening` exige métricas extendidas (merchant exact, stability multi-run, stability multi-mes) ANTES de activar un nuevo `PROMPT_VERSION` en runtime. Ground truth curado humano (`categorizer_ground_truth_enero_extended.json`) reemplaza la dependencia del v1 output como baseline. Tests anti-silent-degradation en parser. Critical merchants (Hospital La Solidaridad, Apple, Netflix, Smart Fit, RIMAC, recurring) tienen waiver explícito o bloquean SHIP. |
 
 ## 8. Glosario
 

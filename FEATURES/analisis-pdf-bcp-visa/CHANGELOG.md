@@ -4,21 +4,37 @@ Sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Semantic Ve
 
 ## [Unreleased]
 
-## [0.1.4] — 2026-05-16 — Categorizer AppError migration + prompt v2 adoption
+## [0.1.4] — unreleased — Categorizer AppError migration + prompt v2 (parser only, runtime kept on v1 pending hardening gate)
 
-> **Bump MINOR**. Cierra `plan@0.1.4` con dos sub-iteraciones (PR A + PR B).
+> **Status:** PR A shipped to `main`. PR B funcionalmente shipped pero
+> **runtime revertido a `PROMPT_VERSION="v1"`** (commit `chore` 968c549)
+> mientras la sub-fase `PR B hardening/eval` (`plan@0.1.5 §7.11`) valida
+> el gate extendido `AC-18` de `spec@0.1.1`. **SHIP de `0.1.4` bloqueado**
+> hasta que todos los gates pasen o se decida explícitamente (revertir
+> PR B / mover PR B a `0.1.5+` / mantener v2 experimental).
+>
+> **Bump MINOR**. Cierra `plan@0.1.4` con dos sub-iteraciones (PR A + PR B)
+> y abre la sub-fase `PR B hardening/eval` documentada en `plan@0.1.5 §7.11`.
 > PR A adopta la taxonomía `AppError` de `observability-and-error-handling@0.1.0`
 > (ADR-004) en el Categorizer, sanitiza 4 leaks identificados y alinea el
-> contrato de entrada al LLM. PR B activa `categorizer_v2.md` como prompt
-> por defecto con parser backward-compatible (acepta v1 `city` plano y v2
-> `location: {city, district}`, `confidence`), conservando `categorizer_v1.md`
-> en disco para rollback. F1 macro contra ground truth (31 tx Enero 2026)
-> permanece 1.000 (no regresión vs v1 baseline 1.000).
+> contrato de entrada al LLM. PR B activa **funcionalmente** el parser
+> backward-compatible (acepta v1 `city` plano y v2
+> `location: {city, district}`, `confidence`), conserva `categorizer_v2.md`
+> en disco como candidate, y deja `categorizer_v1.md` como default runtime
+> hasta que el gate `AC-18` apruebe.
 >
-> Sin cambios de contrato HTTP externo, sin cambios de schema DB, sin cambios
-> de UI. `Transaction` no expone `district` ni `confidence` (D-inv-1: defer
-> a v0.2.0). Único cambio observable en JSONB de `monthly_analyses`:
-> `prompt_versions.categorizer` ahora vale `"v2"` en análisis nuevos.
+> F1 macro contra ground truth básico (31 tx Enero 2026) permanece 1.000
+> tanto en v1 como en v2. **Pero el gate F1 macro L1 demostró ser ciego al
+> drift de `merchant_normalized`** (H4.5: `"Hospital La Solidaridad"` v1 →
+> `"HOSP LA SOLIDARIDAD"` v2 sin penalización F1). Esto motivó el bump
+> `spec@0.1.0 → 0.1.1` con `D13` + `AC-18` y la sub-fase de hardening.
+>
+> Sin cambios de contrato HTTP externo, sin cambios de schema DB, sin
+> cambios de UI. `Transaction` no expone `district` ni `confidence`
+> (D-inv-1: defer a v0.2.0). Único cambio observable en JSONB de
+> `monthly_analyses` **mientras el gate no pase**: ninguno — runtime sigue
+> `prompt_versions.categorizer = "v1"`. Si el gate pasa y se autoriza
+> SHIP, el campo pasará a `"v2"` en análisis nuevos.
 
 ### Changed — PR A (H4.1, H4.2)
 
@@ -72,7 +88,19 @@ Sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Semantic Ve
 - **H4.2 (H-inv-1)** — `plan.md §7.9` documenta el alineamiento del payload v2.
 - **H4.3** — `plan.md §7.10` documenta la activación del prompt v2 + parser backward-compat.
 - **H4.4** — `plan.md §7.10` documenta el gating F1.
-- **H4.5** (no bloqueante) — `plan.md §7.10`: v2 produce diff de casing en `merchant_normalized` (e.g. v1 → `"Hospital La Solidaridad"`, v2 → `"HOSP LA SOLIDARIDAD"`). Ground truth no testea merchants exact, F1 no se afecta, pero el contrato visual hacia UI cambia. Mitigación: input para `prompts/categorizer_v3.md` (v0.2.0) y/o extracción a `merchant_aliases_peru_v1.yaml` (D-inv-2). No requiere fix en 0.1.4.
+- **H4.5** (BLOQUEANTE SHIP en `plan@0.1.5 §7.11`, re-clasificado desde `plan@0.1.4 §7.10 H4.5`) — `plan.md §7.11`: v2 produce diff de casing en `merchant_normalized` (e.g. v1 → `"Hospital La Solidaridad"`, v2 → `"HOSP LA SOLIDARIDAD"`). Ground truth `categorizer_ground_truth.json` no testea merchants exact, F1 macro L1 no se afecta, pero el **contrato visual hacia UI cambia y el merchant queda fragmentado entre meses** (`pattern-detector` v0.2.0+ detectaría dos suscripciones distintas). Bajo `spec@0.1.1 D13 + AC-18`, este drift bloquea la activación de `PROMPT_VERSION="v2"` en runtime. La sub-fase `PR B hardening/eval` (`plan@0.1.5 §7.11`, `tasks@0.1.3 Capa PR-B-Hardening`) valida el gate extendido antes de re-activar v2.
+- **H4.6** (nuevo, `plan@0.1.5 §7.11`) — F1 macro L1 demostró ser ciego al drift downstream PFM. Se introduce gate multi-métrica `AC-18` (L1, F1, L2 exact, merchant_normalized exact, city exact, critical regressions, stability multi-run, stability multi-mes).
+
+### Sub-phase opened — PR B hardening/eval (`plan@0.1.5 §7.11`)
+
+- **Runtime revert** — commit `chore` `968c549`: `PROMPT_VERSION="v1"`, `PROMPT_PATH=categorizer_v1.md`. Mantiene PR B funcional (parser, validator, log buckets, prompt v2 en disco, tests, fixtures, evidencias) sin actividad runtime. Suite 411 pass post-revert.
+- **SDD bumps**:
+  - `spec.md` 0.1.0 → 0.1.1 (`D13` + `AC-18` + §3.3.1 downstream impact + riesgo merchant drift).
+  - `plan.md` 0.1.4 → 0.1.5 (§7.11 con H4.5/H4.6 + D-hard-1..5 + DoD).
+  - `tasks.md` 0.1.2 → 0.1.3 (Capa PR-B-Hardening, TBH.1..TBH.23).
+  - `feature.yaml` artifacts re-sync + nota `blocked_for_ship`.
+- **Decisiones cerradas (D-hard-1..5 + D-inv-6)** — documentadas en `plan@0.1.5 §7.11`.
+- **Gate de re-activación** — todas las métricas de `AC-18 §18` (`spec@0.1.1 §6.3`) deben aprobar antes de commit `feat(activate categorizer v2 after extended quality gates)`. Alternativas si falla: revertir PR B, mover PR B a `0.1.5+`, mantener v2 experimental.
 
 ### Evidence
 

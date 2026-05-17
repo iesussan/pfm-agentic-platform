@@ -230,7 +230,7 @@ Side-effect:
 
 **No medido** — fixture Febrero no existe. Crear `FEATURES/analisis-pdf-bcp-visa/fixtures/categorizer_benchmark_febrero.json`.
 
-- **`RIMAC REC VH USD`**: v2 menciona `Cargos bancarios/Seguro` (L228) pero NO menciona RIMAC explícitamente. LLM puede inferirlo si reconoce RIMAC como aseguradora peruana, pero sin alias explícito el determinismo no está garantizado. → **D-inv-6 pendiente**.
+- **`RIMAC REC VH USD`**: v2 menciona `Cargos bancarios/Seguro` (L228) pero NO menciona RIMAC explícitamente. LLM puede inferirlo si reconoce RIMAC como aseguradora peruana, pero sin alias explícito el determinismo no está garantizado. → **D-inv-6 cerrada** (decisión humana, sesión de grilling 2026-05-17, `plan@0.1.5 §7.11`): `RIMAC REC VH USD` → `categoria_l1="Hogar y servicios"`, `categoria_l2="Seguro"`. Razón: Rímac es proveedor externo (aseguradora), no cargo propio del banco. `Cargos bancarios/Seguro` queda reservado para seguros emitidos por BCP (desgravamen, seguro de tarjeta, comisión, interés). En `0.1.4` se mantiene L2 = `Seguro` (no `Seguro vehicular`) para evitar fragmentación. `Seguro vehicular` como L2 específica se difiere a `v0.2.0` si se decide ampliar taxonomía.
 - **`VIA MIX`**: ambiguo. Si VIA = peaje (Vías de Lima) → Transporte/Peaje. Si no → Otros. Requiere data cliente.
 
 ### Q6. ¿El prompt mezcla demasiada knowledge base?
@@ -407,7 +407,7 @@ NO v0.2.0: no combina con Normalizer/PatternDetector/Advisor, no agrega campos p
 | D-inv-3 | `_normalize_to_enum` runtime tolerante + warning structured + strict mode opt-in env var. | Cero-deuda + observabilidad sin sacrificar UX. | propuesta |
 | D-inv-4 | `categoria_l2` permanece string libre max 40. Spec aclara convenciones "recomendadas". | Cambiar a enum sería MAJOR + restringe extensibilidad. | propuesta |
 | D-inv-5 | Preservar `categorizer_v1.md` en disco post-rollout v2. | Rollback + auditoría histórica. | propuesta |
-| D-inv-6 | **PENDIENTE HUMANO**: `RIMAC REC VH USD` → `Cargos bancarios/Seguro` vs `Hogar y servicios/Seguro vehicular`? | Decisión de dominio. Bloqueante regression suite. | **pendiente** |
+| D-inv-6 | **CERRADA (2026-05-17, plan@0.1.5 §7.11)**: `RIMAC REC VH USD` → `categoria_l1="Hogar y servicios"`, `categoria_l2="Seguro"`. NO `Cargos bancarios/Seguro` (reservado para cargos propios del banco: desgravamen, seguro de tarjeta, comisión, interés). `Seguro vehicular` como L2 específica se difiere a `v0.2.0`. | Rímac es proveedor externo (aseguradora), no cargo propio del banco. Mantener L2=`Seguro` en 0.1.4 evita fragmentación de taxonomía. | **cerrada** |
 | D-inv-7 (NUEVA) | Alinear `_build_user_payload` al contrato v2 (`fecha`, `monto` numérico, sin `currency`). Selector por `PROMPT_VERSION`. | H-inv-1. Sin alineación, F1 v2 degradará. | propuesta |
 
 ---

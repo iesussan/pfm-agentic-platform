@@ -1,30 +1,34 @@
 ---
 feature: analisis-pdf-bcp-visa
 artifact: plan
-version: 0.1.4
+version: 0.1.5
 status: approved
 depends_on:
-  - spec@0.1.0
+  - spec@0.1.1
   - adr-001
   - adr-002
   - adr-004
-supersedes: plan@0.1.4-rc1
+supersedes: plan@0.1.4
 ---
 
-# Plan de implementación — `analisis-pdf-bcp-visa@0.1.4`
+# Plan de implementación — `analisis-pdf-bcp-visa@0.1.5`
 
-> **Bump MINOR** desde `0.1.3`. Adopta la taxonomía AppError de
-> `observability-and-error-handling@0.1.0` (ADR-004) en el Categorizer, activa
-> el prompt v2 con parser backward-compatible y deja `categorizer_v1.md` en
-> disco como rollback (D-inv-5).
+> **Bump MINOR** desde `0.1.4`. Esta versión **NO** cambia comportamiento
+> runtime adicional. Añade la sub-fase `PR B hardening/eval` (§7.11) que
+> define el **gate extendido de quality** para activar
+> `PROMPT_VERSION="v2"` en runtime. Mientras la sub-fase está abierta,
+> el runtime usa `PROMPT_VERSION="v1"` (commit `chore` 968c549) y
+> `categorizer_v2.md` permanece en disco como candidate sin uso.
 >
-> Esta versión combina dos sub-iteraciones:
-> - **PR A — AppError migration + sanitización + payload selector** (§7.9).
-> - **PR B — prompt v2 adoption + parser backward-compat + F1 gating** (§7.10).
+> Esta versión combina tres sub-iteraciones:
+> - **PR A — AppError migration + sanitización + payload selector** (§7.9, done).
+> - **PR B — prompt v2 parser backward-compat + F1 gating** (§7.10, done como candidate).
+> - **PR B hardening/eval — downstream quality gate** (§7.11, sub-fase activa, bloquea SHIP 0.1.4).
 >
-> Esta versión RC1 cubre **PR A** únicamente. La activación de `PROMPT_VERSION="v2"`
-> y la suite de regresión asociada (`PR B`) quedan fuera de RC1 y serán
-> añadidas en `plan@0.1.4` cuando se cierre el F1 measurement.
+> SHIP de `0.1.4` requiere cerrar §7.11 (todos los gates de `AC-18` de
+> `spec@0.1.1`) o decidir explícitamente: (a) revertir PR B antes de SHIP,
+> (b) cerrar `0.1.4` solo con PR A y mover PR B a `0.1.5`/`0.1.6`,
+> (c) mantener `categorizer_v2.md` experimental sin runtime.
 
 ## 1. Contexto
 
@@ -393,16 +397,86 @@ Sin hallazgos.
   - **F1 v1 baseline** (evidencias/0.1.4/f1_v1_baseline.txt): F1=1.0000, Accuracy=1.0000, L2 exact=1.0000, 0 mismatches, 18 distinct merchants.
   - **F1 v2 candidate** (evidencias/0.1.4/f1_v2_candidate.txt): F1=1.0000, Accuracy=1.0000, L2 exact=1.0000, 0 mismatches, 19 distinct merchants. Confidence distribution: high=30, medium=1, low=0 (LLM calibrado alto).
   - **Gate pasa**: F1_v2 (1.000) ≥ 0.95 ✓ AND F1_v2 (1.000) ≥ F1_v1 − 0.02 (0.980) ✓.
-- **Hallazgo secundario H4.5** (no bloqueante): v2 produce 19 merchants distintos vs 18 en v1. Diff: v1 normalizó `HOSP LA SOLIDARIDAD` a `"Hospital La Solidaridad"` (Title Case expandido), v2 lo dejó como `"HOSP LA SOLIDARIDAD"` (uppercase abreviado). Ground truth no compara `merchant_normalized` exact, por eso F1 no lo penaliza, pero el contrato visual hacia UI cambia. **Mitigación**: documentar en investigation rerun como input para `prompts/categorizer_v3.md` (v0.2.0) y/o como motivación para extraer canonicalización a `merchant_aliases_peru_v1.yaml` (D-inv-2). No requiere fix en 0.1.4.
-- **Impacto en contrato:** none. Solo metadata histórica de merchants puede mostrar formato distinto entre análisis pre/post 0.1.4.
+- **Hallazgo secundario H4.5** (BLOQUEANTE SHIP 0.1.4 desde `plan@0.1.5`, ver §7.11): v2 produce 19 merchants distintos vs 18 en v1. Diff: v1 normalizó `HOSP LA SOLIDARIDAD` a `"Hospital La Solidaridad"` (Title Case expandido), v2 lo dejó como `"HOSP LA SOLIDARIDAD"` (uppercase abreviado). Ground truth `categorizer_ground_truth.json` no compara `merchant_normalized` exact, por eso F1 macro no lo penaliza, pero el **contrato visual hacia UI cambia y el merchant queda fragmentado entre meses** (`pattern-detector` v0.2.0 detectaría dos suscripciones distintas para el mismo hospital). Bajo `spec@0.1.1 §D13 + AC-18`, este drift **bloquea la activación de `PROMPT_VERSION="v2"` en runtime** hasta que el evaluador extendido (§7.11) lo apruebe o reciba waiver humano explícito.
+- **Impacto en contrato:** none directo en 0.1.4 (runtime sigue v1 vía commit `chore` 968c549). El waiver/aprobación se traza en `evidencias/0.1.4/diff_per_tx_v1_vs_v2.json` (sub-fase §7.11).
 - **Versionado afectado:** mismo bump que H4.3.
+
+### 7.11 PR B hardening/eval — downstream quality gate (sub-fase 0.1.5)
+
+> Sub-fase activa abierta tras detectar que `F1 macro L1 = 1.000` no
+> garantiza calidad downstream PFM (H4.5). Bloquea SHIP de `0.1.4`.
+> Formaliza el gate `AC-18` de `spec@0.1.1`. No introduce nuevo runtime:
+> solo evaluación, fixtures, evidencia y decisión.
+>
+> El commit `chore` 968c549 ya revirtió `PROMPT_VERSION` a `"v1"`
+> mientras esta sub-fase ejecuta. PR B funcional (parser
+> backward-compat, validator `_flatten_location`, log
+> `confidence_observed`, prompt v2 en disco, fixtures y evidencias
+> básicas) permanece mergeado en `main` como candidate.
+
+#### H4.5 (re-clasificación) — Merchant canonicalization drift no detectado por F1
+
+- **Síntoma:** `merchant_normalized` cambia entre `prompt_versions` sin que ningún gate lo detecte. Ejemplo concreto: `"HOSP LA SOLIDARIDAD"` (v2) vs `"Hospital La Solidaridad"` (v1). El usuario lo ve como dos merchants distintos. `pattern-detector` v0.2.0+ lo trataría como dos suscripciones independientes. Recurring expense detection se rompe.
+- **Causa raíz:** el ground truth `categorizer_ground_truth.json` solo testea `categoria_l1` y `categoria_l2`. El campo `merchant_normalized` no tiene expected. F1 macro L1 es ciego a este campo.
+- **Estado:** BLOQUEANTE SHIP 0.1.4. Re-clasificado en `plan@0.1.5` (antes era "no bloqueante" en `plan@0.1.4`).
+- **Fix esperado (sub-fase §7.11):** ground truth extendido humano + gate `AC-18` + tests anti-silent-degradation + waiver explícito por critical merchant si aplica.
+
+#### H4.6 F1 macro L1 insuficiente como gate único para LLM prompts en PFM
+
+- **Síntoma:** `plan@0.1.4 §7.10 H4.4` declaró que `F1_v2 ≥ 0.95 AND F1_v2 ≥ F1_v1 − 0.02` era suficiente para activar `PROMPT_VERSION="v2"`. La medición pasó (F1=1.000) pero H4.5 demuestra que ese gate es ciego a drift de canonicalización.
+- **Causa raíz:** un gate que solo mide accuracy de categorías no detecta degradación en otros campos del contrato (merchant_normalized, city, district, confidence). El contrato funcional PFM es **más amplio** que solo L1.
+- **Fix verificado (§7.11):** introducir gate multi-métrica `AC-18` (`spec@0.1.1`) que mide L1 accuracy, F1 macro L1, L2 exact, merchant_normalized exact, city exact, critical regressions, stability multi-run y stability multi-mes.
+- **Impacto en contrato:** none externo. Solo formaliza el contrato implícito de canonicalización y endurece el proceso de adopción de nuevos prompts.
+
+#### Decisiones de sub-fase (D-hard-1..5)
+
+| D-id | Decisión | Justificación | Versión |
+|---|---|---|---|
+| D-hard-1 | **Fuente Febrero = `BcpVisaExtractor` determinístico sobre `examples/visa/Febrero2026.pdf`** → `fixtures/extractor_febrero_golden.json` (raw) → `fixtures/categorizer_benchmark_febrero.json` (curado). No usar narrativa previa ni inventar datos. | Extractor tiene 100% cov, output reproducible. Cumple "no inventar datos". | plan@0.1.5 |
+| D-hard-2 | **Foundry budget mínimo = 5 calls**: Enero v1 baseline (reusar evidencia), Enero v2 (1), Stability Enero v2 (3), Febrero v2 (1). Stability Febrero solo si el 1er run muestra drift en critical/recurring, low confidence general, o clasificación sospechosa en RIMAC/VIA MIX. | Stability intra-mes (Enero 3-run) ya cubre la mayor parte del riesgo. Multi-mes 1-run + recurring cross-check detecta drift cross-mes. Escalation contingente reduce costo Foundry. | plan@0.1.5 |
+| D-hard-3 | **Runtime durante hardening = `PROMPT_VERSION="v1"`** vía commit `chore` dedicado (968c549). Re-activación de v2 condicionada a aprobación del gate. | "PR B candidate" no debe estar runtime-activo. Si el gate falla, opción (b) del mandato — cerrar 0.1.4 solo con PR A — es trivial (no requiere revert quirúrgico). | plan@0.1.5 |
+| D-hard-4 | **Curación merchant_normalized = híbrido**: auto-curar obvios (Apple, Netflix, Smart Fit, Metro, Plaza Vea, Airbnb, KFC, BCP Banca Móvil, SISOL, Laboratorios Roe, Inkafarma/Mifarma/Boticas y Salud) según reglas explícitas de `merchant_canonicalization_rules.md`. Marcar `needs_human_review` para ambiguos (VIA MIX, FARMA SOLUTIONS, gateways IZI/IKF, merchants truncados o desconocidos, drifts v1↔v2). Batch único `ask_user` consolidado al final del fixture, no tx-by-tx. | Cumple "no introducir nuevo prompt como default sin evidencia" y "revisar manualmente critical merchants". Costo humano acotado. Reglas auditables. | plan@0.1.5 |
+| D-hard-5 | **Bump `spec.md` 0.1.0 → 0.1.1** (PATCH aclaratorio) con `D13` (contrato merchant canonicalization) + `AC-18` (gate extendido) + §3.3.1 (downstream impact). | "F1 L1 no es gate único" debe estar formalizado en spec, no solo en plan. Sharpen fuzzy language (`grill-with-docs`). | plan@0.1.5 |
+
+#### Decisiones de dominio cerradas durante sub-fase
+
+- **D-inv-6 (cerrada)**: `RIMAC REC VH USD` → `categoria_l1=Hogar y servicios`, `categoria_l2=Seguro`. Razón: Rímac es proveedor externo (aseguradora), no cargo propio del banco. La L2 `Seguro` bajo `Cargos bancarios` queda reservada para seguros emitidos por BCP (desgravamen, seguro de tarjeta, comisión, interés). En `0.1.4` se mantiene L2 = `Seguro` (no `Seguro vehicular`) para evitar fragmentación. `Seguro vehicular` como L2 específica se difiere a `v0.2.0` si se decide ampliar taxonomía. Trazabilidad: investigation `categorizer_v2_impact.md` Q5 + plan@0.1.5 §7.11.
+
+#### Definition of Done de la sub-fase (gates `AC-18`)
+
+Para autorizar SHIP de `0.1.4` con `PROMPT_VERSION="v2"` activo:
+
+1. **Enero v1 baseline reusado/re-medido** con métricas extendidas → `evidencias/0.1.4/{f1_v1_baseline.txt, merchant_normalization_enero_v1.txt}`.
+2. **Enero v2 evaluado** → `evidencias/0.1.4/{f1_v2_run.txt, merchant_normalization_enero_v2.txt}`. Gates: L1=1.000, F1≥0.99, L2≥0.98, merchants≥0.95, 0 critical regressions.
+3. **Enero v2 stability 3-run** → `evidencias/0.1.4/v2_stability_3_runs_enero.{txt,json}`. L1/L2/merchant/city idénticos en los 3 runs.
+4. **Febrero v2 evaluado** (1-run, escalar a 3 si sospechoso) → `evidencias/0.1.4/categorizer_benchmark_febrero_results.txt`. Approved cases pass = 100%. RIMAC sigue `D-inv-6`. Pagos BCP siguen `Cargos bancarios/Pago tarjeta`.
+5. **Diff v1 vs v2 Enero** → `evidencias/0.1.4/diff_per_tx_v1_vs_v2.json`. Cada tx con `drift_type` + `decision` + `decision_reason`. Drift en critical merchants requiere waiver humano.
+6. **Recurring merchants Enero vs Febrero v2** → `evidencias/0.1.4/recurrent_merchants_enero_febrero_v2.json`. Apple/Netflix/Smart Fit/Metro/Plaza Vea/BCP Banca Móvil canonicalizan idénticos entre meses.
+7. **Tests anti-silent-degradation** en `tests/unit/workflows/test_categorizer.py`: city Lima preserved, district no rompe, sin city → None, HOSP LA SOLIDARIDAD canonicaliza al canon esperado o queda `needs_human_review`.
+8. **Prompt v2 alineado**: `prompts/categorizer_v2.md` no menciona `GPT-5.5-mini`. Es model-agnostic o explícitamente `gpt-5.4-mini`. §Entrada coincide con `_build_user_payload v2`.
+9. **Reglas canonicalización documentadas** en `evidencias/0.1.4/merchant_canonicalization_rules.md`.
+10. **Gate summary** consolidado en `evidencias/0.1.4/prompt_v2_gate_summary.md`.
+11. **Suite verde** + **cov categorizer.py = 100%** + **ruff verde** (scope categorizer).
+12. **Decisión final** explícita: SHIP con v2 activo, o revertir PR B, o diferir v2 a 0.1.5/0.1.6, o mantener experimental.
+
+#### Trazabilidad de la sub-fase
+
+- Sub-fase activa: `plan@0.1.5 §7.11`.
+- `tasks@0.1.3 Capa PR-B-Hardening` (TBH.1–TBH.23).
+- `spec@0.1.1 AC-18` + `D13` + §3.3.1.
+- Hallazgos: H4.5 (re-clasificado a bloqueante), H4.6 (gate único insuficiente).
+- Decisiones: D-hard-1..5 + D-inv-6.
+- Commit `chore` reversión runtime: 968c549.
 
 ## 8. Referencias
 
-- `spec@0.1.0` — contrato funcional.
+- `spec@0.1.1` — contrato funcional con `D13` + `AC-18` (merchant canonicalization).
 - `docs/adrs/ADR-001-rls-guc-namespace.md` — GUC.
 - `docs/adrs/ADR-002-testing-strategy.md` — pirámide.
+- `docs/adrs/ADR-004-observability-and-error-handling.md` — taxonomía AppError.
 - `CONTEXT.md`.
 - `FEATURES/gestion-pdfs@0.1.0` — patrón `app/<feature>/`.
 - `FEATURES/qa-e2e@0.1.0` — patrón tests integration.
-- `examples/visa/Enero2026.PDF.pdf` — fixture canónico.
+- `FEATURES/analisis-pdf-bcp-visa/investigations/categorizer_v2_impact.md` — investigation D-inv-1..7.
+- `examples/visa/Enero2026.PDF.pdf` — fixture canónico Enero.
+- `examples/visa/Febrero2026.pdf` — fuente determinística para `categorizer_benchmark_febrero.json` (D-hard-1).
