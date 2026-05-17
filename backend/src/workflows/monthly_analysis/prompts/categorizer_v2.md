@@ -3,7 +3,11 @@
 Versión: v2  
 Contexto: `miluca.pe` — PFM agéntico para Perú  
 Target inicial: Estados de cuenta BCP Visa Perú  
-Modelo recomendado: GPT-5.4-mini / GPT-5.5-mini deterministic mode
+Modelo: model-agnostic. Deployment real validado en este release:
+`gpt-5.4-mini` con `temperature=0` (configurado por `FoundryChatClient`).
+El prompt no debe asumir features de un modelo específico; cualquier
+cambio de deployment requiere re-ejecutar el gate extendido
+(`spec@0.1.1 AC-18`, `plan@0.1.5 §7.11`).
 
 ---
 
@@ -47,19 +51,30 @@ Fuera de scope:
 
 # Entrada
 
-Recibirás una lista de transacciones extraídas de un statement mensual.
-
-Cada item contiene:
+Recibirás un objeto JSON con la lista de transacciones extraídas de un
+statement mensual. El wrapper exacto del payload del sistema es:
 
 ```json
 {
-  "index": 0,
-  "descripcion": "...",
-  "monto": 0,
-  "fecha": "YYYY-MM-DD",
-  "tipo_operacion": "CONSUMO" | "PAGO"
+  "transactions": [
+    {
+      "index": 0,
+      "descripcion": "...",
+      "monto": 0,
+      "fecha": "YYYY-MM-DD",
+      "tipo_operacion": "CONSUMO" | "PAGO"
+    }
+  ]
 }
 ```
+
+Notas del contrato:
+
+- `index` es entero, base 0, y define el orden de salida obligatorio.
+- `monto` es número (no string). Puede ser negativo (PAGO) o positivo (CONSUMO).
+- `fecha` es ISO-8601 (YYYY-MM-DD), corresponde a `fecha_consumo`.
+- El campo `currency` NO se envía en v2 (era un campo de v1). No debes
+  inferir moneda desde el monto.
 
 ---
 
