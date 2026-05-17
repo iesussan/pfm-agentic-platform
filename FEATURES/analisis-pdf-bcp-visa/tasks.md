@@ -1,24 +1,24 @@
 ---
 feature: analisis-pdf-bcp-visa
 artifact: tasks
-version: 0.1.1
+version: 0.1.2
 status: approved
 depends_on:
   - spec@0.1.0
-  - plan@0.1.4-rc1
+  - plan@0.1.4
   - auth-oauth@>=0.1.2
   - gestion-pdfs@>=0.1.0
   - observability-and-error-handling@>=0.1.0
-supersedes: tasks@0.1.0
+supersedes: tasks@0.1.1
 ---
 
-# Tasks — `analisis-pdf-bcp-visa@0.1.1`
+# Tasks — `analisis-pdf-bcp-visa@0.1.2`
 
 Tareas accionables derivadas de `plan@0.1.0 §4` (capas T1–T5) más la nueva sección **T4 PR A** derivada de `plan@0.1.4-rc1 §7.9 (H4.1, H4.2)`. Estados: `todo | in_progress | done | blocked | skipped`. Cada task referencia AC-N (spec §6.3), D-N (spec §4) o H-N (plan §7).
 
-> Nota: PR B (activación de `categorizer_v2.md` + suite de regresión + gating F1) NO está en este tasks. Se añadirá como `tasks@0.1.2` cuando se cierre la medición F1 v1 baseline.
+> Nota: PR B (activación de `categorizer_v2.md` + parser backward-compat + gating F1) se completó en esta versión 0.1.2. PR A (Capa 4) y PR B (Capa PR-B) ambos están `done`.
 
-## Capa 4 — PR A: AppError migration + sanitización + H-inv-1 (plan@0.1.4-rc1 §7.9)
+## Capa 4 — PR A: AppError migration + sanitización + H-inv-1 (plan@0.1.4 §7.9)
 
 | ID | Task | Refs | Estado | Evidencia |
 |---|---|---|---|---|
@@ -27,7 +27,21 @@ Tareas accionables derivadas de `plan@0.1.0 §4` (capas T1–T5) más la nueva s
 | T4.3 | **Regression guards** — `grep -RIn "CategorizerError"` en `backend/src backend/tests` debe ser 0 (excepto docstring que documenta la eliminación). `grep -RIn "RuntimeError" backend/src/workflows/monthly_analysis` debe ser 0. Allowlist BLE de `framework/` sigue en cero entradas. | H4.1 | done | greps en `evidencias/0.1.4/pr_a_app_error_migration.txt` |
 | T4.4 | **Full suite + ruff** — `uv run pytest tests/` verde (405 pass). `uv run ruff check src tests` sin nuevos errores frente al baseline previo (40 → 38 errores; PR A no añade y fixea 2). | — | done | `evidencias/0.1.4/pr_a_app_error_migration.txt` |
 | T4.5 | **SDD bump** — `feature.yaml` 0.1.3 (released) → 0.1.4 (in_progress); `plan.md` 0.1.3 → 0.1.4-rc1 (draft) con §7.9 H4.1/H4.2; `tasks.md` 0.1.0 → 0.1.1; CHANGELOG `[Unreleased]` actualizado bajo `## [0.1.4] — PR A (unreleased)`. | — | done | front-matter actualizado |
-| T4.6 | **Evidencia + commit** — `evidencias/0.1.4/pr_a_app_error_migration.txt` con pytest, cov, ruff, greps. Commit conventional `feat(analisis-pdf-bcp-visa): PR A — categorizer AppError migration + payload selector (H4.1, H4.2)`. NO activar `PROMPT_VERSION="v2"`. | H4.1, H4.2 | done | commit SHA en evidencia |
+| T4.6 | **Evidencia + commit** — `evidencias/0.1.4/pr_a_app_error_migration.txt` con pytest, cov, ruff, greps. Commit conventional `feat(analisis-pdf-bcp-visa): PR A — categorizer AppError migration + payload selector (H4.1, H4.2)`. NO activar `PROMPT_VERSION="v2"`. | H4.1, H4.2 | done | commit `52054cd` |
+
+## Capa PR-B — Prompt v2 adoption + parser backward-compat + F1 gating (plan@0.1.4 §7.10)
+
+| ID | Task | Refs | Estado | Evidencia |
+|---|---|---|---|---|
+| TB.1 | **F1 v1 baseline measurement** — Crear `scripts/measure_categorizer_f1.py` (standalone, NO en producción) que invoca `categorize_transactions` real contra Foundry y emite F1 macro + accuracy + per-class + mismatches + distinct merchants. Correr contra `categorizer_ground_truth.json`. Capturar evidencia bloqueante. | H4.4, D-inv-7 | done | `evidencias/0.1.4/f1_v1_baseline.txt`: F1=1.000, Acc=1.000, L2=1.000, 0 mismatches, 18 merchants |
+| TB.2 | **Tests RED PR B** — Añadir 5 tests parser backward-compat al final de `test_categorizer.py`: (1) `parser_accepts_v1_shape_city_plano`, (2) `parser_accepts_v2_shape_location_object_flattens_city`, (3) `parser_v2_district_is_discarded`, (4) `parser_v2_confidence_is_logged_not_persisted` (con `capture_logs` + buckets low/medium/high), (5) `parser_v2_with_explicit_city_takes_precedence_over_location`. Correr para RED. | H4.3, D-inv-1 | done | RED: 3 fail (flatten, district, confidence) + 2 pass (v1, precedence) |
+| TB.3 | **Fix metadata v2 prompt** — `prompts/categorizer_v2.md` línea 3: `Versión: v0.2.0` → `Versión: v2` para alinear con `PROMPT_VERSION` constant. | H4.3 | done | diff línea 3 |
+| TB.4 | **GREEN PR B** — `categorizer.py`: bump `PROMPT_VERSION="v2"`, `PROMPT_PATH=prompts/categorizer_v2.md`. Añadir `confidence: float | None = Field(default=None, ge=0.0, le=1.0)` a `_CategorizerItem`. Añadir `model_validator(mode="before") _flatten_location` que copia `location.city → city` cuando `city` plano no viene. Añadir log INFO `categorizer.confidence_observed` con buckets en `_parse_response`. Docstring del módulo actualizado con sección PR B. | H4.3, D-inv-1, D-inv-3 | done | 32 pass + cov 100% (134/134) |
+| TB.5 | **F1 v2 candidate measurement + gating** — Re-correr `scripts/measure_categorizer_f1.py` con PROMPT_VERSION=v2. Verificar `F1_v2 ≥ 0.95` AND `F1_v2 ≥ F1_v1 − 0.02`. Capturar evidencia. | H4.4 | done | `evidencias/0.1.4/f1_v2_candidate.txt`: F1=1.000, Acc=1.000, L2=1.000, confidence buckets {high:30, med:1, low:0}. Gate: pasa (1.000 ≥ 0.95 ✓; 1.000 ≥ 0.980 ✓) |
+| TB.6 | **Full suite + ruff PR B** — `uv run pytest tests/` (411 pass, 3 deselected). `uv run ruff check src/workflows/monthly_analysis/categorizer.py tests/unit/workflows/test_categorizer.py scripts/measure_categorizer_f1.py` clean. 0 errores nuevos PR B scope. | — | done | `evidencias/0.1.4/pr_b_v2_activation.txt` |
+| TB.7 | **Regression guards PR B** — `grep "v1"` literal en `src tests` debe quedar solo en el test del payload selector v1 (controlado). Workflow downstream (`app/analysis/workflow.py`) usa `CATEGORIZER_PROMPT_VERSION` re-exportado (auto-actualiza). Smart retry checkpoint detecta `prompt_versions.categorizer` cambio y re-ejecuta categorizer. | H4.3 | done | grep en evidencia |
+| TB.8 | **SDD bump PR B** — `feature.yaml` artifacts: plan `0.1.4-rc1 → 0.1.4`, tasks `0.1.1 → 0.1.2`. `plan.md` 0.1.4-rc1 (draft) → 0.1.4 (approved) con §7.10 H4.3/H4.4 + H4.5 (hallazgo casing). `tasks.md` 0.1.1 → 0.1.2 con esta sección Capa PR-B. CHANGELOG `[0.1.4]` actualizado con PR B detallado. | — | done | front-matter |
+| TB.9 | **Evidencia + commit + push** — `evidencias/0.1.4/pr_b_v2_activation.txt`. Commit conventional `feat(analisis-pdf-bcp-visa): PR B — categorizer v2 prompt activation + parser backward-compat (H4.3, H4.4)`. Push origin main. | H4.3, H4.4 | done | commit SHA + push log |
 
 ## Capa 1 — Extractor TDD-first
 

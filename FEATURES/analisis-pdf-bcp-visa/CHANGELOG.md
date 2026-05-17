@@ -4,19 +4,23 @@ Sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Semantic Ve
 
 ## [Unreleased]
 
-## [0.1.4] — PR A (unreleased) — Categorizer AppError migration + H-inv-1
+## [0.1.4] — 2026-05-16 — Categorizer AppError migration + prompt v2 adoption
 
-> **Bump MINOR**. PR A del scope `plan@0.1.4-rc1`. Adopta la taxonomía
-> `AppError` de `observability-and-error-handling@0.1.0` (ADR-004) en el
-> Categorizer, sanitiza 4 leaks identificados y alinea el contrato de entrada
-> al LLM para soportar el futuro prompt v2 sin activarlo todavía.
+> **Bump MINOR**. Cierra `plan@0.1.4` con dos sub-iteraciones (PR A + PR B).
+> PR A adopta la taxonomía `AppError` de `observability-and-error-handling@0.1.0`
+> (ADR-004) en el Categorizer, sanitiza 4 leaks identificados y alinea el
+> contrato de entrada al LLM. PR B activa `categorizer_v2.md` como prompt
+> por defecto con parser backward-compatible (acepta v1 `city` plano y v2
+> `location: {city, district}`, `confidence`), conservando `categorizer_v1.md`
+> en disco para rollback. F1 macro contra ground truth (31 tx Enero 2026)
+> permanece 1.000 (no regresión vs v1 baseline 1.000).
 >
 > Sin cambios de contrato HTTP externo, sin cambios de schema DB, sin cambios
-> de UI. `PROMPT_VERSION` permanece en `"v1"` y `categorizer_v1.md` sigue
-> activo. La sub-iteración PR B (activación de v2 + gating F1) se publicará
-> como `0.1.4` final cuando se cierre el F1 measurement.
+> de UI. `Transaction` no expone `district` ni `confidence` (D-inv-1: defer
+> a v0.2.0). Único cambio observable en JSONB de `monthly_analyses`:
+> `prompt_versions.categorizer` ahora vale `"v2"` en análisis nuevos.
 
-### Changed
+### Changed — PR A (H4.1, H4.2)
 
 - **H4.1** — `CategorizerError(RuntimeError)` eliminado. 8 sitios remapeados a la taxonomía canónica `AppError`:
   - `_load_system_prompt` ausente → `ConfigError(error_code="categorizer.prompt_missing")`.
@@ -27,8 +31,18 @@ Sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Semantic Ve
   - `categorize_transactions` boundary Foundry (`except Exception`) → delega a `classify_foundry_exception(exc)` (mapea HTTP 429 → `FoundryRateLimitError`; HTTP 401/403 → `FoundryAuthError`; HTTP 5xx + network → `FoundryUnavailableError`); fallback `ProgrammerError(error_code="categorizer.foundry_call_unexpected")`. Log critical con `event_code="categorizer.foundry_call_failed"` y `exc_info=True`. `# noqa: BLE001` justificado.
   - `categorize_transactions` response sin `.text` → `BusinessRuleError(error_code="categorizer.response_no_text")`.
 - **H4.2 (H-inv-1)** — `_build_user_payload(transactions, prompt_version=PROMPT_VERSION)` ahora acepta `prompt_version` y elige el contrato apropiado:
-  - `v1` (default actual): `{index, descripcion, tipo_operacion, monto: str, currency}` — sin cambios para el prompt v1 vigente.
-  - `v2` (preparado, NO activado): `{index, descripcion, monto: float, fecha: ISO-8601, tipo_operacion}` — alineado con `prompts/categorizer_v2.md §Entrada`.
+  - `v1`: `{index, descripcion, tipo_operacion, monto: str, currency}` — preservado para rollback.
+  - `v2` (activo desde PR B): `{index, descripcion, monto: float, fecha: ISO-8601, tipo_operacion}` — alineado con `prompts/categorizer_v2.md §Entrada`.
+
+### Changed — PR B (H4.3, H4.4)
+
+- **H4.3** — `PROMPT_VERSION = "v2"` y `PROMPT_PATH = prompts/categorizer_v2.md` activados como defaults del módulo.
+- **H4.3** — Parser `_CategorizerItem` extendido con:
+  - Campo opcional `confidence: float | None` validado en `[0.0, 1.0]`.
+  - `model_validator(mode="before") _flatten_location` que detecta `location: {city, district}` y copia `location.city → city` cuando `city` plano no viene. `district` se descarta sin error (D-inv-1: no se persiste hasta v0.2.0). Si el LLM envía ambos `city` y `location.city`, el plano tiene precedencia (idempotencia).
+  - Backward-compat: responses v1 (`{city: "Lima"}`) parsean sin cambio.
+- **H4.3** — `_parse_response` emite log INFO `event_code="categorizer.confidence_observed"` con buckets `{total, low (<0.7), medium ([0.7, 0.9)), high (≥0.9)}` cuando `confidence` viene en al menos un item. Buckets en vez de valores crudos para baja cardinalidad y privacidad.
+- **H4.3** — `prompts/categorizer_v2.md` línea 3: `Versión: v0.2.0` → `Versión: v2` para alinear con `PROMPT_VERSION` constant.
 
 ### Security / Privacy (ADR-004 §6)
 
@@ -38,26 +52,41 @@ Sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Semantic Ve
   - `str(exc)` de Foundry no se incluye en `ProgrammerError.message` (potencial `tenant_id`/`sub_id`/tokens).
   - `type(response).__name__` no se incluye en `BusinessRuleError.message`.
 - Toda la información diagnóstica se preserva en logs estructurados (`exc_info=True`, `error_type`, `body_length`, `validation_errors_count`, `missing_count`, `response_type`, `raw_l1` truncado a 32 chars).
+- **PR B** — `confidence` se reduce a buckets antes de loggear (sin valor exacto por item → privacidad).
 
 ### Tests
 
-- 25 tests en `tests/unit/workflows/test_categorizer.py` (9 happy path preservados + 16 nuevos cubriendo taxonomía, leaks, structured logging, strict-mode y payload selector v1/v2).
-- Cobertura módulo `workflows.monthly_analysis.categorizer`: 96% → **100%** (116/116 stmts).
+- **PR A**: 25 tests preservados + extendidos en `tests/unit/workflows/test_categorizer.py`. Cobertura módulo `workflows.monthly_analysis.categorizer`: 96% → 100%.
+- **PR B**: 6 tests nuevos (5 parser backward-compat + 1 defensivo). Total módulo: **32 tests**. Cobertura módulo: **100% (134/134 stmts)**. Suite completa: **411 pass / 0 fail / 3 deselected**.
 - Fixture autouse `_structlog_no_cache` para garantizar interceptación de `capture_logs()` sin contaminar otros tests.
+
+### F1 evaluation (PR B gating)
+
+- **F1 v1 baseline** (`evidencias/0.1.4/f1_v1_baseline.txt`): F1 macro=1.000, Accuracy=1.000, L2 exact=1.000, 0 mismatches contra `categorizer_ground_truth.json` (31 tx). 18 distinct merchants.
+- **F1 v2 candidate** (`evidencias/0.1.4/f1_v2_candidate.txt`): F1 macro=1.000, Accuracy=1.000, L2 exact=1.000, 0 mismatches. 19 distinct merchants. Confidence distribution buckets: `{high: 30, medium: 1, low: 0}`.
+- **Gate**: `F1_v2 ≥ 0.95` ✓ y `F1_v2 ≥ F1_v1 − 0.02` ✓. Merge autorizado.
 
 ### Operational findings
 
-- **H4.1** — `plan.md §7.9` documenta la deuda ADR-004 cerrada en este PR.
-- **H4.2 (H-inv-1)** — `plan.md §7.9` documenta el riesgo de degradación silenciosa del F1 v2 si se activase el prompt v2 sin alinear el payload.
+- **H4.1** — `plan.md §7.9` documenta la deuda ADR-004 cerrada en PR A.
+- **H4.2 (H-inv-1)** — `plan.md §7.9` documenta el alineamiento del payload v2.
+- **H4.3** — `plan.md §7.10` documenta la activación del prompt v2 + parser backward-compat.
+- **H4.4** — `plan.md §7.10` documenta el gating F1.
+- **H4.5** (no bloqueante) — `plan.md §7.10`: v2 produce diff de casing en `merchant_normalized` (e.g. v1 → `"Hospital La Solidaridad"`, v2 → `"HOSP LA SOLIDARIDAD"`). Ground truth no testea merchants exact, F1 no se afecta, pero el contrato visual hacia UI cambia. Mitigación: input para `prompts/categorizer_v3.md` (v0.2.0) y/o extracción a `merchant_aliases_peru_v1.yaml` (D-inv-2). No requiere fix en 0.1.4.
 
 ### Evidence
 
-- `evidencias/0.1.4/pr_a_app_error_migration.txt` — pytest, cov, ruff, greps.
+- `evidencias/0.1.4/pr_a_app_error_migration.txt` — pytest, cov, ruff, greps (PR A).
+- `evidencias/0.1.4/f1_v1_baseline.txt` — F1 v1 contra Foundry real.
+- `evidencias/0.1.4/f1_v2_candidate.txt` — F1 v2 contra Foundry real.
+- `evidencias/0.1.4/pr_b_v2_activation.txt` — pytest, cov, ruff, greps, gating summary (PR B).
 
 ### Migration notes
 
 - `CategorizerError` deja de exportarse desde `workflows.monthly_analysis.categorizer`. Ningún caller externo lo importaba (verificado con `grep -RIn "CategorizerError"`). Si fuese necesario en código futuro, se usan las excepciones canónicas de `framework.errors` o `framework.foundry.errors`.
 - Para activar el modo estricto en CI/eval: `CATEGORIZER_STRICT_ENUM=true uv run pytest -m eval_llm`.
+- **Rollback PR B**: revertir `PROMPT_VERSION` y `PROMPT_PATH` a `"v1"` y `categorizer_v1.md` (ambos siguen en disco — D-inv-5). El parser backward-compat continúa aceptando ambos shapes, por lo que rollback no requiere despliegue de código nuevo.
+- Análisis previamente persistidos con `prompt_versions.categorizer="v1"` se mantienen válidos. El orquestador (`app/analysis/workflow.py`) detecta el cambio y re-ejecuta categorizer en el siguiente request al mismo PDF.
 
 ## [0.1.3] — 2026-05-11 (fix observabilidad runtime del workflow)
 

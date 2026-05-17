@@ -1,0 +1,24 @@
+[meta] PROMPT_VERSION    = v2
+[meta] PROMPT_PATH       = categorizer_v2.md
+[meta] deployment_mini   = gpt-5.4-mini
+[meta] N transactions    = 31
+2026-05-16 21:26:01 [info     ] categorizer LLM confidence distribution observed event_code=categorizer.confidence_observed high=30 low=0 medium=1 total=31
+[meta] metadata          = {'model_version': 'gpt-5.4-mini', 'prompt_version': 'v2'}
+
+[overall] F1 macro L1    = 1.0000
+[overall] Accuracy L1    = 1.0000
+[overall] L2 exact match = 1.0000  (case-insensitive)
+
+[per-class L1]
+  class                               support   tp   fp   fn   prec    rec     f1
+  Alimentación                             13   13    0    0  1.000  1.000  1.000
+  Bienestar                                 2    2    0    0  1.000  1.000  1.000
+  Cargos bancarios                          2    2    0    0  1.000  1.000  1.000
+  Restaurantes                              1    1    0    0  1.000  1.000  1.000
+  Salud                                     9    9    0    0  1.000  1.000  1.000
+  Suscripciones                             3    3    0    0  1.000  1.000  1.000
+  Viajes                                    1    1    0    0  1.000  1.000  1.000
+
+[mismatches] none — predictions match ground truth exactly
+
+[merchants] distinct normalized = 19, top 5: [('Galax Market', 5), ('HOSP LA SOLIDARIDAD', 3), ('Metro Guardia Peruana', 2), ('BCP Banca Móvil', 2), ('Farma Solutions', 2)]

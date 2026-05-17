@@ -30,6 +30,20 @@ PR A (analisis-pdf-bcp-visa@0.1.4) — observability hardening:
   fallback se reemplaza por `BusinessRuleError` (modo CI/eval).
 - `_build_user_payload` acepta `prompt_version` para serializar al contrato
   esperado por cada prompt (H-inv-1). v2 listo pero NO activado por defecto.
+
+PR B (analisis-pdf-bcp-visa@0.1.4) — prompt v2 adoption:
+- `PROMPT_VERSION = "v2"`, `PROMPT_PATH = prompts/categorizer_v2.md`.
+- `_CategorizerItem` parser es backward-compatible: acepta v1 (`city` plano)
+  y v2 (`location: {city, district}`, `confidence`). `model_validator
+  (mode="before")` aplana `location.city → city`. `district` se descarta
+  silenciosamente (D-inv-1: aplanar, no persistir hasta v0.2.0).
+- `confidence` opcional `[0.0, 1.0]`. NO se persiste en `Transaction`;
+  `_parse_response` emite log INFO `categorizer.confidence_observed` con
+  buckets {low<0.7, medium∈[0.7,0.9), high≥0.9} para observabilidad.
+- `_build_user_payload(prompt_version="v2")` activado por el default
+  PROMPT_VERSION="v2": payload con `fecha`, `monto: float`, sin `currency`,
+  alineado con `prompts/categorizer_v2.md §Entrada` (cierra H-inv-1).
+- v1 sigue disponible en disco (D-inv-5: rollback + auditoría).
 """
 
 from __future__ import annotations
@@ -42,7 +56,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from agent_framework import Message
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, model_validator
 
 from framework.errors import (
     BusinessRuleError,
@@ -57,8 +71,8 @@ from workflows.monthly_analysis.models import (
     Transaction,
 )
 
-PROMPT_VERSION = "v1"
-PROMPT_PATH = Path(__file__).parent / "prompts" / "categorizer_v1.md"
+PROMPT_VERSION = "v2"
+PROMPT_PATH = Path(__file__).parent / "prompts" / "categorizer_v2.md"
 
 logger = get_logger()
 
@@ -70,13 +84,44 @@ class FoundryClientProtocol(Protocol):
 
 
 class _CategorizerItem(BaseModel):
-    """Item individual del JSON que esperamos del LLM."""
+    """Item individual del JSON que esperamos del LLM.
+
+    Backward-compatible entre v1 y v2:
+
+    - v1 envía ``{city: "Lima"}`` plano.
+    - v2 envía ``{location: {city: "Lima", district: "Miraflores"}, confidence: 0.95}``.
+
+    El ``model_validator(mode="before")`` aplana ``location.city → city`` cuando
+    `city` plano no viene. ``district`` se descarta silenciosamente (D-inv-1:
+    `Transaction` no expone `district` hasta v0.2.0). ``confidence`` opcional
+    se conserva como atributo del item (NO se propaga a `Transaction`) para
+    que `_parse_response` pueda emitir el log `categorizer.confidence_observed`.
+    """
 
     index: int
     merchant_normalized: str = Field(min_length=1, max_length=60)
     city: str | None = None
     categoria_l1: CategoriaL1
     categoria_l2: str = Field(min_length=1, max_length=40)
+    confidence: float | None = Field(default=None, ge=0.0, le=1.0)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _flatten_location(cls, data: Any) -> Any:
+        """Acepta v2 shape `{location: {city, district}}` y aplana a `city`.
+
+        Si `city` plano viene a nivel raíz (v1 o ambos), tiene precedencia y
+        `location.city` se ignora. `location.district` se descarta sin error
+        (D-inv-1: persistencia diferida a v0.2.0).
+        """
+        if not isinstance(data, dict):
+            return data
+        location = data.get("location")
+        if isinstance(location, dict) and data.get("city") in (None, ""):
+            loc_city = location.get("city")
+            if isinstance(loc_city, str) and loc_city:
+                data["city"] = loc_city
+        return data
 
 
 class _CategorizerResponse(BaseModel):
@@ -290,6 +335,25 @@ def _parse_response(
         raise BusinessRuleError(
             "LLM response missing transaction indices",
             error_code="categorizer.response_missing_indices",
+        )
+
+    # PR B: confidence observability. v2 prompt opcionalmente devuelve
+    # confidence ∈ [0,1] por item. NO se persiste en Transaction (D-inv-1);
+    # se loggea como distribución para detectar drifts de calidad.
+    confidences = [
+        item.confidence for item in parsed.items if item.confidence is not None
+    ]
+    if confidences:
+        low = sum(1 for c in confidences if c < 0.7)
+        medium = sum(1 for c in confidences if 0.7 <= c < 0.9)
+        high = sum(1 for c in confidences if c >= 0.9)
+        logger.info(
+            "categorizer LLM confidence distribution observed",
+            event_code="categorizer.confidence_observed",
+            total=len(confidences),
+            low=low,
+            medium=medium,
+            high=high,
         )
 
     enriched: list[Transaction] = []

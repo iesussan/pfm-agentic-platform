@@ -3,6 +3,6 @@ release: 0.1.4
 status: in_progress
 artifacts:
   spec: 0.1.0
-  plan: 0.1.4-rc1
-  tasks: 0.1.1
+  plan: 0.1.4
+  tasks: 0.1.2
 last_updated: 2026-05-16

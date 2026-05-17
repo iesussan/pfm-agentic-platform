@@ -14,6 +14,10 @@ ni red. Validan:
 - PR A (analisis-pdf-bcp-visa@0.1.4): migración a taxonomía AppError,
   sanitización de leaks, structured logging con event_code, strict mode,
   payload selector por PROMPT_VERSION (H-inv-1).
+- PR B (analisis-pdf-bcp-visa@0.1.4): parser backward-compatible que acepta
+  v1 (`city` plano) y v2 (`location: {city, district}`, `confidence`),
+  flatten location.city → city, descarta district, loggea confidence en
+  buckets sin persistir.
 
 Marker default (sin marker) → corre en CI normal.
 Para Capa 2 (smoke real) y Capa 3 (eval F1), ver tests separados.
@@ -625,3 +629,185 @@ async def test_empty_input_returns_empty_without_invoking_client():
     assert enriched == []
     assert meta["prompt_version"] == PROMPT_VERSION
     assert client.calls == []
+
+
+# ============================================================================
+# PR B — Parser backward-compatibility (v1 `city` plano + v2 `location` flatten)
+# ============================================================================
+@pytest.mark.asyncio
+async def test_parser_accepts_v1_shape_city_plano():
+    """Backward-compat: response con `city: \"Lima\"` (sin location) parsea sin error."""
+    raw = [_make_tx(desc="METRO LIMA", monto="85.50")]
+    response_text = json.dumps(
+        {
+            "items": [
+                {
+                    "index": 0,
+                    "merchant_normalized": "Metro",
+                    "city": "Lima",
+                    "categoria_l1": "Alimentación",
+                    "categoria_l2": "Supermercado",
+                }
+            ]
+        },
+        ensure_ascii=False,
+    )
+    client = _FakeClient(response_text)
+    enriched, _ = await categorize_transactions(
+        client, raw, model_deployment="gpt-5.4-mini"
+    )
+    assert enriched[0].city == "Lima"
+
+
+@pytest.mark.asyncio
+async def test_parser_accepts_v2_shape_location_object_flattens_city():
+    """v2 shape `location: {city, district}` se aplana a `city` plano (D-inv-1)."""
+    raw = [_make_tx(desc="METRO LIMA", monto="85.50")]
+    response_text = json.dumps(
+        {
+            "items": [
+                {
+                    "index": 0,
+                    "merchant_normalized": "Metro",
+                    "location": {"city": "Lima", "district": "Miraflores"},
+                    "categoria_l1": "Alimentación",
+                    "categoria_l2": "Supermercado",
+                }
+            ]
+        },
+        ensure_ascii=False,
+    )
+    client = _FakeClient(response_text)
+    enriched, _ = await categorize_transactions(
+        client, raw, model_deployment="gpt-5.4-mini"
+    )
+    assert enriched[0].city == "Lima"
+
+
+@pytest.mark.asyncio
+async def test_parser_v2_district_is_discarded():
+    """`district` del v2 shape se descarta — Transaction no tiene atributo `district` (D-inv-1)."""
+    raw = [_make_tx(desc="METRO LIMA")]
+    response_text = json.dumps(
+        {
+            "items": [
+                {
+                    "index": 0,
+                    "merchant_normalized": "Metro",
+                    "location": {"city": "Lima", "district": "Miraflores"},
+                    "categoria_l1": "Alimentación",
+                    "categoria_l2": "Supermercado",
+                }
+            ]
+        },
+        ensure_ascii=False,
+    )
+    client = _FakeClient(response_text)
+    enriched, _ = await categorize_transactions(
+        client, raw, model_deployment="gpt-5.4-mini"
+    )
+    tx = enriched[0]
+    assert not hasattr(tx, "district")
+    assert "district" not in tx.model_dump()
+    # City sí fue flattened.
+    assert tx.city == "Lima"
+
+
+@pytest.mark.asyncio
+async def test_parser_v2_confidence_is_logged_not_persisted():
+    """`confidence` del v2 shape se loggea en buckets pero NO se persiste en Transaction."""
+    raw = [
+        _make_tx(desc="METRO LIMA", monto="85.50"),
+        _make_tx(desc="KFC", monto="45.00"),
+        _make_tx(desc="UNKNOWN MERCHANT", monto="100.00"),
+    ]
+    response_text = json.dumps(
+        {
+            "items": [
+                {
+                    "index": 0,
+                    "merchant_normalized": "Metro",
+                    "location": {"city": "Lima", "district": "Miraflores"},
+                    "categoria_l1": "Alimentación",
+                    "categoria_l2": "Supermercado",
+                    "confidence": 0.95,
+                },
+                {
+                    "index": 1,
+                    "merchant_normalized": "KFC",
+                    "location": {"city": "Lima", "district": None},
+                    "categoria_l1": "Restaurantes",
+                    "categoria_l2": "Comida rápida",
+                    "confidence": 0.78,
+                },
+                {
+                    "index": 2,
+                    "merchant_normalized": "Unknown",
+                    "location": {"city": None, "district": None},
+                    "categoria_l1": "Otros",
+                    "categoria_l2": "Sin clasificar",
+                    "confidence": 0.45,
+                },
+            ]
+        },
+        ensure_ascii=False,
+    )
+    client = _FakeClient(response_text)
+
+    with structlog.testing.capture_logs() as logs:
+        enriched, _ = await categorize_transactions(
+            client, raw, model_deployment="gpt-5.4-mini"
+        )
+
+    # confidence NO se persiste en Transaction (D-inv-1).
+    for tx in enriched:
+        assert not hasattr(tx, "confidence")
+        assert "confidence" not in tx.model_dump()
+
+    # confidence SÍ se loggea como distribución en buckets.
+    confidence_events = [
+        r for r in logs if r.get("event_code") == "categorizer.confidence_observed"
+    ]
+    assert len(confidence_events) == 1, (
+        f"esperaba exactamente 1 evento confidence_observed, vi {len(confidence_events)}"
+    )
+    event = confidence_events[0]
+    assert event["total"] == 3
+    assert event["high"] == 1, f"high (>=0.9) esperaba 1, vi {event['high']}"
+    assert event["medium"] == 1, f"medium ([0.7, 0.9)) esperaba 1, vi {event['medium']}"
+    assert event["low"] == 1, f"low (<0.7) esperaba 1, vi {event['low']}"
+
+
+@pytest.mark.asyncio
+async def test_parser_v2_with_explicit_city_takes_precedence_over_location():
+    """Si LLM envía ambos `city` plano y `location.city`, el plano gana (idempotencia)."""
+    raw = [_make_tx(desc="METRO LIMA")]
+    response_text = json.dumps(
+        {
+            "items": [
+                {
+                    "index": 0,
+                    "merchant_normalized": "Metro",
+                    "city": "Cusco",  # explícito
+                    "location": {"city": "Lima", "district": "Miraflores"},  # ignorado
+                    "categoria_l1": "Alimentación",
+                    "categoria_l2": "Supermercado",
+                }
+            ]
+        },
+        ensure_ascii=False,
+    )
+    client = _FakeClient(response_text)
+    enriched, _ = await categorize_transactions(
+        client, raw, model_deployment="gpt-5.4-mini"
+    )
+    assert enriched[0].city == "Cusco"
+
+
+def test_categorizer_item_flatten_validator_passes_through_non_dict_input():
+    """Defensa del model_validator: input no-dict (e.g. string) se devuelve tal cual."""
+    from workflows.monthly_analysis.categorizer import _CategorizerItem
+
+    # Pydantic pasa string al validator antes de fallar; cubre la rama de guardia.
+    with pytest.raises(Exception):  # noqa: BLE001 - solo nos interesa cubrir el branch
+        _CategorizerItem.model_validate("not-a-dict")

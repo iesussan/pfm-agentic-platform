@@ -1,6 +1,6 @@
 # Prompt Optimizado — Categorizador Financiero PFM Perú (miluca.pe)
 
-Versión: v0.2.0  
+Versión: v2  
 Contexto: `miluca.pe` — PFM agéntico para Perú  
 Target inicial: Estados de cuenta BCP Visa Perú  
 Modelo recomendado: GPT-5.4-mini / GPT-5.5-mini deterministic mode

@@ -1,22 +1,26 @@
 ---
 feature: analisis-pdf-bcp-visa
 artifact: plan
-version: 0.1.4-rc1
-status: draft
+version: 0.1.4
+status: approved
 depends_on:
   - spec@0.1.0
   - adr-001
   - adr-002
   - adr-004
-supersedes: plan@0.1.3
+supersedes: plan@0.1.4-rc1
 ---
 
-# Plan de implementación — `analisis-pdf-bcp-visa@0.1.4-rc1`
+# Plan de implementación — `analisis-pdf-bcp-visa@0.1.4`
 
 > **Bump MINOR** desde `0.1.3`. Adopta la taxonomía AppError de
-> `observability-and-error-handling@0.1.0` (ADR-004) en el Categorizer, prepara
-> el contrato de entrada para el prompt v2 y deja el camino abierto para
-> activar `categorizer_v2.md` en una sub-iteración posterior (`0.1.4-rc2 / 0.1.4`).
+> `observability-and-error-handling@0.1.0` (ADR-004) en el Categorizer, activa
+> el prompt v2 con parser backward-compatible y deja `categorizer_v1.md` en
+> disco como rollback (D-inv-5).
+>
+> Esta versión combina dos sub-iteraciones:
+> - **PR A — AppError migration + sanitización + payload selector** (§7.9).
+> - **PR B — prompt v2 adoption + parser backward-compat + F1 gating** (§7.10).
 >
 > Esta versión RC1 cubre **PR A** únicamente. La activación de `PROMPT_VERSION="v2"`
 > y la suite de regresión asociada (`PR B`) quedan fuera de RC1 y serán
@@ -358,6 +362,40 @@ Sin hallazgos.
 - **Fix verificado (PR A):** `_build_user_payload(transactions, prompt_version=PROMPT_VERSION)` ahora acepta `prompt_version`. La rama `v1` preserva el formato histórico (`currency`, `monto: str`, sin `fecha`). La rama `v2` envía `{index, descripcion, monto: float(Decimal), fecha: fecha_consumo.isoformat(), tipo_operacion}` sin `currency`. El default sigue siendo `PROMPT_VERSION="v1"`. La rama v2 queda lista pero **NO activada**.
 - **Impacto en contrato:** none externo. Función pública sigue siendo `categorize_transactions` con la misma firma. El selector interno solo se ejerce cuando `PROMPT_VERSION` se mueva a `"v2"` en una sub-iteración futura (`plan@0.1.4`, PR B).
 - **Versionado afectado:** mismo bump que H4.1.
+
+### 7.10 PR B — Adopción del prompt v2 + parser backward-compatible
+
+> Sub-iteración que cierra `analisis-pdf-bcp-visa@0.1.4` activando `categorizer_v2.md` como prompt por defecto, validando que F1 macro contra `categorizer_ground_truth.json` no regrese, y agregando observabilidad de `confidence`. Mantiene `categorizer_v1.md` en disco para rollback (D-inv-5).
+
+#### H4.3 Activación de `PROMPT_VERSION="v2"` con parser backward-compatible
+
+- **Síntoma:** PR A dejó la rama `v2` del payload preparada pero `PROMPT_VERSION="v1"` y `PROMPT_PATH=categorizer_v1.md`. El prompt v2 (`prompts/categorizer_v2.md`) ya existía en disco pero no se ejercía. El parser `_CategorizerItem` solo aceptaba la shape v1 (`city` plano, sin `location` ni `confidence`); si activáramos v2 sin parser nuevo, los campos extra serían ignorados silenciosamente por pydantic (`extra='ignore'` default), perdiendo `district` y `confidence` sin auditoría y dejando `city=None` para todos los registros que solo envían `location.city`.
+- **Causa raíz:** divergencia de output shape v1 (`{city: str}`) vs v2 (`{location: {city, district}, confidence: float}`) documentada en investigation Q1.
+- **Fix verificado (PR B):**
+  - Bump `PROMPT_VERSION="v2"`, `PROMPT_PATH=prompts/categorizer_v2.md`.
+  - `_CategorizerItem`:
+    - Campo opcional `confidence: float | None = Field(default=None, ge=0.0, le=1.0)`.
+    - `@model_validator(mode="before")` `_flatten_location` que detecta `location` dict y copia `location.city → city` cuando `city` plano no viene (D-inv-1: aplanar; `district` se descarta sin error). Si el LLM envía ambos `city` y `location.city`, el plano tiene precedencia (idempotencia, evita sobreescritura).
+    - Comportamiento backward-compat: respuestas v1 (`{city: "Lima"}`) parsean sin cambio.
+  - `_parse_response` emite log INFO `event_code=categorizer.confidence_observed` con `total + low (<0.7) + medium ([0.7, 0.9)) + high (≥0.9)` cuando `confidence` viene en al menos un item. Buckets, no valor crudo (privacidad + bajo cardinalidad de log).
+  - `confidence` y `district` **NO se persisten** en `Transaction` (D-inv-1: defer a v0.2.0 cuando Normalizer/PatternDetector los consuman). Tests verifican `hasattr` + `model_dump` para asegurar que el shape externo de `Transaction` no cambió.
+  - Corrección de metadata del prompt v2: línea 3 `Versión: v0.2.0` → `Versión: v2` para alinear con `PROMPT_VERSION` constant.
+- **Impacto en contrato:** none externo. Schema `Transaction` sin cambio. JSONB persistido en `monthly_analyses` solo cambia el valor de `prompt_versions.categorizer` de `"v1"` a `"v2"`. Análisis previos con `"v1"` siguen siendo válidos. El orquestador (D2 retry inteligente, `workflow.py`) re-ejecuta categorizer cuando detecta `prompt_versions.categorizer` distinto del actual.
+- **Versionado afectado:** `plan` 0.1.4-rc1 → 0.1.4 (final). `tasks` 0.1.1 → 0.1.2 (Capa 5 PR B). `feature.release` sigue 0.1.4 (in_progress hasta SHIP).
+- **Tests:** 5 nuevos (parser v1 `city` plano, parser v2 `location` flatten, `district` descartado, `confidence` loggeado no persistido, `city` plano gana sobre `location.city`) + 1 defensivo (validator no-dict). Cobertura módulo: 100% (134/134 stmts). Suite completa: 411 passed, 3 deselected.
+
+#### H4.4 F1 v2 gating — evidencia bloqueante de no-regresión
+
+- **Síntoma:** la investigación exigió validar `F1_v2 ≥ 0.95` AND `F1_v2 ≥ F1_v1 − 0.02` antes de mergear PR B. Sin medición real contra Foundry, activar v2 era un cambio ciego.
+- **Causa raíz:** el prompt v2 introduce más reglas, política anti-Otros más estricta, canonicalización formal de merchants. Riesgo R1 (F1_v2 < F1_v1).
+- **Fix verificado (PR B):**
+  - `scripts/measure_categorizer_f1.py` (nuevo, NO en producción): standalone que invoca `categorize_transactions` real contra Foundry, compara contra `categorizer_ground_truth.json` (31 tx Enero 2026) y emite F1 macro + accuracy + per-class breakdown + per-row mismatches + distinct merchants.
+  - **F1 v1 baseline** (evidencias/0.1.4/f1_v1_baseline.txt): F1=1.0000, Accuracy=1.0000, L2 exact=1.0000, 0 mismatches, 18 distinct merchants.
+  - **F1 v2 candidate** (evidencias/0.1.4/f1_v2_candidate.txt): F1=1.0000, Accuracy=1.0000, L2 exact=1.0000, 0 mismatches, 19 distinct merchants. Confidence distribution: high=30, medium=1, low=0 (LLM calibrado alto).
+  - **Gate pasa**: F1_v2 (1.000) ≥ 0.95 ✓ AND F1_v2 (1.000) ≥ F1_v1 − 0.02 (0.980) ✓.
+- **Hallazgo secundario H4.5** (no bloqueante): v2 produce 19 merchants distintos vs 18 en v1. Diff: v1 normalizó `HOSP LA SOLIDARIDAD` a `"Hospital La Solidaridad"` (Title Case expandido), v2 lo dejó como `"HOSP LA SOLIDARIDAD"` (uppercase abreviado). Ground truth no compara `merchant_normalized` exact, por eso F1 no lo penaliza, pero el contrato visual hacia UI cambia. **Mitigación**: documentar en investigation rerun como input para `prompts/categorizer_v3.md` (v0.2.0) y/o como motivación para extraer canonicalización a `merchant_aliases_peru_v1.yaml` (D-inv-2). No requiere fix en 0.1.4.
+- **Impacto en contrato:** none. Solo metadata histórica de merchants puede mostrar formato distinto entre análisis pre/post 0.1.4.
+- **Versionado afectado:** mismo bump que H4.3.
 
 ## 8. Referencias
 

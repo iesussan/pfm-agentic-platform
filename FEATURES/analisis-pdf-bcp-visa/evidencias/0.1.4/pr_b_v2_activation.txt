@@ -1,0 +1,71 @@
+====================================================================
+PR B EVIDENCE — analisis-pdf-bcp-visa@0.1.4 (prompt v2 activation)
+Generated: 2026-05-17T02:32:28Z
+====================================================================
+
+## 1. Tests scope PR B (parser backward-compat)
+--------------------------------------------------------------------
+......                                                                   [100%]
+6 passed, 26 deselected in 0.18s
+
+## 2. Coverage módulo categorizer.py
+--------------------------------------------------------------------
+______________ coverage: platform darwin, python 3.13.11-final-0 _______________
+
+Name                                            Stmts   Miss  Cover   Missing
+-----------------------------------------------------------------------------
+src/workflows/monthly_analysis/categorizer.py     134      0   100%
+-----------------------------------------------------------------------------
+TOTAL                                             134      0   100%
+32 passed in 0.32s
+
+## 3. Suite completa
+--------------------------------------------------------------------
+........................................................................ [ 87%]
+...................................................                      [100%]
+411 passed, 3 deselected in 18.76s
+
+## 4. Ruff PR B scope (clean)
+--------------------------------------------------------------------
+All checks passed!
+
+## 5. Regression guards — PROMPT_VERSION en producción
+--------------------------------------------------------------------
+74:PROMPT_VERSION = "v2"
+75:PROMPT_PATH = Path(__file__).parent / "prompts" / "categorizer_v2.md"
+
+## 6. Regression guards — workflow downstream usa la constante (auto-actualiza)
+--------------------------------------------------------------------
+39:    PROMPT_VERSION as CATEGORIZER_PROMPT_VERSION,
+287:                    "categorizer": CATEGORIZER_PROMPT_VERSION,
+454:            current_prompt_version=CATEGORIZER_PROMPT_VERSION,
+
+## 7. F1 v1 vs F1 v2 comparison (gating)
+--------------------------------------------------------------------
+F1 v1 baseline (evidencias/0.1.4/f1_v1_baseline.txt):
+[overall] F1 macro L1    = 1.0000
+[overall] Accuracy L1    = 1.0000
+[overall] L2 exact match = 1.0000  (case-insensitive)
+[mismatches] none — predictions match ground truth exactly
+[merchants] distinct normalized = 18, top 5: [('Galax Market', 5), ('Hospital La Solidaridad', 3), ('Metro Guardia Peruana', 2), ('BCP Banca Móvil', 2), ('Smart Fit', 2)]
+
+F1 v2 candidate (evidencias/0.1.4/f1_v2_candidate.txt):
+2026-05-16 21:26:01 [info     ] categorizer LLM confidence distribution observed event_code=categorizer.confidence_observed high=30 low=0 medium=1 total=31
+[overall] F1 macro L1    = 1.0000
+[overall] Accuracy L1    = 1.0000
+[overall] L2 exact match = 1.0000  (case-insensitive)
+[mismatches] none — predictions match ground truth exactly
+[merchants] distinct normalized = 19, top 5: [('Galax Market', 5), ('HOSP LA SOLIDARIDAD', 3), ('Metro Guardia Peruana', 2), ('BCP Banca Móvil', 2), ('Farma Solutions', 2)]
+
+Gating:
+  F1_v2 (1.0000) >= 0.95 absolute threshold     : PASS
+  F1_v2 (1.0000) >= F1_v1 - 0.02 (0.9800)       : PASS
+
+## 8. v2 prompt metadata corrected
+--------------------------------------------------------------------
+Versión: v2  
+Modelo recomendado: GPT-5.4-mini / GPT-5.5-mini deterministic mode
+
+====================================================================
+PR B COMPLETE — All gates pass. Authorized for merge + SHIP.
+====================================================================
