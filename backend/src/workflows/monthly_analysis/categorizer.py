@@ -71,8 +71,8 @@ from workflows.monthly_analysis.models import (
     Transaction,
 )
 
-PROMPT_VERSION = "v2"
-PROMPT_PATH = Path(__file__).parent / "prompts" / "categorizer_v2.md"
+PROMPT_VERSION = "v1"
+PROMPT_PATH = Path(__file__).parent / "prompts" / "categorizer_v1.md"
 
 logger = get_logger()
 
