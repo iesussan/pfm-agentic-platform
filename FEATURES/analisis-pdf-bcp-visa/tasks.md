@@ -1,33 +1,34 @@
 ---
 feature: analisis-pdf-bcp-visa
 artifact: tasks
-version: 0.1.3
+version: 0.1.4
 status: approved
 depends_on:
   - spec@0.1.1
-  - plan@0.1.5
+  - plan@0.1.6
   - auth-oauth@>=0.1.2
   - gestion-pdfs@>=0.1.0
   - observability-and-error-handling@>=0.1.0
-supersedes: tasks@0.1.2
+supersedes: tasks@0.1.3
 ---
 
-# Tasks — `analisis-pdf-bcp-visa@0.1.3`
+# Tasks — `analisis-pdf-bcp-visa@0.1.4`
 
 Tareas accionables derivadas de `plan@0.1.0 §4` (capas T1–T5) más:
 - **Capa 4 PR A** (`plan@0.1.4 §7.9`, done).
 - **Capa PR-B** activación v2 + parser backward-compat (`plan@0.1.4 §7.10`, done como **candidate** — funcionalidad mergeada, runtime revertido a v1 por D-hard-3).
-- **Capa PR-B-Hardening** (`plan@0.1.5 §7.11`, **activa**, bloquea SHIP 0.1.4).
+- **Capa PR-B-Hardening** (`plan@0.1.5 §7.11`, parcial: TBH.1–TBH.15 done; TBH.16–TBH.20 **bloqueados** pendiente PR C).
+- **Capa PR-C-Canonicalization** (`plan@0.1.6 §7.12`, **activa**, bloquea SHIP 0.1.4).
 
-Estados: `todo | in_progress | done | blocked | skipped`. Cada task referencia AC-N (`spec@0.1.1 §6.3`), D-N (`spec@0.1.1 §4`) o H-N (`plan@0.1.5 §7`).
+Estados: `todo | in_progress | done | blocked | skipped`. Cada task referencia AC-N (`spec@0.1.1 §6.3`), D-N (`spec@0.1.1 §4`) o H-N (`plan@0.1.6 §7`).
 
-> **Nota crítica (0.1.3)**: PR B funcional (TB.1..TB.9) está mergeado en
-> `main` pero `PROMPT_VERSION` runtime fue revertido a `"v1"` en el commit
-> `chore` 968c549 mientras la sub-fase **Capa PR-B-Hardening** evalúa el
-> gate extendido `AC-18`. La re-activación de `PROMPT_VERSION="v2"` es
-> la última task de la sub-fase, condicionada a que todos los gates
-> pasen. Si fallan, las opciones del mandato son: (a) revertir PR B,
-> (b) mover PR B a `0.1.5+`, (c) mantener v2 experimental.
+> **Nota crítica (0.1.4)**: TBH.15 (Enero v1 baseline extended) reveló
+> que v1 ya produce drift de merchant canonicalization
+> (`HOSP LA SOLIDARIDAD`, `Smart Fit Peru`) bajo deployment actual
+> `gpt-5.4-mini`. Esto invalida parcialmente H4.5 y abre H4.7
+> (`plan@0.1.6 §7.12`). Decisión humana (sesión 2026-05-16): pausar
+> TBH.16-18; enriquecer `categorizer_v2.md` con reglas explícitas de
+> canonicalización (PR C); luego re-correr TBH.16-18 con v2 endurecido.
 
 ## Capa 4 — PR A: AppError migration + sanitización + H-inv-1 (plan@0.1.4 §7.9)
 
@@ -68,25 +69,39 @@ Estados: `todo | in_progress | done | blocked | skipped`. Cada task referencia A
 | TBH.2 | **Bump `spec.md` 0.1.0 → 0.1.1** — Formalizar `D13` (merchant canonicalization contract) + `AC-18` (gate extendido) + §3.3.1 (downstream impact PFM) + riesgo R-merchant-drift. PATCH aclaratorio: no cambia modelo externo. | D-hard-5, H4.5, H4.6 | done | spec@0.1.1 approved |
 | TBH.3 | **Bump `plan.md` 0.1.4 → 0.1.5** — Añadir §7.11 PR-B-hardening con H4.5 (re-clasificado bloqueante), H4.6 (F1 L1 insuficiente), D-hard-1..5, D-inv-6 cerrada, DoD de la sub-fase. | D-hard-1..5 | done | plan@0.1.5 approved |
 | TBH.4 | **Bump `tasks.md` 0.1.2 → 0.1.3** — Esta sección Capa PR-B-Hardening con TBH.1..TBH.23. | — | done | tasks@0.1.3 approved |
-| TBH.5 | **Update `feature.yaml`** — artifacts {spec: 0.1.1, plan: 0.1.5, tasks: 0.1.3}. status sigue `in_progress`. notes: `blocked_for_ship — PR B hardening/eval pending`. last_updated. | — | todo | feature.yaml diff |
-| TBH.6 | **Ajustar `CHANGELOG.md`** — `[0.1.4]` cambia a `[0.1.4] — unreleased`. Añadir sub-sección **PR B candidate** describiendo el estado runtime=v1 + funcionalidad v2 mergeada como candidate + sub-fase hardening bloqueante. Removr fecha falsa. | — | todo | CHANGELOG diff |
-| TBH.7 | **Cerrar D-inv-6 en investigation** — `investigations/categorizer_v2_impact.md`: marcar D-inv-6 como cerrada con decisión RIMAC REC VH USD → `Hogar y servicios / Seguro`. Justificación: Rímac es proveedor externo, no cargo propio del banco. Diferir `Seguro vehicular` L2 a v0.2.0. | D-inv-6 | todo | investigation diff |
-| TBH.8 | **Generar `extractor_febrero_golden.json`** — Correr `BcpVisaExtractor` sobre `examples/visa/Febrero2026.pdf` vía script ad-hoc. Output: `fixtures/extractor_febrero_golden.json` (raw transactions, determinístico, no LLM). Evidencia: `evidencias/0.1.4/febrero_extractor_fixture_generation.txt`. | D-hard-1, AC-2 | todo | fixture + evidencia |
-| TBH.9 | **Crear `categorizer_ground_truth_enero_extended.json`** — 31 tx Enero. Schema híbrido: index, descripcion, expected.{categoria_l1, categoria_l2, merchant_normalized, city, critical_merchant: bool, notes?}, review_status (`approved` \| `needs_human_review`), review_reason. Auto-curar obvios con reglas `merchant_canonicalization_rules.md`. Marcar ambiguos `needs_human_review`. | AC-18, D-hard-4 | todo | fixture |
-| TBH.10 | **Crear `categorizer_benchmark_febrero.json`** — Sobre `extractor_febrero_golden.json`. Mismo schema híbrido. RIMAC → `Hogar y servicios / Seguro` (D-inv-6). VIA MIX → `needs_human_review`. Casos mínimos: RIMAC, VIA MIX, PROMART, FERREINKA, Apple, Netflix, supermercados recurrentes, Smart Fit, pagos BCP. | AC-18, D-hard-1, D-hard-4, D-inv-6 | todo | fixture |
-| TBH.11 | **Crear `merchant_canonicalization_rules.md`** — Evidencia auditable de reglas: Title Case, expansión abreviaturas (HOSP→Hospital, LAB→Laboratorio), marcas comerciales preservadas, anti-fragmentación, ejemplos canónicos enumerados. Trazabilidad para review humano. | D13, D-hard-4 | todo | `evidencias/0.1.4/merchant_canonicalization_rules.md` |
-| TBH.12 | **Batch `ask_user` único needs_human_review** — Consolidar Enero + Febrero needs_human_review en una sola interacción. Por cada caso: proposed, alternativa, razón, impacto downstream. Resolver todos los critical merchants antes de evaluar. | D-hard-4 | todo | resolución documentada en review_reason de ambos fixtures |
-| TBH.13 | **Editar `categorizer_v2.md`** — Línea 6 (o donde aparezca): remover mención `GPT-5.5-mini`. Hacer model-agnostic o alinear a `gpt-5.4-mini`. Confirmar §Entrada coincide con `_build_user_payload v2` (`{index, descripcion, monto: number, fecha: YYYY-MM-DD, tipo_operacion}`, sin currency). | D-hard-2, AC-18 §8 | todo | prompt diff |
-| TBH.14 | **Crear evaluador extendido** — `backend/tests/tools/evaluate_categorizer_prompt_quality.py` o extender `scripts/measure_categorizer_f1.py`. Métricas: L1 accuracy, F1 macro L1, L2 exact, merchant_normalized exact, city exact, critical regressions count, drift count por tipo (merchant_normalization, category_regression, l2_regression, location_regression, output_shape_regression), stability diff entre runs. Comparaciones: expected vs v1, expected vs v2, v1 vs v2. | AC-18 | todo | herramienta + uso documentado |
-| TBH.15 | **Enero v1 baseline con métricas extendidas** — Reusar `evidencias/0.1.4/f1_v1_baseline.txt` si las métricas básicas alcanzan, o re-correr evaluador extendido para `evidencias/0.1.4/merchant_normalization_enero_v1.txt` completo. | AC-18, D-hard-2 | todo | evidencia |
-| TBH.16 | **Enero v2 evaluación extendida** — Correr evaluador con `PROMPT_VERSION=v2`. Outputs: `evidencias/0.1.4/f1_v2_run.txt` + `evidencias/0.1.4/merchant_normalization_enero_v2.txt`. Gates AC-18: L1=1.0, F1≥0.99, L2≥0.98, merchants≥0.95, 0 critical regressions. | AC-18, D-hard-2 | todo | evidencia |
-| TBH.17 | **Stability Enero v2 3-run** — Correr Categorizer v2 sobre Enero 3 veces. Outputs: `evidencias/0.1.4/v2_stability_3_runs_enero.{txt,json}`. Verificar L1/L2/merchant/city idénticos. confidence puede variar pero bucket high/medium/low coincide. | AC-18 §3, D-hard-2 | todo | evidencia |
-| TBH.18 | **Febrero v2 1-run (escalar a 3 si sospechoso)** — Correr Categorizer v2 sobre `extractor_febrero_golden.json`. Output: `evidencias/0.1.4/categorizer_benchmark_febrero_results.txt`. Escalation triggers (D-hard-2): drift critical merchants, recurring inconsistente, low confidence general, sospechoso RIMAC/VIA MIX, diff relevante contra expected. | AC-18, D-hard-1, D-hard-2, D-inv-6 | todo | evidencia |
-| TBH.19 | **Diff v1 vs v2 Enero** — `evidencias/0.1.4/diff_per_tx_v1_vs_v2.json`. Por tx: index, descripcion, expected, v1, v2, merchant_changed, categoria_l1_changed, categoria_l2_changed, city_changed, confidence_changed, drift_type, decision (`accepted` \| `rejected` \| `needs_human_review`), decision_reason. Drift en critical merchants bloquea SHIP. | AC-18 §5 | todo | evidencia |
-| TBH.20 | **Recurring merchants Enero vs Febrero v2** — `evidencias/0.1.4/recurrent_merchants_enero_febrero_v2.json`. Verificar Apple, Netflix, Smart Fit, Metro, Plaza Vea, BCP Banca Móvil canonicalizan idénticos entre meses. | AC-18 §6 | todo | evidencia |
-| TBH.21 | **Tests anti-silent-degradation** — Añadir a `tests/unit/workflows/test_categorizer.py`: (a) v2 response con `location.city="Lima"` → `Transaction.city == "Lima"`, (b) v2 response con `location.district="Chorrillos"` no rompe (district descartado), (c) v2 response sin city → `Transaction.city is None`, (d) campos extra no aprobados se descartan silenciosamente solo si están explícitamente aprobados (auditable), (e) caso `HOSP LA SOLIDARIDAD` → canonicaliza a `Hospital La Solidaridad` o queda `needs_human_review` (no degradación silenciosa). | AC-18 §7, H4.5 | todo | tests verdes + cov 100% |
-| TBH.22 | **Crear `prompt_v2_gate_summary.md` consolidado** — `evidencias/0.1.4/prompt_v2_gate_summary.md`. Consolida todas las evidencias TBH.15..TBH.20, métricas, decisiones humanas del TBH.12, waivers si aplica. Base auditable para decisión final SHIP. | AC-18 §10 | todo | evidencia |
+| TBH.5 | **Update `feature.yaml`** — artifacts {spec: 0.1.1, plan: 0.1.5, tasks: 0.1.3}. status sigue `in_progress`. notes: `blocked_for_ship — PR B hardening/eval pending`. last_updated. | — | done | feature.yaml diff |
+| TBH.6 | **Ajustar `CHANGELOG.md`** — `[0.1.4]` cambia a `[0.1.4] — unreleased`. Añadir sub-sección **PR B candidate** describiendo el estado runtime=v1 + funcionalidad v2 mergeada como candidate + sub-fase hardening bloqueante. Removr fecha falsa. | — | done | CHANGELOG diff |
+| TBH.7 | **Cerrar D-inv-6 en investigation** — `investigations/categorizer_v2_impact.md`: marcar D-inv-6 como cerrada con decisión RIMAC REC VH USD → `Hogar y servicios / Seguro`. Justificación: Rímac es proveedor externo, no cargo propio del banco. Diferir `Seguro vehicular` L2 a v0.2.0. | D-inv-6 | done | investigation diff |
+| TBH.8 | **Generar `extractor_febrero_golden.json`** — Correr `BcpVisaExtractor` sobre `examples/visa/Febrero2026.pdf` vía script ad-hoc. Output: `fixtures/extractor_febrero_golden.json` (raw transactions, determinístico, no LLM). Evidencia: `evidencias/0.1.4/febrero_extractor_fixture_generation.txt`. | D-hard-1, AC-2 | done | fixture + evidencia |
+| TBH.9 | **Crear `categorizer_ground_truth_enero_extended.json`** — 31 tx Enero. Schema híbrido. Auto-curar obvios con reglas + marcar ambiguos `needs_human_review`. | AC-18, D-hard-4 | done | fixture (all approved post-TBH.12) |
+| TBH.10 | **Crear `categorizer_benchmark_febrero.json`** — Sobre `extractor_febrero_golden.json`. Mismo schema híbrido. RIMAC → `Hogar y servicios / Seguro` (D-inv-6). | AC-18, D-hard-1, D-hard-4, D-inv-6 | done | fixture (all approved post-TBH.12) |
+| TBH.11 | **Crear `merchant_canonicalization_rules.md`** — Evidencia auditable de reglas. | D13, D-hard-4 | done | `evidencias/0.1.4/merchant_canonicalization_rules.md` |
+| TBH.12 | **Batch `ask_user` único needs_human_review** — Consolidar Enero + Febrero. 5/5 decisiones cerradas (Q1 Farma Solutions, Q2 CHORIILLOS SALUD→Chorrisalud, Q3 FERREINKA→ferretería, Q4 MERCADO SANTA MARI, Q5 VIA MIX→Víamix La Campiña). | D-hard-4 | done | rules.md §4 + fixtures all_approved |
+| TBH.13 | **Editar `categorizer_v2.md`** — Model-agnostic (no GPT-5.5-mini). §Entrada explícito con wrapper `{transactions:[…]}`. | D-hard-2, AC-18 §8 | done | commit `8e5b604` |
+| TBH.14 | **Crear evaluador extendido** — `backend/scripts/evaluate_categorizer_prompt_quality.py` con métricas extendidas + stability multi-run + monkey-patch transitorio. | AC-18 | done | commit `8e5b604` |
+| TBH.15 | **Enero v1 baseline con métricas extendidas** — Run real Foundry. **HALLAZGO H4.7**: v1 ya drifta (merchant exact = 0.8065, 4 critical regressions: Smart Fit Peru, HOSP LA SOLIDARIDAD ×3). Invalida parcialmente H4.5. Abre PR C. | AC-18, D-hard-2, H4.7 | done | `evidencias/0.1.4/tbh15_enero_v1_extended.{json,txt}` |
+| TBH.16 | **Enero v2 evaluación extendida** — Bloqueado pendiente PR C. Re-correr con v2 endurecido. | AC-18, D-hard-2, H4.7 | blocked | pendiente |
+| TBH.17 | **Stability Enero v2 3-run** — Bloqueado pendiente PR C. | AC-18 §3, D-hard-2, H4.7 | blocked | pendiente |
+| TBH.18 | **Febrero v2 1-run (escalar a 3 si sospechoso)** — Bloqueado pendiente PR C. | AC-18, D-hard-1, D-hard-2, D-inv-6, H4.7 | blocked | pendiente |
+| TBH.19 | **Diff v1 vs v2 Enero** — Bloqueado pendiente PR C. | AC-18 §5, H4.7 | blocked | pendiente |
+| TBH.20 | **Recurring merchants Enero vs Febrero v2** — Bloqueado pendiente PR C. | AC-18 §6, H4.7 | blocked | pendiente |
+| TBH.21 | **Tests anti-silent-degradation** — Añadir a `tests/unit/workflows/test_categorizer.py`: (a) v2 response con `location.city="Lima"` → `Transaction.city == "Lima"`, (b) v2 response con `location.district="Chorrillos"` no rompe (district descartado), (c) v2 response sin city → `Transaction.city is None`, (d) campos extra no aprobados se descartan silenciosamente solo si están explícitamente aprobados (auditable), (e) caso `HOSP LA SOLIDARIDAD` → canonicaliza a `Hospital La Solidaridad` o queda `needs_human_review` (no degradación silenciosa). | AC-18 §7, H4.5, H4.7 | todo | tests verdes + cov 100% |
+| TBH.22 | **Crear `prompt_v2_gate_summary.md` consolidado** — Consolida todas las evidencias TBH.15..TBH.20, métricas, decisiones humanas del TBH.12, waivers si aplica. Base auditable para decisión final SHIP. | AC-18 §10 | todo | evidencia |
 | TBH.23 | **Decisión final SHIP/defer/revert** — Si todos los gates pasan: commit `feat(analisis-pdf-bcp-visa): activate categorizer v2 after extended quality gates` reactivando `PROMPT_VERSION="v2"` + `PROMPT_PATH=categorizer_v2.md` + autorizar SHIP. Si falla algún gate: opción (a) revertir PR B, (b) cerrar 0.1.4 solo con PR A y mover PR B a 0.1.5+, (c) mantener v2 experimental. Documentar decisión en `evidencias/0.1.4/prompt_v2_gate_summary.md` con `decision_outcome`. | AC-18 §12 | todo | commit + decisión documentada |
+
+## Capa PR-C-Canonicalization — Prompt v2 canonicalization hardening (plan@0.1.6 §7.12)
+
+> Sub-fase activa abierta tras TBH.15. Enriquece `categorizer_v2.md`
+> con reglas explícitas de canonicalización (HOSP→Hospital, anti-
+> fragmentación Smart Fit, gateways IZI/EBN, marcas Title Case, etc.)
+> derivadas del contrato `D13` y de `merchant_canonicalization_rules.md`.
+> Bloquea TBH.16-20 (re-evaluación v2 endurecido) y SHIP de `0.1.4`.
+
+| ID | Task | Refs | Estado | Evidencia |
+|---|---|---|---|---|
+| TPC.1 | **SDD bump PR-C** — Bump `plan.md` 0.1.5 → 0.1.6 (§7.12 PR-C-Canonicalization + H4.7), `tasks.md` 0.1.3 → 0.1.4 (esta Capa PR-C), `feature.yaml` notes `blocked_for_ship — PR C canonicalization hardening pending`, `CHANGELOG.md` sub-phase opened. NO requiere spec bump (D13 ya define el contrato). | H4.7, D-hard-2 | in_progress | front-matter diffs |
+| TPC.2 | **Enriquecer `categorizer_v2.md`** — Añadir sección `§ Canonicalización de merchants` con las 7 reglas explícitas de `plan@0.1.6 §7.12 alcance funcional`: expansión abreviaturas (HOSP, POLICLINICO, LAB), anti-fragmentación Smart Fit, stripping gateways IZI/EBN/IKF, stripping prefijos numéricos (133, MFAA07, MFAG62), canonicalizaciones específicas (RIMAC→Rímac Seguros, VIA MIX→Víamix La Campiña, FERREINKA→Ferreinka, IZI*MERCADO→Mercado Santa María, PROMART→Promart), Title Case + excepciones marcas oficiales (KFC/BCP/SISOL), strip sufijos geográficos. | H4.7, D13, D-hard-2 | todo | prompt diff |
+| TPC.3 | **Suite verde + ruff** — `uv run pytest tests/` 411+ pass (prompt change no afecta parsers). `uv run ruff check src tests scripts` clean. | — | todo | evidencia textual |
 
 ## Capa 1 — Extractor TDD-first
 

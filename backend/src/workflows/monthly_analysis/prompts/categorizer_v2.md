@@ -309,6 +309,172 @@ Metro Guardia Peruana
 
 ---
 
+## Reglas explícitas (OBLIGATORIAS)
+
+> **Estas reglas son contrato funcional, no estéticas.** Cualquier
+> desviación rompe el gate de canonicalización (`AC-18 §4`,
+> `merchant_canonicalization_rules.md`, hallazgo `H4.7`).
+
+### Regla A — Expansión de abreviaturas médicas
+
+SIEMPRE expande y aplica Title Case:
+
+- `HOSP` → `Hospital`
+- `POLICLINICO` → `Policlínico`
+- `LAB` → `Laboratorio`
+- `LABS` o `LABORATORIOS` → `Laboratorios` (plural cuando la marca es plural)
+- `CLIN` → `Clínica`
+
+Ejemplos críticos (`H4.7`):
+
+```text
+HOSP LA SOLIDARIDAD CH LIMA PE
+```
+
+↓
+
+```json
+"merchant_normalized": "Hospital La Solidaridad"
+```
+
+```text
+LAB ROE SAN ISIDRO PE
+```
+
+↓
+
+```json
+"merchant_normalized": "Laboratorios ROE"
+```
+
+> **NO emitas nunca `HOSP LA SOLIDARIDAD` en mayúsculas en el campo
+> `merchant_normalized`.** El raw POS conserva mayúsculas; el output canónico
+> NO. Si el raw es `HOSP LA SOLIDARIDAD` → output es `Hospital La Solidaridad`.
+
+### Regla B — Anti-fragmentación de cadenas
+
+Marcas con presencia multi-sucursal deben canonicalizarse SIN sufijos
+geográficos. Una marca = un `merchant_normalized` canónico para todas las
+sucursales.
+
+Aplica a (lista cerrada en este release):
+
+- `Smart Fit` (NUNCA `Smart Fit Peru`, NUNCA `Smart Fit Miraflores`, NUNCA `Smart Fit Lima`)
+- `KFC`
+- `Inkafarma`, `Mifarma`, `Boticas y Salud`
+- `Promart`
+- `Netflix`, `Apple`
+
+Ejemplos críticos (`H4.7`):
+
+```text
+Smart Fit Peru MIRAFLORES PE
+SMART FIT PERU LIMA PE
+SMARTFIT 233 SURCO PE
+```
+
+↓ todos
+
+```json
+"merchant_normalized": "Smart Fit"
+```
+
+> **Excepción explícita:** `Metro` y `Plaza Vea` SÍ llevan sufijo de
+> sucursal (`Metro Huaylas`, `Plaza Vea Guardia Civil`) porque la red BCP
+> Perú así los referencia y el cliente reconoce la sucursal como destino
+> distinto. Esto es excepción, no la regla general.
+
+### Regla C — Stripping de gateways de pago
+
+Los prefijos de gateway son **infra de pago**, no parte del merchant
+real. Eliminarlos antes de canonicalizar:
+
+- `IZI*` → strip (gateway IZIPAY)
+- `EBN*` → strip (gateway Ebanx)
+- `IKF*` → strip (gateway iKF)
+- `PAYU*` → strip
+- `MP*` → strip (Mercado Pago)
+
+Ejemplos:
+
+```text
+IZI*CHORRISALUD LIMA PE         → "Chorrisalud"
+EBN*NETFLIX                      → "Netflix"
+IZI*MERCADO SANTA MARI LIMA PE   → "Mercado Santa María"
+```
+
+### Regla D — Stripping de prefijos numéricos y códigos POS
+
+Los códigos numéricos al inicio o pegados al merchant son códigos POS
+internos. Eliminarlos:
+
+- `133 ` prefix
+- `MFAA07`, `MFAG62`, `MFAE01`, `MF*` (códigos Metro — ver convención específica)
+- secuencias `\d{3,}` pegadas al inicio o al final
+- sufijos geográficos finales: `LIMA PE`, `PE`, `CA`, `GB`, `US`
+
+### Regla E — Canonicalizaciones específicas obligatorias
+
+Tabla de mapeos cerrada (`merchant_canonicalization_rules.md §4`,
+decisiones `TBH.12`):
+
+| Raw (substring) | merchant_normalized canónico | L1 | L2 |
+|---|---|---|---|
+| `RIMAC REC VH` | `Rímac Seguros` | `Hogar y servicios` | `Seguro` |
+| `VIA MIX` | `Víamix La Campiña` | `Compras` | `Centro comercial` |
+| `FERREINKA` | `Ferreinka` | `Hogar y servicios` | `Ferretería` |
+| `IZI*MERCADO SANTA MARI` | `Mercado Santa María` | `Alimentación` | `Mercado` |
+| `MERCADO SANTA MARI` | `Mercado Santa María` | `Alimentación` | `Mercado` |
+| `PROMART` | `Promart` | `Hogar y servicios` | `Ferretería` |
+| `CHORIILLOS SALUD` (typo OCR) | `Chorrisalud` | `Salud` | `Consulta médica` |
+| `IZI*CHORRISALUD` | `Chorrisalud` | `Salud` | `Consulta médica` |
+| `FARMA SOLUTIONS` | `Farma Solutions` | `Salud` | `Farmacia` |
+
+> **`RIMAC REC VH` NO es `Cargos bancarios / Seguro`.** Rímac es proveedor
+> externo, no cargo emitido por el banco. `Cargos bancarios / Seguro` se
+> reserva para seguros emitidos por BCP (seguro de tarjeta, desgravamen).
+> Decisión `D-inv-6` cerrada.
+
+### Regla F — Title Case con excepciones de marca
+
+Default: Title Case (`Plaza Vea`, `Smart Fit`, `Hospital La Solidaridad`).
+
+Excepciones (mantener forma oficial de la marca):
+
+- `KFC` (siempre mayúsculas)
+- `BCP` (siempre mayúsculas)
+- `SISOL` (siempre mayúsculas — acrónimo)
+- `ROE` (siempre mayúsculas — acrónimo: `Laboratorios ROE`)
+- `IBK` (Interbank)
+- `BBVA`
+
+Conectores y artículos en minúsculas dentro del nombre:
+
+- `Mercado Santa María` (no `Mercado Santa MarÍa`)
+- `Hospital La Solidaridad` (no `Hospital la Solidaridad` — `La` capitalizado por ser parte del nombre propio del barrio "La Solidaridad")
+- `Plaza Vea Guardia Civil` (no `Plaza Vea Guardia civil`)
+
+### Regla G — Validación cruzada con L1/L2
+
+Si después de canonicalizar el `merchant_normalized` no corresponde
+semánticamente a la `categoria_l1` / `categoria_l2` que ibas a emitir,
+detente y reconsidera **ambos** campos. Un drift en merchant suele
+arrastrar drift en categoría.
+
+Ejemplo:
+
+```text
+Si emites merchant_normalized = "Smart Fit"
+→ categoria_l1 DEBE ser "Bienestar"
+→ categoria_l2 DEBE ser "Gimnasio"
+
+Si emites merchant_normalized = "Hospital La Solidaridad"
+→ categoria_l1 DEBE ser "Salud"
+→ categoria_l2 DEBE ser "Consulta médica"
+```
+
+---
+
 # Convenciones BCP Perú
 
 ## Metro
@@ -452,25 +618,59 @@ IKF
 
 ### SISOL
 
-- HOSP LA SOLIDARIDAD
-- SISOL
+Raw:
+
+- `HOSP LA SOLIDARIDAD` (cualquier sucursal: CH, SUR, etc.)
+- `SISOL`
+
+↓ canonicalización OBLIGATORIA (`Regla A`):
+
+```json
+"merchant_normalized": "Hospital La Solidaridad"
+"categoria_l1": "Salud"
+"categoria_l2": "Consulta médica"
+```
+
+> SISOL es el operador; el merchant visible es `Hospital La Solidaridad`.
+> NO emitas `HOSP LA SOLIDARIDAD` en mayúsculas. NO fragmentes por sucursal
+> (todas las CH, SUR, etc. son la misma marca).
+
+### Chorrisalud (OCR typo-tolerant)
+
+Raw observado:
+
+- `IZI*CHORRISALUD LIMA PE`
+- `CHORIILLOS SALUD` (typo OCR — falta una `L`, sobra una `I`)
 
 ↓
 
-`Salud / Consulta médica`
+```json
+"merchant_normalized": "Chorrisalud"
+"categoria_l1": "Salud"
+"categoria_l2": "Consulta médica"
+```
 
 ### Laboratorios Roe
 
+Raw:
+
+- `LAB ROE`
+- `LABORATORIOS ROE`
+
 ↓
 
-`Salud / Laboratorio clínico`
+```json
+"merchant_normalized": "Laboratorios ROE"
+"categoria_l1": "Salud"
+"categoria_l2": "Laboratorio clínico"
+```
 
 ### Farmacias
 
 - Inkafarma
 - Mifarma
 - Boticas y Salud
-- Farma Solutions
+- Farma Solutions (raw: `FARMA SOLUTIONS`)
 
 ↓
 
@@ -480,13 +680,133 @@ IKF
 
 ## Gimnasios
 
-- Smart Fit
+### Smart Fit — anti-fragmentación obligatoria (`Regla B`, `H4.7`)
+
+Raw observado (todas las variantes):
+
+- `Smart Fit Peru MIRAFLORES PE`
+- `SMART FIT PERU LIMA PE`
+- `SMARTFIT 233 SURCO PE`
+- `SMART FIT SAN ISIDRO PE`
+
+↓ TODAS canonicalizan IGUAL:
+
+```json
+"merchant_normalized": "Smart Fit"
+"categoria_l1": "Bienestar"
+"categoria_l2": "Gimnasio"
+```
+
+> NUNCA emitas `Smart Fit Peru`. NUNCA emitas `Smart Fit Miraflores`.
+> Una marca = un merchant_normalized. Esta es la regla más violada
+> históricamente (`H4.7`, `TBH.15` critical regression).
+
+### Otros gimnasios
+
 - Bodytech
 - Gold's Gym
 
 ↓
 
 `Bienestar / Gimnasio`
+
+---
+
+## Seguros externos
+
+### Rímac Seguros
+
+Raw:
+
+- `RIMAC REC VH USD`
+- `RIMAC SEGUROS`
+
+↓
+
+```json
+"merchant_normalized": "Rímac Seguros"
+"categoria_l1": "Hogar y servicios"
+"categoria_l2": "Seguro"
+```
+
+> NO uses `Cargos bancarios / Seguro` — eso se reserva para seguros emitidos
+> por el banco (desgravamen, seguro de tarjeta). Rímac es proveedor externo.
+> Decisión `D-inv-6`.
+
+---
+
+## Ferretería
+
+### Promart
+
+Raw:
+
+- `PROMART` (cualquier sucursal)
+
+↓
+
+```json
+"merchant_normalized": "Promart"
+"categoria_l1": "Hogar y servicios"
+"categoria_l2": "Ferretería"
+```
+
+### Ferreinka
+
+Raw:
+
+- `FERREINKA`
+- `FERREINKA CHORRILLOS`
+
+↓
+
+```json
+"merchant_normalized": "Ferreinka"
+"categoria_l1": "Hogar y servicios"
+"categoria_l2": "Ferretería"
+```
+
+---
+
+## Centro comercial
+
+### Víamix La Campiña
+
+Raw:
+
+- `VIA MIX`
+- `IZI*VIA MIX LIMA PE`
+
+↓
+
+```json
+"merchant_normalized": "Víamix La Campiña"
+"categoria_l1": "Compras"
+"categoria_l2": "Centro comercial"
+```
+
+> NO es peaje. NO es restaurante. Es un centro comercial específico en
+> Chorrillos / La Campiña. Decisión `TBH.12 Q5`.
+
+---
+
+## Mercados
+
+### Mercado Santa María
+
+Raw:
+
+- `IZI*MERCADO SANTA MARI LIMA PE` (gateway IZI strippeado por `Regla C`)
+- `MERCADO SANTA MARI`
+- `MERCADO SANTA MARIA`
+
+↓
+
+```json
+"merchant_normalized": "Mercado Santa María"
+"categoria_l1": "Alimentación"
+"categoria_l2": "Mercado"
+```
 
 ---
 

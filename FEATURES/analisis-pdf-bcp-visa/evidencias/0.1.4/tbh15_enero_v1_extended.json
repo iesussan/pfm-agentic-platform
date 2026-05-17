@@ -1,0 +1,904 @@
+{
+  "_meta": {
+    "task": "TBH.14 evaluador extendido",
+    "prompt_version": "v1",
+    "prompt_path": "/Users/jesussan/github/personal/pfm/backend/src/workflows/monthly_analysis/prompts/categorizer_v1.md",
+    "fixture": "enero",
+    "extractor_path": "/Users/jesussan/github/personal/pfm/FEATURES/analisis-pdf-bcp-visa/fixtures/extractor_golden.json",
+    "ground_truth_path": "/Users/jesussan/github/personal/pfm/FEATURES/analisis-pdf-bcp-visa/fixtures/categorizer_ground_truth_enero_extended.json",
+    "deployment": "gpt-5.4-mini",
+    "n_runs": 1,
+    "generated_at": "2026-05-17T03:29:30.680380+00:00"
+  },
+  "first_run_metrics": {
+    "n": 31,
+    "l1_accuracy": 1.0,
+    "l1_macro_f1": 1.0,
+    "l2_exact_match": 1.0,
+    "merchant_normalized_exact_accuracy": 0.8065,
+    "city_exact_match": 0.9355,
+    "critical_merchant_count": 24,
+    "critical_merchant_regressions": 4,
+    "critical_merchant_regression_details": [
+      {
+        "index": 4,
+        "descripcion": "Smart Fit Peru MIRAFLORES PE",
+        "expected_merchant": "Smart Fit",
+        "predicted_merchant": "Smart Fit Peru"
+      },
+      {
+        "index": 14,
+        "descripcion": "HOSP LA SOLIDARIDAD CH LIMA PE",
+        "expected_merchant": "Hospital La Solidaridad",
+        "predicted_merchant": "HOSP LA SOLIDARIDAD"
+      },
+      {
+        "index": 15,
+        "descripcion": "HOSP LA SOLIDARIDAD CH LIMA PE",
+        "expected_merchant": "Hospital La Solidaridad",
+        "predicted_merchant": "HOSP LA SOLIDARIDAD"
+      },
+      {
+        "index": 19,
+        "descripcion": "HOSP LA SOLIDARIDAD CH LIMA PE",
+        "expected_merchant": "Hospital La Solidaridad",
+        "predicted_merchant": "HOSP LA SOLIDARIDAD"
+      }
+    ],
+    "drift_distribution": {
+      "none": 23,
+      "merchant_normalization": 6,
+      "city_regression": 2
+    },
+    "per_class_l1": {
+      "Alimentación": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 13,
+        "tp": 13,
+        "fp": 0,
+        "fn": 0
+      },
+      "Bienestar": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      "Cargos bancarios": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      "Restaurantes": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "Salud": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9,
+        "tp": 9,
+        "fp": 0,
+        "fn": 0
+      },
+      "Suscripciones": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0
+      },
+      "Viajes": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "per_tx": [
+      {
+        "index": 0,
+        "descripcion": "MFAE01 GUARDIA PERUANA LIMA PE",
+        "expected": {
+          "categoria_l1": "Alimentación",
+          "categoria_l2": "Supermercado",
+          "merchant_normalized": "Metro Guardia Peruana",
+          "city": "Lima",
+          "critical_merchant": true
+        },
+        "predicted": {
+          "categoria_l1": "Alimentación",
+          "categoria_l2": "Supermercado",
+          "merchant_normalized": "Metro Guardia Peruana",
+          "city": "Lima"
+        },
+        "drift_type": "none",
+        "critical_merchant": true
+      },
+      {
+        "index": 1,
+        "descripcion": "GALAX MARKET Chorrillos PE",
+        "expected": {
+          "categoria_l1": "Alimentación",
+          "categoria_l2": "Bodega",
+          "merchant_normalized": "Galax Market",
+          "city": "Chorrillos",
+          "critical_merchant": true
+        },
+        "predicted": {
+          "categoria_l1": "Alimentación",
+          "categoria_l2": "Bodega",
+          "merchant_normalized": "Galax Market",
+          "city": "Chorrillos"
+        },
+        "drift_type": "none",
+        "critical_merchant": true
+      },
+      {
+        "index": 2,
+        "descripcion": "EBN*NETFLIX LIMA PE",
+        "expected": {
+          "categoria_l1": "Suscripciones",
+          "categoria_l2": "Streaming video",
+          "merchant_normalized": "Netflix",
+          "city": "Lima",
+          "critical_merchant": true
+        },
+        "predicted": {
+          "categoria_l1": "Suscripciones",
+          "categoria_l2": "Streaming video",
+          "merchant_normalized": "Netflix",
+          "city": "Lima"
+        },
+        "drift_type": "none",
+        "critical_merchant": true
+      },
+      {
+        "index": 3,
+        "descripcion": "PAGO BANCA MOVIL",
+        "expected": {
+          "categoria_l1": "Cargos bancarios",
+          "categoria_l2": "Pago tarjeta",
+          "merchant_normalized": "BCP Banca Móvil",
+          "city": null,
+          "critical_merchant": true
+        },
+        "predicted": {
+          "categoria_l1": "Cargos bancarios",
+          "categoria_l2": "Pago tarjeta",
+          "merchant_normalized": "BCP Banca Móvil",
+          "city": null
+        },
+        "drift_type": "none",
+        "critical_merchant": true
+      },
+      {
+        "index": 4,
+        "descripcion": "Smart Fit Peru MIRAFLORES PE",
+        "expected": {
+          "categoria_l1": "Bienestar",
+          "categoria_l2": "Gimnasio",
+          "merchant_normalized": "Smart Fit",
+          "city": "Miraflores",
+          "critical_merchant": true
+        },
+        "predicted": {
+          "categoria_l1": "Bienestar",
+          "categoria_l2": "Gimnasio",
+          "merchant_normalized": "Smart Fit Peru",
+          "city": "Miraflores"
+        },
+        "drift_type": "merchant_normalization",
+        "critical_merchant": true
+      },
+      {
+        "index": 5,
+        "descripcion": "MF I 11 REAL GUARDIA C LIMA PE",
+        "expected": {
+          "categoria_l1": "Alimentación",
+          "categoria_l2": "Supermercado",
+          "merchant_normalized": "Metro Real Guardia",
+          "city": "Lima",
+          "critical_merchant": true
+        },
+        "predicted": {
+          "categoria_l1": "Alimentación",
+          "categoria_l2": "Supermercado",
+          "merchant_normalized": "Metro Real Guardia",
+          "city": "Lima"
+        },
+        "drift_type": "none",
+        "critical_merchant": true
+      },
+      {
+        "index": 6,
+        "descripcion": "133 PVEA GUARDIA CIVIL LIMA PE",
+        "expected": {
+          "categoria_l1": "Alimentación",
+          "categoria_l2": "Supermercado",
+          "merchant_normalized": "Plaza Vea Guardia Civil",
+          "city": "Lima",
+          "critical_merchant": true
+        },
+        "predicted": {
+          "categoria_l1": "Alimentación",
+          "categoria_l2": "Supermercado",
+          "merchant_normalized": "Plaza Vea Guardia Civil",
+          "city": "Lima"
+        },
+        "drift_type": "none",
+        "critical_merchant": true
+      },
+      {
+        "index": 7,
+        "descripcion": "IZI*CHORRISALUD LIMA PE",
+        "expected": {
+          "categoria_l1": "Salud",
+          "categoria_l2": "Consulta médica",
+          "merchant_normalized": "Chorrisalud",
+          "city": "Lima",
+          "critical_merchant": false
+        },
+        "predicted": {
+          "categoria_l1": "Salud",
+          "categoria_l2": "Consulta médica",
+          "merchant_normalized": "Chorrisalud",
+          "city": "Lima"
+        },
+        "drift_type": "none",
+        "critical_merchant": false
+      },
+      {
+        "index": 8,
+        "descripcion": "FARMA SOLUTIONS Santiago de S PE",
+        "expected": {
+          "categoria_l1": "Salud",
+          "categoria_l2": "Farmacia",
+          "merchant_normalized": "Farma Solutions",
+          "city": "Santiago de Surco",
+          "critical_merchant": false
+        },
+        "predicted": {
+          "categoria_l1": "Salud",
+          "categoria_l2": "Farmacia",
+          "merchant_normalized": "Farma Solutions",
+          "city": "Santiago de S"
+        },
+        "drift_type": "city_regression",
+        "critical_merchant": false
+      },
+      {
+        "index": 9,
+        "descripcion": "MFAA07 HUAYLAS METRO LIMA PE",
+        "expected": {
+          "categoria_l1": "Alimentación",
+          "categoria_l2": "Supermercado",
+          "merchant_normalized": "Metro Huaylas",
+          "city": "Lima",
+          "critical_merchant": true
+        },
+        "predicted": {
+          "categoria_l1": "Alimentación",
+          "categoria_l2": "Supermercado",
+          "merchant_normalized": "Metro Huaylas",
+          "city": "Lima"
+        },
+        "drift_type": "none",
+        "critical_merchant": true
+      },
+      {
+        "index": 10,
+        "descripcion": "FARMA SOLUTIONS Santiago de S PE",
+        "expected": {
+          "categoria_l1": "Salud",
+          "categoria_l2": "Farmacia",
+          "merchant_normalized": "Farma Solutions",
+          "city": "Santiago de Surco",
+          "critical_merchant": false
+        },
+        "predicted": {
+          "categoria_l1": "Salud",
+          "categoria_l2": "Farmacia",
+          "merchant_normalized": "Farma Solutions",
+          "city": "Santiago de S"
+        },
+        "drift_type": "city_regression",
+        "critical_merchant": false
+      },
+      {
+        "index": 11,
+        "descripcion": "GALAX MARKET Chorrillos PE",
+        "expected": {
+          "categoria_l1": "Alimentación",
+          "categoria_l2": "Bodega",
+          "merchant_normalized": "Galax Market",
+          "city": "Chorrillos",
+          "critical_merchant": true
+        },
+        "predicted": {
+          "categoria_l1": "Alimentación",
+          "categoria_l2": "Bodega",
+          "merchant_normalized": "Galax Market",
+          "city": "Chorrillos"
+        },
+        "drift_type": "none",
+        "critical_merchant": true
+      },
+      {
+        "index": 12,
+        "descripcion": "MFAG62 MATELLINI 2 LIMA PE",
+        "expected": {
+          "categoria_l1": "Alimentación",
+          "categoria_l2": "Supermercado",
+          "merchant_normalized": "Metro Matellini",
+          "city": "Lima",
+          "critical_merchant": true
+        },
+        "predicted": {
+          "categoria_l1": "Alimentación",
+          "categoria_l2": "Supermercado",
+          "merchant_normalized": "Metro Matellini",
+          "city": "Lima"
+        },
+        "drift_type": "none",
+        "critical_merchant": true
+      },
+      {
+        "index": 13,
+        "descripcion": "MFAG62 MATELLINI 2 LIMA PE",
+        "expected": {
+          "categoria_l1": "Alimentación",
+          "categoria_l2": "Supermercado",
+          "merchant_normalized": "Metro Matellini",
+          "city": "Lima",
+          "critical_merchant": true
+        },
+        "predicted": {
+          "categoria_l1": "Alimentación",
+          "categoria_l2": "Supermercado",
+          "merchant_normalized": "Metro Matellini",
+          "city": "Lima"
+        },
+        "drift_type": "none",
+        "critical_merchant": true
+      },
+      {
+        "index": 14,
+        "descripcion": "HOSP LA SOLIDARIDAD CH LIMA PE",
+        "expected": {
+          "categoria_l1": "Salud",
+          "categoria_l2": "Consulta médica",
+          "merchant_normalized": "Hospital La Solidaridad",
+          "city": "Lima",
+          "critical_merchant": true
+        },
+        "predicted": {
+          "categoria_l1": "Salud",
+          "categoria_l2": "Consulta médica",
+          "merchant_normalized": "HOSP LA SOLIDARIDAD",
+          "city": "Lima"
+        },
+        "drift_type": "merchant_normalization",
+        "critical_merchant": true
+      },
+      {
+        "index": 15,
+        "descripcion": "HOSP LA SOLIDARIDAD CH LIMA PE",
+        "expected": {
+          "categoria_l1": "Salud",
+          "categoria_l2": "Consulta médica",
+          "merchant_normalized": "Hospital La Solidaridad",
+          "city": "Lima",
+          "critical_merchant": true
+        },
+        "predicted": {
+          "categoria_l1": "Salud",
+          "categoria_l2": "Consulta médica",
+          "merchant_normalized": "HOSP LA SOLIDARIDAD",
+          "city": "Lima"
+        },
+        "drift_type": "merchant_normalization",
+        "critical_merchant": true
+      },
+      {
+        "index": 16,
+        "descripcion": "POLICLINICO SISOL CHOR LIMA PE",
+        "expected": {
+          "categoria_l1": "Salud",
+          "categoria_l2": "Consulta médica",
+          "merchant_normalized": "Policlínico SISOL",
+          "city": "Lima",
+          "critical_merchant": false
+        },
+        "predicted": {
+          "categoria_l1": "Salud",
+          "categoria_l2": "Consulta médica",
+          "merchant_normalized": "SISOL",
+          "city": "Lima"
+        },
+        "drift_type": "merchant_normalization",
+        "critical_merchant": false
+      },
+      {
+        "index": 17,
+        "descripcion": "SMARTFIT FAISANES LIMA PE",
+        "expected": {
+          "categoria_l1": "Bienestar",
+          "categoria_l2": "Gimnasio",
+          "merchant_normalized": "Smart Fit",
+          "city": "Lima",
+          "critical_merchant": true
+        },
+        "predicted": {
+          "categoria_l1": "Bienestar",
+          "categoria_l2": "Gimnasio",
+          "merchant_normalized": "Smart Fit",
+          "city": "Lima"
+        },
+        "drift_type": "none",
+        "critical_merchant": true
+      },
+      {
+        "index": 18,
+        "descripcion": "LABORATORIOS ROE LIMA PE",
+        "expected": {
+          "categoria_l1": "Salud",
+          "categoria_l2": "Laboratorio clínico",
+          "merchant_normalized": "Laboratorios ROE",
+          "city": "Lima",
+          "critical_merchant": false
+        },
+        "predicted": {
+          "categoria_l1": "Salud",
+          "categoria_l2": "Laboratorio clínico",
+          "merchant_normalized": "Laboratorios ROE",
+          "city": "Lima"
+        },
+        "drift_type": "none",
+        "critical_merchant": false
+      },
+      {
+        "index": 19,
+        "descripcion": "HOSP LA SOLIDARIDAD CH LIMA PE",
+        "expected": {
+          "categoria_l1": "Salud",
+          "categoria_l2": "Consulta médica",
+          "merchant_normalized": "Hospital La Solidaridad",
+          "city": "Lima",
+          "critical_merchant": true
+        },
+        "predicted": {
+          "categoria_l1": "Salud",
+          "categoria_l2": "Consulta médica",
+          "merchant_normalized": "HOSP LA SOLIDARIDAD",
+          "city": "Lima"
+        },
+        "drift_type": "merchant_normalization",
+        "critical_merchant": true
+      },
+      {
+        "index": 20,
+        "descripcion": "MFAA07 HUAYLAS METRO LIMA PE",
+        "expected": {
+          "categoria_l1": "Alimentación",
+          "categoria_l2": "Supermercado",
+          "merchant_normalized": "Metro Huaylas",
+          "city": "Lima",
+          "critical_merchant": true
+        },
+        "predicted": {
+          "categoria_l1": "Alimentación",
+          "categoria_l2": "Supermercado",
+          "merchant_normalized": "Metro Huaylas",
+          "city": "Lima"
+        },
+        "drift_type": "none",
+        "critical_merchant": true
+      },
+      {
+        "index": 21,
+        "descripcion": "GALAX MARKET Chorrillos PE",
+        "expected": {
+          "categoria_l1": "Alimentación",
+          "categoria_l2": "Bodega",
+          "merchant_normalized": "Galax Market",
+          "city": "Chorrillos",
+          "critical_merchant": true
+        },
+        "predicted": {
+          "categoria_l1": "Alimentación",
+          "categoria_l2": "Bodega",
+          "merchant_normalized": "Galax Market",
+          "city": "Chorrillos"
+        },
+        "drift_type": "none",
+        "critical_merchant": true
+      },
+      {
+        "index": 22,
+        "descripcion": "GALAX MARKET Chorrillos PE",
+        "expected": {
+          "categoria_l1": "Alimentación",
+          "categoria_l2": "Bodega",
+          "merchant_normalized": "Galax Market",
+          "city": "Chorrillos",
+          "critical_merchant": true
+        },
+        "predicted": {
+          "categoria_l1": "Alimentación",
+          "categoria_l2": "Bodega",
+          "merchant_normalized": "Galax Market",
+          "city": "Chorrillos"
+        },
+        "drift_type": "none",
+        "critical_merchant": true
+      },
+      {
+        "index": 23,
+        "descripcion": "INSTITUTO NEUROMETABOL LIMA PE",
+        "expected": {
+          "categoria_l1": "Salud",
+          "categoria_l2": "Consulta médica",
+          "merchant_normalized": "Instituto Neurometabólico",
+          "city": "Lima",
+          "critical_merchant": false
+        },
+        "predicted": {
+          "categoria_l1": "Salud",
+          "categoria_l2": "Consulta médica",
+          "merchant_normalized": "Instituto Neurometabol",
+          "city": "Lima"
+        },
+        "drift_type": "merchant_normalization",
+        "critical_merchant": false
+      },
+      {
+        "index": 24,
+        "descripcion": "GALAX MARKET Chorrillos PE",
+        "expected": {
+          "categoria_l1": "Alimentación",
+          "categoria_l2": "Bodega",
+          "merchant_normalized": "Galax Market",
+          "city": "Chorrillos",
+          "critical_merchant": true
+        },
+        "predicted": {
+          "categoria_l1": "Alimentación",
+          "categoria_l2": "Bodega",
+          "merchant_normalized": "Galax Market",
+          "city": "Chorrillos"
+        },
+        "drift_type": "none",
+        "critical_merchant": true
+      },
+      {
+        "index": 25,
+        "descripcion": "IKF 978 CHORRILLOS 6 LIMA PE",
+        "expected": {
+          "categoria_l1": "Restaurantes",
+          "categoria_l2": "Fast food",
+          "merchant_normalized": "KFC",
+          "city": "Chorrillos",
+          "critical_merchant": false
+        },
+        "predicted": {
+          "categoria_l1": "Restaurantes",
+          "categoria_l2": "Fast food",
+          "merchant_normalized": "KFC",
+          "city": "Chorrillos"
+        },
+        "drift_type": "none",
+        "critical_merchant": false
+      },
+      {
+        "index": 26,
+        "descripcion": "MFAE01 GUARDIA PERUANA LIMA PE",
+        "expected": {
+          "categoria_l1": "Alimentación",
+          "categoria_l2": "Supermercado",
+          "merchant_normalized": "Metro Guardia Peruana",
+          "city": "Lima",
+          "critical_merchant": true
+        },
+        "predicted": {
+          "categoria_l1": "Alimentación",
+          "categoria_l2": "Supermercado",
+          "merchant_normalized": "Metro Guardia Peruana",
+          "city": "Lima"
+        },
+        "drift_type": "none",
+        "critical_merchant": true
+      },
+      {
+        "index": 27,
+        "descripcion": "APPLE.COM/BILL 866-712-7753 CA",
+        "expected": {
+          "categoria_l1": "Suscripciones",
+          "categoria_l2": "Apps y servicios digitales",
+          "merchant_normalized": "Apple",
+          "city": null,
+          "critical_merchant": true
+        },
+        "predicted": {
+          "categoria_l1": "Suscripciones",
+          "categoria_l2": "Apps y servicios digitales",
+          "merchant_normalized": "Apple",
+          "city": null
+        },
+        "drift_type": "none",
+        "critical_merchant": true
+      },
+      {
+        "index": 28,
+        "descripcion": "PAGO BANCA MOVIL",
+        "expected": {
+          "categoria_l1": "Cargos bancarios",
+          "categoria_l2": "Pago tarjeta",
+          "merchant_normalized": "BCP Banca Móvil",
+          "city": null,
+          "critical_merchant": true
+        },
+        "predicted": {
+          "categoria_l1": "Cargos bancarios",
+          "categoria_l2": "Pago tarjeta",
+          "merchant_normalized": "BCP Banca Móvil",
+          "city": null
+        },
+        "drift_type": "none",
+        "critical_merchant": true
+      },
+      {
+        "index": 29,
+        "descripcion": "APPLE.COM/BILL 866-712-7753 CA",
+        "expected": {
+          "categoria_l1": "Suscripciones",
+          "categoria_l2": "Apps y servicios digitales",
+          "merchant_normalized": "Apple",
+          "city": null,
+          "critical_merchant": true
+        },
+        "predicted": {
+          "categoria_l1": "Suscripciones",
+          "categoria_l2": "Apps y servicios digitales",
+          "merchant_normalized": "Apple",
+          "city": null
+        },
+        "drift_type": "none",
+        "critical_merchant": true
+      },
+      {
+        "index": 30,
+        "descripcion": "AIRBNB * HMBZAYKDSR 511-708-9777 GB",
+        "expected": {
+          "categoria_l1": "Viajes",
+          "categoria_l2": "Alojamiento",
+          "merchant_normalized": "Airbnb",
+          "city": null,
+          "critical_merchant": true
+        },
+        "predicted": {
+          "categoria_l1": "Viajes",
+          "categoria_l2": "Alojamiento",
+          "merchant_normalized": "Airbnb",
+          "city": null
+        },
+        "drift_type": "none",
+        "critical_merchant": true
+      }
+    ]
+  },
+  "stability": {
+    "applicable": false,
+    "n_runs": 1
+  },
+  "all_runs": [
+    [
+      {
+        "l1": "Alimentación",
+        "l2": "Supermercado",
+        "merchant": "Metro Guardia Peruana",
+        "city": "Lima"
+      },
+      {
+        "l1": "Alimentación",
+        "l2": "Bodega",
+        "merchant": "Galax Market",
+        "city": "Chorrillos"
+      },
+      {
+        "l1": "Suscripciones",
+        "l2": "Streaming video",
+        "merchant": "Netflix",
+        "city": "Lima"
+      },
+      {
+        "l1": "Cargos bancarios",
+        "l2": "Pago tarjeta",
+        "merchant": "BCP Banca Móvil",
+        "city": null
+      },
+      {
+        "l1": "Bienestar",
+        "l2": "Gimnasio",
+        "merchant": "Smart Fit Peru",
+        "city": "Miraflores"
+      },
+      {
+        "l1": "Alimentación",
+        "l2": "Supermercado",
+        "merchant": "Metro Real Guardia",
+        "city": "Lima"
+      },
+      {
+        "l1": "Alimentación",
+        "l2": "Supermercado",
+        "merchant": "Plaza Vea Guardia Civil",
+        "city": "Lima"
+      },
+      {
+        "l1": "Salud",
+        "l2": "Consulta médica",
+        "merchant": "Chorrisalud",
+        "city": "Lima"
+      },
+      {
+        "l1": "Salud",
+        "l2": "Farmacia",
+        "merchant": "Farma Solutions",
+        "city": "Santiago de S"
+      },
+      {
+        "l1": "Alimentación",
+        "l2": "Supermercado",
+        "merchant": "Metro Huaylas",
+        "city": "Lima"
+      },
+      {
+        "l1": "Salud",
+        "l2": "Farmacia",
+        "merchant": "Farma Solutions",
+        "city": "Santiago de S"
+      },
+      {
+        "l1": "Alimentación",
+        "l2": "Bodega",
+        "merchant": "Galax Market",
+        "city": "Chorrillos"
+      },
+      {
+        "l1": "Alimentación",
+        "l2": "Supermercado",
+        "merchant": "Metro Matellini",
+        "city": "Lima"
+      },
+      {
+        "l1": "Alimentación",
+        "l2": "Supermercado",
+        "merchant": "Metro Matellini",
+        "city": "Lima"
+      },
+      {
+        "l1": "Salud",
+        "l2": "Consulta médica",
+        "merchant": "HOSP LA SOLIDARIDAD",
+        "city": "Lima"
+      },
+      {
+        "l1": "Salud",
+        "l2": "Consulta médica",
+        "merchant": "HOSP LA SOLIDARIDAD",
+        "city": "Lima"
+      },
+      {
+        "l1": "Salud",
+        "l2": "Consulta médica",
+        "merchant": "SISOL",
+        "city": "Lima"
+      },
+      {
+        "l1": "Bienestar",
+        "l2": "Gimnasio",
+        "merchant": "Smart Fit",
+        "city": "Lima"
+      },
+      {
+        "l1": "Salud",
+        "l2": "Laboratorio clínico",
+        "merchant": "Laboratorios ROE",
+        "city": "Lima"
+      },
+      {
+        "l1": "Salud",
+        "l2": "Consulta médica",
+        "merchant": "HOSP LA SOLIDARIDAD",
+        "city": "Lima"
+      },
+      {
+        "l1": "Alimentación",
+        "l2": "Supermercado",
+        "merchant": "Metro Huaylas",
+        "city": "Lima"
+      },
+      {
+        "l1": "Alimentación",
+        "l2": "Bodega",
+        "merchant": "Galax Market",
+        "city": "Chorrillos"
+      },
+      {
+        "l1": "Alimentación",
+        "l2": "Bodega",
+        "merchant": "Galax Market",
+        "city": "Chorrillos"
+      },
+      {
+        "l1": "Salud",
+        "l2": "Consulta médica",
+        "merchant": "Instituto Neurometabol",
+        "city": "Lima"
+      },
+      {
+        "l1": "Alimentación",
+        "l2": "Bodega",
+        "merchant": "Galax Market",
+        "city": "Chorrillos"
+      },
+      {
+        "l1": "Restaurantes",
+        "l2": "Fast food",
+        "merchant": "KFC",
+        "city": "Chorrillos"
+      },
+      {
+        "l1": "Alimentación",
+        "l2": "Supermercado",
+        "merchant": "Metro Guardia Peruana",
+        "city": "Lima"
+      },
+      {
+        "l1": "Suscripciones",
+        "l2": "Apps y servicios digitales",
+        "merchant": "Apple",
+        "city": null
+      },
+      {
+        "l1": "Cargos bancarios",
+        "l2": "Pago tarjeta",
+        "merchant": "BCP Banca Móvil",
+        "city": null
+      },
+      {
+        "l1": "Suscripciones",
+        "l2": "Apps y servicios digitales",
+        "merchant": "Apple",
+        "city": null
+      },
+      {
+        "l1": "Viajes",
+        "l2": "Alojamiento",
+        "merchant": "Airbnb",
+        "city": null
+      }
+    ]
+  ]
+}

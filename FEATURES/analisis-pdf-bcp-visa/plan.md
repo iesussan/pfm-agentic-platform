@@ -1,34 +1,39 @@
 ---
 feature: analisis-pdf-bcp-visa
 artifact: plan
-version: 0.1.5
+version: 0.1.6
 status: approved
 depends_on:
   - spec@0.1.1
   - adr-001
   - adr-002
   - adr-004
-supersedes: plan@0.1.4
+supersedes: plan@0.1.5
 ---
 
-# Plan de implementación — `analisis-pdf-bcp-visa@0.1.5`
+# Plan de implementación — `analisis-pdf-bcp-visa@0.1.6`
 
-> **Bump MINOR** desde `0.1.4`. Esta versión **NO** cambia comportamiento
-> runtime adicional. Añade la sub-fase `PR B hardening/eval` (§7.11) que
-> define el **gate extendido de quality** para activar
-> `PROMPT_VERSION="v2"` en runtime. Mientras la sub-fase está abierta,
-> el runtime usa `PROMPT_VERSION="v1"` (commit `chore` 968c549) y
-> `categorizer_v2.md` permanece en disco como candidate sin uso.
+> **Bump PATCH** desde `0.1.5`. Esta versión **NO** cambia comportamiento
+> runtime adicional. Añade la sub-fase `PR C — prompt canonicalization
+> hardening` (§7.12) que **enriquece el prompt v2** con reglas explícitas
+> de canonicalización descubiertas tras `TBH.15` (Enero v1 baseline).
 >
-> Esta versión combina tres sub-iteraciones:
+> El hallazgo `H4.7` documenta por qué `H4.5` quedó parcialmente invalidado:
+> el drift `HOSP LA SOLIDARIDAD` y `Smart Fit Peru` no es exclusivo del
+> prompt v2; el prompt v1 también lo produce bajo deployment actual
+> `gpt-5.4-mini`. El antiguo gate F1-only enmascaró este gap durante
+> `0.1.3`. La curación humana del ground truth Enero representa el ideal
+> PFM, no el output histórico de v1.
+>
+> Esta versión combina cuatro sub-iteraciones:
 > - **PR A — AppError migration + sanitización + payload selector** (§7.9, done).
 > - **PR B — prompt v2 parser backward-compat + F1 gating** (§7.10, done como candidate).
-> - **PR B hardening/eval — downstream quality gate** (§7.11, sub-fase activa, bloquea SHIP 0.1.4).
+> - **PR B hardening/eval — downstream quality gate** (§7.11, parcial: TBH.1–TBH.15 done; TBH.16–TBH.20 bloqueados pendiente PR C).
+> - **PR C — prompt canonicalization hardening** (§7.12, sub-fase activa).
 >
-> SHIP de `0.1.4` requiere cerrar §7.11 (todos los gates de `AC-18` de
-> `spec@0.1.1`) o decidir explícitamente: (a) revertir PR B antes de SHIP,
-> (b) cerrar `0.1.4` solo con PR A y mover PR B a `0.1.5`/`0.1.6`,
-> (c) mantener `categorizer_v2.md` experimental sin runtime.
+> SHIP de `0.1.4` requiere ahora: cerrar PR C → re-correr TBH.16–TBH.18
+> con v2 endurecido → si el gate absoluto de `AC-18` pasa, activar v2 en
+> runtime + SHIP. Si no pasa, diferir v2 a `0.1.5+` con razón documentada.
 
 ## 1. Contexto
 
@@ -467,6 +472,131 @@ Para autorizar SHIP de `0.1.4` con `PROMPT_VERSION="v2"` activo:
 - Hallazgos: H4.5 (re-clasificado a bloqueante), H4.6 (gate único insuficiente).
 - Decisiones: D-hard-1..5 + D-inv-6.
 - Commit `chore` reversión runtime: 968c549.
+
+### 7.12 PR C — prompt canonicalization hardening (sub-fase 0.1.6)
+
+#### Contexto y justificación (H4.7)
+
+`TBH.15` (Enero v1 baseline extendido) reveló que el prompt v1 **también
+produce drift de canonicalización** bajo deployment `gpt-5.4-mini`:
+
+| Tx | Descripción raw | v1 output | Ground truth ideal |
+|---|---|---|---|
+| #4 | `Smart Fit Peru MIRAFLORES PE` | `Smart Fit Peru` | `Smart Fit` |
+| #14,15,19 | `HOSP LA SOLIDARIDAD CH LIMA PE` | `HOSP LA SOLIDARIDAD` | `Hospital La Solidaridad` |
+
+Resultado v1 medido contra ground truth Enero extended (curado humano):
+
+- `L1 accuracy = 1.0000` ✅
+- `L1 macro F1 = 1.0000` ✅
+- `L2 exact match = 1.0000` ✅
+- `merchant_normalized exact = 0.8065` ❌ (target ≥ 0.95)
+- `critical merchant regressions = 4` ❌ (target = 0)
+- `city exact match = 0.9355`
+
+Esto invalida parcialmente `H4.5`:
+
+> H4.5 atribuía el drift `HOSP LA SOLIDARIDAD` exclusivamente al prompt v2.
+> En realidad, el prompt v1 produce el mismo drift bajo deployment actual.
+> El gate F1-only del antiguo `0.1.3` enmascaró este gap porque no medía
+> `merchant_normalized` exact-match contra ground truth curado.
+
+#### H4.7 — Merchant canonicalization gap existed in v1
+
+- **Síntoma:** Ground truth Enero curado humanamente con convenciones
+  (Title Case, expansión `HOSP→Hospital`, anti-fragmentación Smart Fit)
+  que ningún prompt actual aprende automáticamente. v1 preserva UPPER del
+  raw del POS y no expande abreviaturas. v2 mejora algunos casos pero
+  hereda el mismo gap conceptual.
+- **Causa raíz:** Ni `categorizer_v1.md` ni `categorizer_v2.md` enseñan
+  reglas explícitas de canonicalización al LLM. Asumen que el modelo
+  infiere convenciones PFM por sentido común, lo cual no es estable a
+  través de deployments ni en transacciones edge.
+- **Fix propuesto:** Enriquecer `categorizer_v2.md` con un bloque de
+  reglas explícitas de canonicalización derivadas del contrato `D13`
+  (`spec@0.1.1 §4`) y de `merchant_canonicalization_rules.md`.
+- **Impacto en contrato:** `none`. El contrato `D13` no cambia; PR C
+  solo mejora la implementación del prompt para cumplirlo en runtime.
+- **Bloqueante SHIP:** sí, hasta cerrar PR C + re-correr TBH.16-18 con
+  v2 endurecido.
+
+#### Alcance funcional de PR C
+
+Enriquecer `prompts/categorizer_v2.md` con reglas explícitas en una
+sección nueva `§ Canonicalización de merchants`:
+
+1. **Expansión de abreviaturas del banco/POS:**
+   - `HOSP <X>` → `Hospital <X>`
+   - `POLICLINICO <X>` → `Policlínico <X>`
+   - `LAB <X>` / `LABORATORIO <X>` / `LABORATORIOS <X>` → `Laboratorio <X>`
+     o `Laboratorios <X>` (singular vs plural según la marca real).
+2. **Anti-fragmentación de marcas con multi-sucursal:**
+   - `Smart Fit Peru <ciudad>`, `SMARTFIT <sucursal>` → todos `Smart Fit`.
+3. **Stripping de gateways:**
+   - `IZI*<MERCHANT>` → `<MERCHANT>` (procesador de pagos).
+   - `EBN*<MERCHANT>` → `<MERCHANT>` (procesador).
+   - `IKF <merchant>` → mapear a marca real (ej `IKF 978 → KFC`).
+4. **Stripping de prefijos numéricos de sucursal:**
+   - `133 PVEA GUARDIA CIVIL` → `Plaza Vea Guardia Civil`.
+   - `MFAA07 HUAYLAS METRO` → `Metro Huaylas`.
+5. **Canonicalizaciones específicas confirmadas en TBH.12:**
+   - `RIMAC REC VH` → `Rímac Seguros` (con acento, sufijo Seguros).
+   - `VIA MIX CHORRILLOS` → `Víamix La Campiña` (centro comercial).
+   - `FERREINKA` → `Ferreinka` (ferretería local, Hogar y servicios).
+   - `IZI*MERCADO SANTA MARI` → `Mercado Santa María`.
+   - `PROMART` → `Promart` (preservar Title Case; no UPPER).
+6. **Title Case por defecto** (regla §1.1 de canonicalization rules):
+   - Excepciones preservar marcas oficiales en ALL CAPS (`KFC`, `BCP`,
+     `SISOL`) o sigla institucional.
+7. **Strip de sufijos geográficos genéricos del POS:**
+   - ` LIMA PE`, ` PE`, ` CA`, ` GB` no son parte del merchant.
+
+#### Estrategia de implementación
+
+- Editar `backend/src/workflows/monthly_analysis/prompts/categorizer_v2.md`:
+  añadir sección `§ Canonicalización de merchants` después de `§ Reglas
+  estrictas` y antes de la sección de ejemplos (si existe), con tabla de
+  reglas + ejemplos canónicos derivados de
+  `evidencias/0.1.4/merchant_canonicalization_rules.md`.
+- NO cambiar código de producción. NO bumpear `PROMPT_VERSION`. El
+  prompt sigue siendo `v2`; el contenido se enriquece.
+- NO cambiar parsers ni modelos. El shape sigue siendo el mismo
+  (`location.city`, `confidence`, etc).
+
+#### Estrategia de pruebas
+
+- `pytest -q` debe seguir verde sin cambios (prompt es text, no afecta
+  parsers).
+- `ruff check` sigue verde.
+- No se requieren tests nuevos hasta `TBH.21` (anti-silent-degradation
+  Pydantic).
+- Re-ejecutar `TBH.16-18` después de PR C con el prompt endurecido para
+  verificar mejora real vs v1 baseline.
+
+#### Definition of Done (PR C)
+
+1. **Prompt v2 endurecido**: `categorizer_v2.md` con sección
+   `§ Canonicalización de merchants` con las 7 reglas anteriores.
+2. **Suite verde** (`pytest -q` 411+ pass).
+3. **Ruff verde** (`ruff check src tests scripts`).
+4. **TBH.16 ejecutado** con v2 endurecido vs ground truth Enero extended.
+5. **TBH.17 ejecutado** (stability 3-run con v2 endurecido).
+6. **TBH.18 ejecutado** (Febrero v2 endurecido).
+7. **Comparación v2-hardened vs v1-baseline** documentada en
+   `evidencias/0.1.4/diff_v2_hardened_vs_v1_baseline.json`.
+8. **Decisión final** explícita: si el gate absoluto `AC-18` pasa con v2
+   endurecido → activar v2 en runtime + SHIP. Si no pasa, diferir v2 a
+   `0.1.5+` con justificación + PR D para iteración adicional.
+
+#### Trazabilidad de PR C
+
+- Sub-fase activa: `plan@0.1.6 §7.12`.
+- `tasks@0.1.4 Capa PR-C-Canonicalization` (TPC.1–TPC.3).
+- `spec@0.1.1 D13` (contrato auditable, no cambia).
+- Hallazgo: H4.7 (gap existió en v1, gate F1-only lo enmascaró).
+- Evidencia base: `evidencias/0.1.4/tbh15_enero_v1_extended.{json,txt}`.
+- Decisión humana (sesión 2026-05-16): pausar TBH.16-18; enriquecer
+  prompt v2; mantener gate absoluto; solo SHIP si gate pasa.
 
 ## 8. Referencias
 

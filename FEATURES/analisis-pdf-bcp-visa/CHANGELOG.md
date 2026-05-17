@@ -4,7 +4,7 @@ Sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Semantic Ve
 
 ## [Unreleased]
 
-## [0.1.4] — unreleased — Categorizer AppError migration + prompt v2 (parser only, runtime kept on v1 pending hardening gate)
+## [0.1.4] — unreleased — Categorizer AppError migration + prompt v2 (parser only, runtime kept on v1 pending hardening + canonicalization gate)
 
 > **Status:** PR A shipped to `main`. PR B funcionalmente shipped pero
 > **runtime revertido a `PROMPT_VERSION="v1"`** (commit `chore` 968c549)
@@ -13,7 +13,37 @@ Sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Semantic Ve
 > hasta que todos los gates pasen o se decida explícitamente (revertir
 > PR B / mover PR B a `0.1.5+` / mantener v2 experimental).
 >
-> **Bump MINOR**. Cierra `plan@0.1.4` con dos sub-iteraciones (PR A + PR B)
+> ### Sub-phase opened — PR C prompt canonicalization hardening (H4.7)
+>
+> Durante `TBH.15` (Enero v1 baseline extendido, gpt-5.4-mini) se midió
+> `merchant_normalized exact accuracy = 0.8065` y **4 critical merchant
+> regressions** ya presentes en **v1**:
+>
+> - Tx #4: `Smart Fit Peru MIRAFLORES PE` → v1 produce `"Smart Fit Peru"`
+>   vs expected `"Smart Fit"` (anti-fragmentación).
+> - Tx #14, #15, #19: `HOSP LA SOLIDARIDAD CH LIMA PE` (×3) → v1 produce
+>   `"HOSP LA SOLIDARIDAD"` vs expected `"Hospital La Solidaridad"`
+>   (expansión + Title Case).
+>
+> **Hallazgo `H4.7`** (`plan@0.1.6 §7.12`): el drift de canonicalización
+> ya existía en v1; el gate F1-only de `0.1.3` lo enmascaraba porque nunca
+> midió `merchant_normalized` exact-match. `H4.5` queda parcialmente
+> invalidado (no es exclusivo de v2). Decisión: abrir sub-fase **PR C**
+> que enriquece `categorizer_v2.md` con reglas explícitas de
+> canonicalización (HOSP→Hospital, anti-fragmentación Smart Fit, gateways
+> IZI/EBN, marcas Title Case, Rímac Seguros, Víamix La Campiña, etc.)
+> derivadas del contrato `D13` y `merchant_canonicalization_rules.md`,
+> antes de re-correr `TBH.16-18` con v2 endurecido.
+>
+> `TBH.16-20` (Foundry calls v2 + diff + recurring) quedan **blocked**
+> hasta cierre de PR C (`tasks@0.1.4 Capa PR-C-Canonicalization`
+> TPC.1/2/3). SHIP `0.1.4` solo si v2 endurecido pasa AC-18 absoluto.
+>
+> Bump operativo: `plan@0.1.5 → 0.1.6`, `tasks@0.1.3 → 0.1.4`,
+> `feature.yaml notes` actualizado a `blocked_for_ship — PR C canonicalization
+> hardening pending`. No requiere spec bump (D13 ya define el contrato).
+>
+> **Bump MINOR** (consolidado para `0.1.4`). Cierra `plan@0.1.4` con dos sub-iteraciones (PR A + PR B)
 > y abre la sub-fase `PR B hardening/eval` documentada en `plan@0.1.5 §7.11`.
 > PR A adopta la taxonomía `AppError` de `observability-and-error-handling@0.1.0`
 > (ADR-004) en el Categorizer, sanitiza 4 leaks identificados y alinea el
