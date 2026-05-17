@@ -1,0 +1,50 @@
+=== Cierre 'no code feature sin test/cobertura' — 11 GAPs adicionales ===
+
+Cobertura final (incluyendo cierre obligatorio + cobertura 100%):
+Name                                                            Stmts   Miss  Cover
+-----------------------------------------------------------------------------------
+src/framework/api/error_handlers.py                                65      0   100%
+src/framework/api/middleware/request_id.py                         34      0   100%
+src/framework/core/bootstrap/base.py                               19      0   100%
+src/framework/core/bootstrap/lifespan.py                           59      0   100%
+src/framework/core/bootstrap/providers/blob_provider.py            57      0   100%
+src/framework/core/bootstrap/providers/credential_provider.py      28      0   100%
+src/framework/core/bootstrap/providers/foundry_provider.py         40      0   100%
+src/framework/core/bootstrap/providers/storage_provider.py         31      0   100%
+src/framework/core/bootstrap/providers/workflow_provider.py        37      0   100%
+src/framework/core/bootstrap/registry.py                           44      0   100%
+src/framework/errors.py                                            23      0   100%
+src/framework/utils/logging.py                                     23      4    83%
+src/framework/utils/pii.py                                         44      0   100%
+-----------------------------------------------------------------------------------
+TOTAL                                                             504      4    99%
+
+Suite full:
+........................................................................ [ 75%]
+......................................................................   [100%]
+286 passed, 3 deselected in 19.02s
+
+Tests añadidos en esta ronda (cierre cobertura):
+  - test_status_for_exception_falls_back_to_500_when_class_not_in_mro (GAP-VV)
+  - test_status_for_exception_arbitrary_exception_subclass_falls_back_to_500 (GAP-VV)
+  - test_correlation_id_falls_back_to_header_when_state_missing (GAP-WW)
+  - test_correlation_id_is_none_when_no_state_and_no_header (GAP-WW)
+  - test_unclassified_miluca_error_returns_500_via_else_branch (GAP-XX)
+  - test_registry_fail_fast_raises_when_provider_startup_raises_exception (GAP-YY L65)
+  - test_registry_fail_fast_raises_when_provider_startup_returns_degraded (GAP-YY L82)
+  - test_registry_fail_slow_continues_after_degraded_provider_logs_warning (GAP-YY L84-88)
+  - test_lifespan_aborts_with_critical_log_when_critical_provider_fails (GAP-ZZ L144-150)
+  - test_registry_shutdown_logs_error_when_provider_shutdown_raises (GAP-AAA L97-98)
+  - test_blob_startup_connection_string_empty_returns_degraded (cobertura blob L45-50)
+  - test_blob_startup_managed_identity_returns_degraded_until_mount (cobertura blob L55-58)
+  - test_blob_verify_container_defensive_when_client_is_none (cobertura blob L65)
+  - test_blob_verify_container_creates_when_missing (cobertura blob L72-73)
+  - test_blob_verify_container_timeout_returns_degraded (cobertura blob L85)
+  - test_blob_mount_managed_identity_happy_logs_info (cobertura blob L125)
+  - test_storage_provider_startup_returns_degraded_when_probe_reports_failed (cobertura storage L41-43)
+
+Dead code eliminado (GAP-UU):
+  - bind_correlation_id() en framework/utils/logging.py — 0 callers
+  - clear_contextvars() en framework/utils/logging.py — 0 callers
+
+Lints fuera de scope (pre-existentes H-2.7): 11 errores en auth/*, config.py, history_provider/adapters/* — pendientes T2.7/T2.8/T2.10.

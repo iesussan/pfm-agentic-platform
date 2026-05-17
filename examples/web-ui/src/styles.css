@@ -1,0 +1,46 @@
+/* You can add global styles to this file, and also import other style files */
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@import "@fortawesome/fontawesome-free/css/all.min.css";
+
+html {
+  overflow-anchor: none;
+  scrollbar-color: #374151 #111827;
+  scrollbar-width: thin;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+}
+
+/* ── Custom scrollbar – dark theme with teal accent ── */
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: #111827;
+  border-radius: 4px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #374151;
+  border-radius: 4px;
+  border: 2px solid #111827;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #0d9488;
+}
+
+*::-webkit-scrollbar-corner {
+  background: #111827;
+}
+
+* {
+  scrollbar-color: #374151 #111827;
+  scrollbar-width: thin;
+}

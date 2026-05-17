@@ -1,0 +1,3 @@
+ID              IMAGE                                           OS     ARCH   STATE    ADDR             CPUS  MEMORY   STARTED
+miluca-azurite  mcr.microsoft.com/azure-storage/azurite:latest  linux  arm64  running  192.168.64.3/24  4     1024 MB  2026-05-16T17:14:56Z
+postgres-18     docker.io/library/postgres:latest               linux  arm64  running  192.168.64.2/24  4     1024 MB  2026-05-16T17:14:41Z

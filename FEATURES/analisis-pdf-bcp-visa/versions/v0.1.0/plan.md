@@ -1,0 +1,237 @@
+---
+feature: analisis-pdf-bcp-visa
+artifact: plan
+version: 0.1.0
+status: approved
+depends_on:
+  - spec@0.1.0
+  - adr-001
+  - adr-002
+---
+
+# Plan de implementación — `analisis-pdf-bcp-visa@0.1.0`
+
+## 1. Contexto
+
+Implementar el feature **vertical slim** definido en `spec@0.1.0`: pipeline async con 2 nodos (Extractor determinístico + Categorizer LLM), endpoints custom con idempotencia y checkpoints livianos, frontend con polling y NGX Charts. Sin Normalizer/PatternDetector/Advisor/SSE.
+
+Pre-requisitos verificados contra código real (CONTEXT.md §3):
+
+- `auth-oauth@v0.1.2` released con migration 008 → GUC `app.current_user_id` listo.
+- `gestion-pdfs@v0.1.0` released → `pdf_id` + `blob_path` disponibles.
+- `framework-base` provee `FoundryProvider` (acceso `state.foundry_client` con `deployment_full`/`deployment_mini`), `BlobProvider`, `StorageProvider` (postgres).
+- `qa-e2e@v0.1.0` released → patrón de tests integration con TestClient + mock blob ya validado.
+
+## 2. Alcance técnico
+
+### 2.1 Backend
+
+| Pieza | Ubicación | Tipo |
+|---|---|---|
+| Migration 009 | `backend/alembic/versions/009_monthly_analyses.py` | Alembic |
+| Pydantic models | `backend/src/workflows/monthly_analysis/models.py` | data |
+| Extractor | `backend/src/workflows/monthly_analysis/extractor.py` | función pura |
+| Categorizer | `backend/src/workflows/monthly_analysis/categorizer.py` | async |
+| Prompt | `backend/src/workflows/monthly_analysis/prompts/categorizer.md` | Markdown |
+| Workflow orquestador | `backend/src/workflows/monthly_analysis/workflow.py` | async con checkpoints |
+| Repository | `backend/src/app/analysis/repository.py` | psycopg sync + dataclass |
+| Schemas API | `backend/src/app/analysis/schemas.py` | Pydantic |
+| Routes | `backend/src/app/analysis/routes.py` | FastAPI router + BackgroundTasks |
+| Wire | `backend/src/framework/api/server.py` | include `analysis_router` |
+| Tests unit Extractor | `backend/tests/unit/workflows/test_extractor.py` | Golden vs Enero2026.PDF.pdf |
+| Tests unit Categorizer | `backend/tests/unit/workflows/test_categorizer.py` | Mock FoundryChatClient |
+| Tests integration | `backend/tests/integration/test_analysis_routes.py` | TestClient + Postgres real |
+| Tests eval | `backend/tests/eval/test_categorizer_eval.py` | `@pytest.mark.eval_llm` |
+| Tests smoke real | `backend/tests/smoke/test_foundry_real.py` | `@pytest.mark.foundry_real` |
+| Golden file | `FEATURES/analisis-pdf-bcp-visa/fixtures/extractor_golden.json` | snapshot output |
+| Ground truth | `FEATURES/analisis-pdf-bcp-visa/fixtures/categorizer_ground_truth.json` | 31 categorías esperadas |
+
+### 2.2 Frontend
+
+| Pieza | Ubicación |
+|---|---|
+| Ruta | `frontend/src/app/app.routes.ts` (children `analysis/:pdfId`) |
+| Page | `frontend/src/app/components/analysis-page/analysis-page.ts` |
+| Service | `frontend/src/app/services/analysis.service.ts` |
+| Model | `frontend/src/app/services/model/analysis.model.ts` |
+| Widget Spend (container) | `frontend/src/app/widgets/analysis/category-spend-widget/` |
+| Widget Spend Chart | `category-spend-chart.component.ts` (NGX Charts) |
+| Widget Spend List | `category-spend-list.component.ts` (Tailwind) |
+| Widget Transactions | `widgets/analysis/transactions-list-widget/transactions-list-widget.ts` |
+| Botón "Analizar" | edit `components/pdfs-list/pdfs-list.ts` |
+
+### 2.3 Dependencias nuevas
+
+**Backend** (`pyproject.toml`):
+
+```toml
+"pdfplumber>=0.11",
+```
+
+**Frontend** (`package.json`):
+
+```json
+"@swimlane/ngx-charts": "^22.0.0",
+"d3": "^7.9.0"
+```
+
+Encapsulado en `widgets/analysis/` — no importable desde `components/`.
+
+## 3. Capas o componentes impactados
+
+| Capa | Componentes impactados | Cambio |
+|---|---|---|
+| Backend / Migrations | `alembic/versions/` | + `009_monthly_analyses.py` (tabla nueva) |
+| Backend / Workflows | `backend/src/workflows/` | + dir `monthly_analysis/` |
+| Backend / App | `backend/src/app/` | + dir `analysis/` |
+| Backend / Framework | `framework/api/server.py` | edit: include router |
+| Backend / Config | `pyproject.toml` | + `pdfplumber` dep |
+| Frontend / Routes | `app.routes.ts` | + children `analysis/:pdfId` |
+| Frontend / Widgets | `frontend/src/app/widgets/` | + dir `analysis/` |
+| Frontend / Components | `pdfs-list.ts` | edit: botón "Analizar" |
+| Frontend / Package | `package.json` | + ngx-charts + d3 |
+| Docs | `CONTEXT.md`, feature dir | actualizar mapa |
+
+Capas NO impactadas: `gestion-pdfs` (lógica), `auth-oauth` (lógica), `qa-e2e` (specs), framework base providers (read-only consumer).
+
+## 4. Estrategia de implementación
+
+Orden estricto en 5 capas (ver spec §9). Cada capa debe estar **verde** antes de pasar a la siguiente.
+
+### Capa 1 — Extractor TDD-first
+
+**Filosofía** (ADR-002 capa 1 + D11): tests con golden values escritos ANTES del código.
+
+1. **Generar golden file** manualmente (one-time setup):
+   - Abrir `examples/visa/Enero2026.PDF.pdf` con `pdfplumber` en REPL.
+   - Extraer valores manualmente y validar con el usuario.
+   - Persistir como `fixtures/extractor_golden.json`.
+2. **Escribir tests primero**: `test_extractor.py` lee golden y asierta cada campo.
+3. **Implementar Extractor** hasta que golden tests pasen.
+4. **Edge cases**: PDF inválido, sin tabla, header truncado → output con `None` o raise específico.
+
+### Capa 2 — Categorizer LLM
+
+1. **Pydantic models** + enum `CategoriaL1`.
+2. **Prompt v1** en Markdown con ejemplos peruanos.
+3. **Categorizer**: construcción del prompt + call `FoundryChatClient` con structured output + parseo defensivo.
+4. **Tests capa 1** (mock CI obligatorio):
+   - Prompt building snapshot.
+   - Parse OK con response válida.
+   - Fallback `"Otros"` con response inválida.
+   - Manejo Foundry 429 → raise `FoundryQuotaError`.
+   - Manejo timeout → raise.
+   - Validar `model_version` y `prompt_version` se propagan.
+5. **Generar ground truth** manual (31 categorías esperadas).
+6. **Test eval** opcional (`pytest -m eval_llm`) con F1 ≥ 0.95.
+7. **Test smoke** opcional (`pytest -m foundry_real`).
+
+### Capa 3 — Workflow + DB + Endpoints
+
+1. **Migration 009** con tabla + RLS policy.
+2. **Repository**:
+   - `find_by_pdf_id(user_id, pdf_id)`.
+   - `insert(...)` con `ON CONFLICT DO NOTHING + RETURNING`.
+   - `update_status`, `update_step` (jsonb_set), `update_payload`.
+   - GUC `app.current_user_id` antes de cada query.
+3. **Orquestador** `workflow.py`:
+   - Calcular `input_hash` por nodo.
+   - Lógica de retry condicional.
+   - Persistir `steps.<nodo>` tras cada nodo.
+   - Calcular `AnalysisSummary` (totales por L1) y persistir `payload`.
+4. **Routes**:
+   - `POST /analysis/{pdf_id}/run` con lógica D2.
+   - `GET /analysis/{pdf_id}` retorna `AnalysisStatusResponse`.
+   - Validar `pdf_id` pertenece al user con `pdfs_repo.find_by_id`.
+   - Lanzar workflow con `BackgroundTasks`.
+5. **Wire** en `server.py`.
+6. **Tests integration** (mock Foundry, Postgres real).
+
+### Capa 4 — Frontend
+
+1. **Instalar deps** ngx-charts + d3.
+2. **Model** `analysis.model.ts`.
+3. **Service** `analysis.service.ts` con polling.
+4. **AnalysisPageComponent** con signals + estados UI.
+5. **CategorySpendWidget** (Chart + List subcomponentes).
+6. **TransactionsListWidget** con filtro por L1.
+7. **Botón "Analizar"** en cada card de `pdfs-list`.
+8. **Tests Karma** para utilidades.
+
+### Capa 5 — Cierre
+
+1. Ejecutar full pytest backend → todos pass.
+2. Karma frontend.
+3. Smoke manual: subir Enero2026 con cuenta Google → click "Analizar" → ver análisis completo.
+4. Capturar evidencias.
+5. `feature.yaml` → `status: released`.
+6. Snapshot `versions/v0.1.0/`.
+7. CHANGELOG `[0.1.0]`.
+8. Actualizar CONTEXT.md mapa features.
+
+## 5. Estrategia de pruebas
+
+| Test type | Cuándo corre | Costo Foundry |
+|---|---|---|
+| Unit Extractor (golden) | Siempre CI | $0 |
+| Unit Categorizer (mock) | Siempre CI | $0 |
+| Unit AnalysisSummary | Siempre CI | $0 |
+| Integration routes (DB real + mock Foundry) | Siempre CI | $0 |
+| Integration orquestador | Siempre CI | $0 |
+| Smoke real `pytest -m foundry_real` | Manual / pre-release | ~$0.001 |
+| Eval LLM `pytest -m eval_llm` | Pre-release | ~$0.01 |
+| Frontend Karma | Siempre CI | $0 |
+| E2E Playwright | Diferido a `qa-e2e@v0.2.0` | — |
+| Smoke manual browser | Pre-release | ~$0.01 |
+
+### Test markers nuevos
+
+Registrar en `pyproject.toml`:
+
+```toml
+[tool.pytest.ini_options]
+markers = [
+    "foundry_real: requires az login + Foundry endpoint configured",
+    "eval_llm: runs LLM eval against ground truth (costs ~$0.01 per run)",
+]
+```
+
+### Cobertura mínima
+
+`pytest --cov=app.analysis --cov=workflows.monthly_analysis --cov-fail-under=80`.
+
+## 6. Riesgos y mitigaciones
+
+Heredados de spec §7. Ampliación operacional:
+
+| Riesgo | Mitigación operacional |
+|---|---|
+| pdfplumber falla con BCP | Capa 1 TDD-first; golden file revisado por humano antes del código |
+| Foundry 429 / timeout | Try/except específicos → `FoundryQuotaError`/`FoundryTimeoutError`; retry inteligente (D2) salva Extractor |
+| Categorización inconsistente | `temperature=0` + structured output + eval F1 detecta drift |
+| Foundry no alcanzable | `pytest -m foundry_real` skip elegante; smoke manual con `az login` |
+| Migration 009 rompe gestion-pdfs | `pytest tests/` 92/92 debe seguir pasando post-migration |
+| Polling DB excesivo | Cadencia 2s + cancel on navigate; logs request count en dev |
+| NGX Charts ↔ zoneless | Smoke component al final de Capa 4 |
+| Workflow muere mid-run | Estado en DB; siguiente POST retoma |
+| Race: 2 POST simultáneos | `UNIQUE (pdf_id)` + `ON CONFLICT DO NOTHING` |
+
+## 7. Hallazgos operativos
+
+(Vacío al inicio. Se llena con plantilla `H<N>.<M>` durante implementación.)
+
+### 7.1 Reservado para hallazgos durante Capa 1 (Extractor)
+### 7.2 Reservado para hallazgos durante Capa 2 (Categorizer)
+### 7.3 Reservado para hallazgos durante Capa 3 (Workflow + DB)
+### 7.4 Reservado para hallazgos durante Capa 4 (Frontend)
+### 7.5 Reservado para hallazgos durante Capa 5 (Cierre)
+
+## 8. Referencias
+
+- `spec@0.1.0` — contrato funcional.
+- `docs/adrs/ADR-001-rls-guc-namespace.md` — GUC.
+- `docs/adrs/ADR-002-testing-strategy.md` — pirámide.
+- `CONTEXT.md`.
+- `FEATURES/gestion-pdfs@0.1.0` — patrón `app/<feature>/`.
+- `FEATURES/qa-e2e@0.1.0` — patrón tests integration.
+- `examples/visa/Enero2026.PDF.pdf` — fixture canónico.

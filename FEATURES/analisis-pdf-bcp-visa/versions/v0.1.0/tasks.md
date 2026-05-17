@@ -1,0 +1,113 @@
+---
+feature: analisis-pdf-bcp-visa
+artifact: tasks
+version: 0.1.0
+status: approved
+depends_on:
+  - spec@0.1.0
+  - plan@0.1.0
+  - auth-oauth@>=0.1.2
+  - gestion-pdfs@>=0.1.0
+---
+
+# Tasks — `analisis-pdf-bcp-visa@0.1.0`
+
+Tareas accionables derivadas de `plan@0.1.0 §4`. Estados: `todo | in_progress | done | blocked | skipped`. Cada task referencia AC-N (spec §6.3) y/o D-N (spec §4).
+
+## Capa 1 — Extractor TDD-first
+
+| ID | Task | Refs | Estado | Evidencia |
+|---|---|---|---|---|
+| T1.1 | **pdfplumber install** — Agregar `pdfplumber>=0.11` a `backend/pyproject.toml` deps + `uv sync`. Verificar import OK. | D9 | todo | `uv run python -c "import pdfplumber; print(pdfplumber.__version__)"` |
+| T1.2 | **Pydantic models** — Crear `backend/src/workflows/monthly_analysis/models.py` con `StatementHeader`, `RawTransaction`, `ExtractedStatement`, `CategoriaL1` enum, `Transaction`, `CategorizedTransactions`, `MonthlyAnalysis`, `AnalysisSummary`, `CategorySpend`. | spec §3.2, §3.3, D6 | todo | archivo creado + lint OK |
+| T1.3 | **Generar golden file** — Abrir `examples/visa/Enero2026.PDF.pdf` con pdfplumber en REPL, extraer header + 31 transacciones manualmente, persistir como `FEATURES/analisis-pdf-bcp-visa/fixtures/extractor_golden.json`. Revisión humana obligatoria. | spec §6.1, D11 | todo | `fixtures/extractor_golden.json` creado |
+| T1.4 | **Test golden Extractor** — Crear `backend/tests/unit/workflows/test_extractor.py` que lee golden file y asierta cada campo con valores exactos. Test corre ANTES del código de implementación. | AC-2, D11, ADR-002 | todo | `pytest tests/unit/workflows/test_extractor.py` → ROJO inicialmente |
+| T1.5 | **Implementar `extractor.py`** — `backend/src/workflows/monthly_analysis/extractor.py` con `extract(pdf_bytes: bytes) -> ExtractedStatement`. Parser determinístico del header + tabla transacciones con pdfplumber. | D9, D11 | todo | T1.4 → VERDE |
+| T1.6 | **Edge cases Extractor** — Tests: bytes vacíos → raise; PDF sin tabla → raise; header truncado → raise específico con mensaje accionable. | D11 | todo | tests pasan |
+| T1.7 | **Verificar suite completa** — `pytest tests/` → todos pass. | — | todo | Output 92+N tests pass |
+
+## Capa 2 — Categorizer LLM
+
+| ID | Task | Refs | Estado | Evidencia |
+|---|---|---|---|---|
+| T2.1 | **Prompt v1** — Crear `backend/src/workflows/monthly_analysis/prompts/categorizer.md` con instrucciones + enum L1 + ejemplos peruanos (Galax Market → Alimentación, Netflix → Suscripciones, Guardia Peruana → Restaurantes, etc.). | spec §3.3, D5, D6 | todo | archivo creado |
+| T2.2 | **Implementar Categorizer** — `backend/src/workflows/monthly_analysis/categorizer.py` con `async categorize(extracted, foundry_client, prompt_version, model_version) -> CategorizedTransactions`. Build prompt + call FoundryChatClient con structured output + `temperature=0` + parse defensivo. | spec §3.3, D5 | todo | archivo creado |
+| T2.3 | **Tests unit Categorizer (Capa 1 mock)** — `backend/tests/unit/workflows/test_categorizer.py` con FoundryChatClient mockeado: prompt building, parse OK, fallback JSON inválido, normalización al enum L1, Foundry 429 → raise. | AC-3, D4 capa 1 | todo | 6+ tests pass |
+| T2.4 | **Generar ground truth manual** — Asignar L1 esperada a las 31 transacciones de `Enero2026.PDF.pdf`. Persistir como `FEATURES/analisis-pdf-bcp-visa/fixtures/categorizer_ground_truth.json`. Revisión humana. | D4 capa 3 | todo | archivo creado |
+| T2.5 | **Test eval LLM** — `backend/tests/eval/test_categorizer_eval.py` con `@pytest.mark.eval_llm`: corre Categorizer real sobre 31 transacciones, mide F1 ponderado contra ground truth, asserta ≥0.95. | D4 capa 3 | todo | `pytest -m eval_llm` pass |
+| T2.6 | **Test smoke real** — `backend/tests/smoke/test_foundry_real.py` con `@pytest.mark.foundry_real`: 1 transacción → categoría válida. Skip si no hay az login. | D4 capa 2 | todo | `pytest -m foundry_real` pass (manual) |
+| T2.7 | **Registrar markers** — `pyproject.toml`: agregar `foundry_real` y `eval_llm` a `[tool.pytest.ini_options].markers`. | — | todo | warnings desaparecen |
+
+## Capa 3 — Workflow + DB + Endpoints
+
+| ID | Task | Refs | Estado | Evidencia |
+|---|---|---|---|---|
+| T3.1 | **Migration 009** — `backend/alembic/versions/009_monthly_analyses.py` con tabla `monthly_analyses` (id, pdf_id UNIQUE, user_id, workflow_run_id, status CHECK, payload, steps JSONB DEFAULT '{}', model_versions, prompt_versions, error_message, error_at, started_at, completed_at) + RLS policy `monthly_analyses_owner` usando `app.current_user_id`. | AC-1, D7, ADR-001 | todo | `alembic upgrade head` → 009 |
+| T3.2 | **Verificar migration en local** — Aplicar migration y validar schema con `\d monthly_analyses` + `pg_policies`. | AC-1 | todo | Output schema correcto |
+| T3.3 | **Repository** — `backend/src/app/analysis/repository.py` con `AnalysisRow` dataclass + `AnalysisRepo` (find_by_pdf_id, insert con ON CONFLICT, update_status, update_step jsonb_set, update_payload). GUC `app.current_user_id` antes de cada query. Patrón `users_repo.py`. | spec §3.4, ADR-001 | todo | archivo creado |
+| T3.4 | **Schemas API** — `backend/src/app/analysis/schemas.py` Pydantic: `AnalysisStatusResponse`, `MonthlyAnalysis`, `AnalysisSummary`, `CategorySpend`. | spec §3.5 | todo | archivo creado |
+| T3.5 | **Orquestador `workflow.py`** — `backend/src/workflows/monthly_analysis/workflow.py` con `async run_monthly_analysis(analysis_id, repo, blob_client, foundry_client)`. Calcular `input_hash` por nodo. Lógica retry condicional. Persistir `steps.<nodo>` tras cada nodo. Calcular `AnalysisSummary` + persistir `payload`. | spec §3.1, D2, D10 | todo | archivo creado |
+| T3.6 | **Routes** — `backend/src/app/analysis/routes.py` con `POST /analysis/{pdf_id}/run` (idempotente D2) + `GET /analysis/{pdf_id}`. Validar pdf_id pertenece al user. Lanzar workflow con `BackgroundTasks`. | spec §3.5, D2, D8 | todo | endpoints visibles en `/openapi.json` |
+| T3.7 | **Wire** en `framework/api/server.py`: `app.include_router(analysis_router)`. | — | todo | endpoint accesible vía curl |
+| T3.8 | **Tests integration POST** — `backend/tests/integration/test_analysis_routes.py`: POST sin row → 202 + crea + BackgroundTask llamado; POST running → 202 sin duplicar; POST completed → 200 cacheado; POST failed → retry; POST pdf_id otro user → 404. | AC-6 a AC-10 | todo | 5+ tests pass |
+| T3.9 | **Tests integration GET** — GET running → 200 con steps_summary sin payload; GET completed → 200 con payload completo; GET inexistente → 404. | AC-11, AC-12 | todo | 3 tests pass |
+| T3.10 | **Test integration retry compatibility** — Simula `steps.extractor.completed` con `input_hash` distinto → re-ejecuta Extractor; mismo `input_hash` + mismo `model/prompt_version` → reusa. | AC-5, D2 | todo | 2 tests pass |
+| T3.11 | **Test integration workflow E2E (Foundry mockeado)** — Crear PDF + análisis status=pending → orquestador → status=completed con payload poblado correctamente (header + transactions + summary). | AC-4 | todo | 1 test pass |
+| T3.12 | **Coverage check** — `pytest --cov=app.analysis --cov=workflows.monthly_analysis --cov-fail-under=80` pass. | AC-17 | todo | Output coverage ≥80% |
+
+## Capa 4 — Frontend
+
+| ID | Task | Refs | Estado | Evidencia |
+|---|---|---|---|---|
+| T4.1 | **Install NGX Charts** — `npm install --save @swimlane/ngx-charts d3` en `frontend/`. | D3 | todo | `package.json` actualizado |
+| T4.2 | **Model `analysis.model.ts`** — `frontend/src/app/services/model/analysis.model.ts` con `AnalysisStatus`, `MonthlyAnalysis`, `CategorySpend`, `Transaction`, `CategoriaL1` (mirror del backend). | spec §3.5 | todo | archivo creado |
+| T4.3 | **Service `analysis.service.ts`** — Métodos `run(pdfId)`, `get(pdfId)`, `pollUntilTerminal(pdfId, intervalMs=2000)` con `interval + switchMap + takeUntilDestroyed + takeWhile`. | spec §3.6 | todo | archivo creado |
+| T4.4 | **`AnalysisPageComponent`** — `frontend/src/app/components/analysis-page/analysis-page.ts` con signal `state` union + OnInit dispara POST. Si 200 (completed) → render directo. Si 202 → polling. Botón "Reintentar" en `failed`. | AC-13, GWT AC-UI-01 | todo | componente creado |
+| T4.5 | **`CategorySpendChartComponent`** — `frontend/src/app/widgets/analysis/category-spend-widget/category-spend-chart.component.ts` con `NgxChartsModule` + pie/doughnut con 13 colores por L1. | D3, AC-14 | todo | componente creado |
+| T4.6 | **`CategorySpendListComponent`** — Tailwind list con monto, % y n_transactions por categoría. Sin NGX. Tabular numbers para a11y. | D3, D10, AC-14 | todo | componente creado |
+| T4.7 | **`CategorySpendWidget` container** — Importa Chart + List, renderea ambos (visibility según breakpoint Tailwind o ambos siempre). | D3, AC-14 | todo | componente creado |
+| T4.8 | **`TransactionsListWidget`** — Tabla mobile-first con filtro signal por L1, formato es-PE para fechas (helper `formatPeriodEs` ya existente). | AC-14 | todo | componente creado |
+| T4.9 | **Ruta `/app/analysis/:pdfId`** — Agregar a `app.routes.ts` como children de `app` con `authGuard`. | spec §3.6 | todo | navegación funciona |
+| T4.10 | **Botón "Analizar"** en `<pdfs-list>` — Edit `frontend/src/app/components/pdfs-list/pdfs-list.ts` con `routerLink="/app/analysis/{{ pdf.id }}"`. | AC-15 | todo | botón visible en cada card |
+| T4.11 | **Karma tests** — Tests Karma para utility de cálculo de % por categoría (si hay lógica determinística). | ADR-002 capa 1 | todo | tests pass |
+| T4.12 | **Build production** — `npx ng build --configuration production` clean. | — | todo | build OK |
+
+## Capa 5 — Cierre
+
+| ID | Task | Refs | Estado | Evidencia |
+|---|---|---|---|---|
+| T5.1 | **Run full backend suite** — `pytest tests/` → todos pass (92 existing + nuevos). | AC-16 | todo | Output `N passed` |
+| T5.2 | **Run Karma** — `npx ng test --watch=false --browsers=ChromeHeadless` → pass. | AC-17 | todo | Output `N SUCCESS` |
+| T5.3 | **Smoke manual E2E** — Subir `Enero2026.PDF.pdf` con cuenta Google → click "Analizar" → ver banner running → ver análisis completo con widgets. Documentar tiempos. | AC-13, GWT AC-UI-01 | todo | screenshots en `evidencias/` |
+| T5.4 | **Smoke caché** — Hard refresh la página → debe renderear directo sin polling. | GWT AC-UI-02 | todo | screenshot timing en `evidencias/` |
+| T5.5 | **Smoke retry** — Forzar `status=failed` en DB → click "Reintentar" → ver que el orquestador retoma de `steps.extractor.completed` (no re-parsea PDF). | GWT AC-UI-03 | todo | log de retry |
+| T5.6 | **Capturar evidencias** — Screenshots de los 4 estados UI + log de retry + output `pytest` final + output Karma + output `ng build`. Guardar en `FEATURES/analisis-pdf-bcp-visa/evidencias/`. | DoD | todo | dir con archivos |
+| T5.7 | **Actualizar `feature.yaml`** — `status: released`, `last_updated`. | DoD | todo | feature.yaml actualizado |
+| T5.8 | **CHANGELOG `[0.1.0]`** — Entry con fecha, Added (resolver + workflow + endpoints + widgets), Security, Decisions D1-D12, Evidence, Pre-requisitos. | DoD | todo | CHANGELOG.md actualizado |
+| T5.9 | **Snapshot inmutable** — Crear `versions/v0.1.0/` con `feature.yaml`, `spec.md`, `plan.md`, `tasks.md`, `CHANGELOG.md`, `manifest.yaml`, `evidencias/`. | DoD | todo | dir snapshot inmutable |
+| T5.10 | **Actualizar CONTEXT.md** — Mapa de features → marcar `analisis-pdf-bcp-visa@0.1.0` como `released`; agregar términos nuevos del dominio al glosario si aplica (e.g. `input_hash`, `steps JSONB`). | — | todo | CONTEXT.md actualizado |
+| T5.11 | **Mark SQL todos done** — `UPDATE todos SET status='done' WHERE id='analisis-pdf-bcp-visa-impl'`. | — | todo | SQL exec OK |
+
+## Resumen
+
+- **Total tasks**: 42 (7 Capa 1 · 7 Capa 2 · 12 Capa 3 · 12 Capa 4 · 11 Capa 5).
+- **Criterios de aceptación cubiertos**: 17/17 (AC-1 a AC-17 spec §6.3).
+- **Tests TDD requeridos**: golden Extractor + ~10 unit Categorizer + ~12 integration + opcional 1 eval + opcional 1 smoke real + ~3 Karma.
+- **Coverage target**: ≥80% en `app.analysis` y `workflows.monthly_analysis`.
+
+## Definition of Done
+
+Per metodología §14.1 + spec §6 + plan §4 Capa 5:
+
+- [ ] Todos los tasks T1-T5 en estado `done` o `skipped` justificados.
+- [ ] AC-1 a AC-17 verificados.
+- [ ] `pytest tests/` verde con coverage ≥80% en código nuevo.
+- [ ] Karma frontend verde.
+- [ ] `ng build --configuration production` clean.
+- [ ] Smoke manual E2E completado con Foundry real + Google login + `Enero2026.PDF.pdf`.
+- [ ] Eval LLM `pytest -m eval_llm` con F1 ≥0.95.
+- [ ] Evidencias en `evidencias/`.
+- [ ] `CHANGELOG.md [0.1.0]` con fecha.
+- [ ] Snapshot `versions/v0.1.0/` inmutable.
+- [ ] `feature.yaml` → `status: released`.
+- [ ] `CONTEXT.md` mapa de features actualizado.

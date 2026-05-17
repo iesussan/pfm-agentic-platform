@@ -1,0 +1,20 @@
+<div class="sticky top-0 z-50 bg-linear-to-r from-teal-600 to-cyan-600 text-white shadow-lg">
+  <div class="w-full flex items-center justify-between px-6 py-3">
+    <div class="flex items-center gap-3">
+      <a routerLink="/app" class="inline-flex items-center gap-2 group">
+        <div class="w-9 h-9 bg-white/20 backdrop-blur-sm border border-white/30 rounded-lg flex items-center justify-center group-hover:bg-white/30 transition-all">
+          <app-platform-logo sizeClass="w-5 h-5" />
+        </div>
+        <div class="hidden md:flex flex-col leading-none">
+          <span class="font-bold text-sm">Agentic Platform</span>
+          <span class="text-[10px] text-white/70 font-medium tracking-wider uppercase">Engineering</span>
+        </div>
+      </a>
+      <ng-content select="[toolbarStart]"></ng-content>
+    </div>
+    <h1 class="text-lg md:text-xl font-bold flex items-center gap-2">
+      <ng-content></ng-content>
+    </h1>
+    <app-user-profile variant="dark" />
+  </div>
+</div>

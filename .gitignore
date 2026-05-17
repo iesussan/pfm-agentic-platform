@@ -1,0 +1,47 @@
+# Local config (gitignored). Copiar de config/sample.toml y completar valores.
+config/local.toml
+config/*.local.toml
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+.eggs/
+*.egg-info/
+*.egg
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+*.log
+
+# Editor
+.vscode/
+.idea/
+*.swp
+.DS_Store
+*.bak
+
+# Local data (Azurite, postgres dumps, etc.)
+.local/
+*.local
+
+# Terraform (en infra/.gitignore también, esto cubre raíz)
+*.tfstate
+*.tfstate.*
+*.tfplan
+.terraform/
+.terraform.lock.hcl
+
+# OS
+Thumbs.db

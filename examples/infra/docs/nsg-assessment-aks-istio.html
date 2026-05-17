@@ -1,0 +1,307 @@
+<style>
+@media (prefers-color-scheme: dark) {
+  :root { --color-text-primary: #e0e0e0; --color-text-secondary: #aaa; --color-text-tertiary: #777;
+          --color-background-primary: #1a1a1a; --color-background-secondary: #242424;
+          --color-border-tertiary: rgba(255,255,255,.12);
+          --color-text-danger: #F09595; --color-text-success: #97C459; --color-text-warning: #FAC775;
+          --color-background-danger: rgba(226,75,74,.12); --color-background-success: rgba(99,153,34,.12);
+          --color-background-warning: rgba(186,117,23,.12); --color-background-info: rgba(55,138,221,.12);
+          --color-text-info: #85B7EB }
+}
+@media (prefers-color-scheme: light) {
+  :root { --color-text-primary: #1a1a1a; --color-text-secondary: #555; --color-text-tertiary: #888;
+          --color-background-primary: #fff; --color-background-secondary: #f5f5f0;
+          --color-border-tertiary: rgba(0,0,0,.1);
+          --color-text-danger: #A32D2D; --color-text-success: #3B6D11; --color-text-warning: #854F0B;
+          --color-background-danger: rgba(226,75,74,.08); --color-background-success: rgba(99,153,34,.08);
+          --color-background-warning: rgba(186,117,23,.08); --color-background-info: rgba(55,138,221,.08);
+          --color-text-info: #185FA5 }
+}
+* { box-sizing: border-box; margin: 0 }
+body { font: 400 16px/1.7 system-ui, sans-serif; color: var(--color-text-primary); background: var(--color-background-primary); padding: 24px; max-width: 720px; margin: 0 auto }
+</style>
+
+<div style="margin-bottom:24px">
+  <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:4px">chaos-engineering-framework / infra / network.tf</div>
+  <div style="font-size:22px;font-weight:500">NSG assessment: AKS + Istio prerequisites</div>
+  <div style="font-size:14px;color:var(--color-text-secondary);margin-top:4px">Validated against Azure docs, AKS network requirements, and Istio add-on prerequisites</div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:24px">
+  <div style="background:var(--color-background-secondary);border:1px solid var(--color-border-tertiary);border-radius:12px;padding:16px">
+    <div style="font-size:13px;color:var(--color-text-secondary)">Total rules</div>
+    <div style="font-size:24px;font-weight:500;margin-top:4px">7</div>
+    <div style="font-size:12px;color:var(--color-text-tertiary);margin-top:4px">5 in + 2 out</div>
+  </div>
+  <div style="background:var(--color-background-danger);border:1px solid var(--color-border-tertiary);border-radius:12px;padding:16px">
+    <div style="font-size:13px;color:var(--color-text-secondary)">Blocking issues</div>
+    <div style="font-size:24px;font-weight:500;color:var(--color-text-danger);margin-top:4px">1</div>
+    <div style="font-size:12px;color:var(--color-text-danger);margin-top:4px">Causes current outage</div>
+  </div>
+  <div style="background:var(--color-background-warning);border:1px solid var(--color-border-tertiary);border-radius:12px;padding:16px">
+    <div style="font-size:13px;color:var(--color-text-secondary)">Gaps vs docs</div>
+    <div style="font-size:24px;font-weight:500;color:var(--color-text-warning);margin-top:4px">3</div>
+    <div style="font-size:12px;color:var(--color-text-warning);margin-top:4px">Missing practices</div>
+  </div>
+  <div style="background:var(--color-background-success);border:1px solid var(--color-border-tertiary);border-radius:12px;padding:16px">
+    <div style="font-size:13px;color:var(--color-text-secondary)">Correct rules</div>
+    <div style="font-size:24px;font-weight:500;color:var(--color-text-success);margin-top:4px">5</div>
+    <div style="font-size:12px;color:var(--color-text-success);margin-top:4px">Redundant but OK</div>
+  </div>
+</div>
+
+<div style="font-size:18px;font-weight:500;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--color-border-tertiary)">Root cause: why external curl hangs</div>
+
+<div style="background:var(--color-background-danger);border-left:3px solid var(--color-text-danger);border-radius:0 12px 12px 0;padding:16px;margin-bottom:16px">
+  <div style="font-size:14px;font-weight:500;color:var(--color-text-danger);margin-bottom:8px">F1 — NSG NodePort fix not yet applied via terraform apply</div>
+  <div style="font-size:14px;color:var(--color-text-secondary);line-height:1.6">
+    Azure Standard LB does DNAT <span style="font-weight:500">before</span> NSG evaluation. Traffic arrives at node as <code style="font-size:13px;padding:2px 6px;background:var(--color-background-secondary);border-radius:4px">dest=nodeIP:31990</code> (NodePort), not <code style="font-size:13px;padding:2px 6px;background:var(--color-background-secondary);border-radius:4px">:80</code>. The rule with <code style="font-size:13px;padding:2px 6px;background:var(--color-background-secondary);border-radius:4px">30000-32767</code> is in network.tf but has not been applied yet.
+  </div>
+  <div style="margin-top:12px;padding:12px;background:var(--color-background-secondary);border-radius:8px;font-size:13px;font-family:ui-monospace,monospace;color:var(--color-text-primary)">
+    cd infra && terraform plan -var-file=environment/dev.tfvars -out=plan.tfplan && terraform apply plan.tfplan
+  </div>
+</div>
+
+<div style="font-size:18px;font-weight:500;margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--color-border-tertiary)">Findings: Azure docs vs current implementation</div>
+
+<div id="findings">
+  <div style="background:var(--color-background-warning);border-left:3px solid var(--color-text-warning);border-radius:0 12px 12px 0;padding:16px;margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-size:14px;font-weight:500;color:var(--color-text-warning)">F2 — Missing DNS outbound rule (UDP 53)</div>
+      <div style="font-size:12px;padding:2px 8px;border-radius:8px;background:var(--color-background-secondary);color:var(--color-text-warning)">Medium</div>
+    </div>
+    <div style="font-size:14px;color:var(--color-text-secondary);margin-top:8px;line-height:1.6">
+      Azure docs require UDP 53 outbound for DNS resolution. Currently <span style="font-weight:500">covered by implicit</span> <code style="font-size:13px;padding:2px 6px;background:var(--color-background-secondary);border-radius:4px">AllowInternetOutBound</code> (priority 65000), but not explicitly declared. If a deny-all-outbound rule is ever added, DNS breaks cluster-wide.
+    </div>
+    <div style="font-size:13px;color:var(--color-text-tertiary);margin-top:8px">Source: <a style="color:var(--color-text-info)" href="https://learn.microsoft.com/en-us/azure/aks/outbound-rules-control-egress">learn.microsoft.com/azure/aks/outbound-rules-control-egress</a></div>
+  </div>
+
+  <div style="background:var(--color-background-warning);border-left:3px solid var(--color-text-warning);border-radius:0 12px 12px 0;padding:16px;margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-size:14px;font-weight:500;color:var(--color-text-warning)">F3 — Missing NTP outbound rule (UDP 123)</div>
+      <div style="font-size:12px;padding:2px 8px;border-radius:8px;background:var(--color-background-secondary);color:var(--color-text-warning)">Medium</div>
+    </div>
+    <div style="font-size:14px;color:var(--color-text-secondary);margin-top:8px;line-height:1.6">
+      AKS nodes synchronize time via <code style="font-size:13px;padding:2px 6px;background:var(--color-background-secondary);border-radius:4px">ntp.ubuntu.com</code> / <code style="font-size:13px;padding:2px 6px;background:var(--color-background-secondary);border-radius:4px">time.windows.com</code> over UDP 123. Time drift causes TLS cert validation failures and Kerberos/token expiry mismatches. Currently implicit only.
+    </div>
+    <div style="font-size:13px;color:var(--color-text-tertiary);margin-top:8px">Source: <a style="color:var(--color-text-info)" href="https://learn.microsoft.com/en-us/azure/aks/outbound-rules-control-egress">learn.microsoft.com/azure/aks/outbound-rules-control-egress</a></div>
+  </div>
+
+  <div style="background:var(--color-background-warning);border-left:3px solid var(--color-text-warning);border-radius:0 12px 12px 0;padding:16px;margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-size:14px;font-weight:500;color:var(--color-text-warning)">F4 — No NSG on private-endpoints subnet</div>
+      <div style="font-size:12px;padding:2px 8px;border-radius:8px;background:var(--color-background-secondary);color:var(--color-text-warning)">Medium</div>
+    </div>
+    <div style="font-size:14px;color:var(--color-text-secondary);margin-top:8px;line-height:1.6">
+      Subnet <code style="font-size:13px;padding:2px 6px;background:var(--color-background-secondary);border-radius:4px">snet-private-endpoints</code> (192.168.8.0/24) hosts private endpoints for Redis and ACR but has no NSG associated. Azure best practice is to apply NSG with <code style="font-size:13px;padding:2px 6px;background:var(--color-background-secondary);border-radius:4px">NetworkSecurityGroupEnabled</code> on PE subnets. The <code style="font-size:13px;padding:2px 6px;background:var(--color-background-secondary);border-radius:4px">resiliency-apps</code> infra includes a dedicated <code style="font-size:13px;padding:2px 6px;background:var(--color-background-secondary);border-radius:4px">nsg-private-endpoint</code>.
+    </div>
+    <div style="font-size:13px;color:var(--color-text-tertiary);margin-top:8px">Source: <a style="color:var(--color-text-info)" href="https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview#network-security-of-private-endpoints">learn.microsoft.com/azure/private-link/network-security</a></div>
+  </div>
+</div>
+
+<div style="font-size:18px;font-weight:500;margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--color-border-tertiary)">Rule-by-rule analysis vs Azure implicit defaults</div>
+
+<div style="overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;font-size:13px;color:var(--color-text-primary)">
+  <thead>
+    <tr style="border-bottom:2px solid var(--color-border-tertiary)">
+      <th style="text-align:left;padding:8px;font-weight:500;color:var(--color-text-secondary)">Rule</th>
+      <th style="text-align:left;padding:8px;font-weight:500;color:var(--color-text-secondary)">Dir</th>
+      <th style="text-align:left;padding:8px;font-weight:500;color:var(--color-text-secondary)">Port(s)</th>
+      <th style="text-align:left;padding:8px;font-weight:500;color:var(--color-text-secondary)">Covered by implicit?</th>
+      <th style="text-align:left;padding:8px;font-weight:500;color:var(--color-text-secondary)">Verdict</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr style="border-bottom:1px solid var(--color-border-tertiary)">
+      <td style="padding:8px">allow-http-inbound</td>
+      <td style="padding:8px">In</td>
+      <td style="padding:8px;font-family:ui-monospace,monospace">80,443,30000-32767</td>
+      <td style="padding:8px">No — Internet source blocked by DenyAllInBound</td>
+      <td style="padding:8px;color:var(--color-text-success);font-weight:500">Required</td>
+    </tr>
+    <tr style="border-bottom:1px solid var(--color-border-tertiary)">
+      <td style="padding:8px">allow-azure-lb-inbound</td>
+      <td style="padding:8px">In</td>
+      <td style="padding:8px;font-family:ui-monospace,monospace">*</td>
+      <td style="padding:8px">Yes — AllowAzureLoadBalancerInBound (65001)</td>
+      <td style="padding:8px;color:var(--color-text-tertiary)">Redundant (defense-in-depth)</td>
+    </tr>
+    <tr style="border-bottom:1px solid var(--color-border-tertiary)">
+      <td style="padding:8px">allow-node-to-node</td>
+      <td style="padding:8px">In</td>
+      <td style="padding:8px;font-family:ui-monospace,monospace">*</td>
+      <td style="padding:8px">Yes — AllowVnetInBound (65000)</td>
+      <td style="padding:8px;color:var(--color-text-tertiary)">Redundant (defense-in-depth)</td>
+    </tr>
+    <tr style="border-bottom:1px solid var(--color-border-tertiary)">
+      <td style="padding:8px">allow-aks-control-plane-kubelet</td>
+      <td style="padding:8px">In</td>
+      <td style="padding:8px;font-family:ui-monospace,monospace">10250</td>
+      <td style="padding:8px">Partially — AzureCloud tag is not VirtualNetwork</td>
+      <td style="padding:8px;color:var(--color-text-success);font-weight:500">Required</td>
+    </tr>
+    <tr style="border-bottom:1px solid var(--color-border-tertiary)">
+      <td style="padding:8px">allow-aks-tunnel-front</td>
+      <td style="padding:8px">In</td>
+      <td style="padding:8px;font-family:ui-monospace,monospace">1194</td>
+      <td style="padding:8px">Partially — AzureCloud tag is not VirtualNetwork</td>
+      <td style="padding:8px;color:var(--color-text-success);font-weight:500">Required</td>
+    </tr>
+    <tr style="border-bottom:1px solid var(--color-border-tertiary)">
+      <td style="padding:8px">allow-node-outbound-internet</td>
+      <td style="padding:8px">Out</td>
+      <td style="padding:8px;font-family:ui-monospace,monospace">80,443</td>
+      <td style="padding:8px">Yes — AllowInternetOutBound (65000)</td>
+      <td style="padding:8px;color:var(--color-text-tertiary)">Redundant (defense-in-depth)</td>
+    </tr>
+    <tr style="border-bottom:1px solid var(--color-border-tertiary)">
+      <td style="padding:8px">allow-node-to-azure-services</td>
+      <td style="padding:8px">Out</td>
+      <td style="padding:8px;font-family:ui-monospace,monospace">443</td>
+      <td style="padding:8px">Yes — AllowInternetOutBound (65000)</td>
+      <td style="padding:8px;color:var(--color-text-tertiary)">Redundant (defense-in-depth)</td>
+    </tr>
+    <tr style="border-bottom:1px solid var(--color-border-tertiary);background:var(--color-background-warning)">
+      <td style="padding:8px;color:var(--color-text-warning)">DNS outbound (missing)</td>
+      <td style="padding:8px">Out</td>
+      <td style="padding:8px;font-family:ui-monospace,monospace">UDP 53</td>
+      <td style="padding:8px">Yes — implicit, but breaks if deny-all added</td>
+      <td style="padding:8px;color:var(--color-text-warning);font-weight:500">Should add</td>
+    </tr>
+    <tr style="border-bottom:1px solid var(--color-border-tertiary);background:var(--color-background-warning)">
+      <td style="padding:8px;color:var(--color-text-warning)">NTP outbound (missing)</td>
+      <td style="padding:8px">Out</td>
+      <td style="padding:8px;font-family:ui-monospace,monospace">UDP 123</td>
+      <td style="padding:8px">Yes — implicit, but breaks if deny-all added</td>
+      <td style="padding:8px;color:var(--color-text-warning);font-weight:500">Should add</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div style="font-size:18px;font-weight:500;margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--color-border-tertiary)">How Azure LB + NSG + DNAT actually works</div>
+
+<svg width="100%" viewBox="0 0 680 380" role="img" style="margin:12px 0">
+  <title>Azure LB DNAT flow showing NSG evaluation point</title>
+  <style>
+    .t { font: 14px/1.3 system-ui, sans-serif; fill: var(--color-text-primary, #e0e0e0) }
+    .ts { font: 12px/1.3 system-ui, sans-serif; fill: var(--color-text-secondary, #aaa) }
+    .th { font: 500 14px/1.3 system-ui, sans-serif; fill: var(--color-text-primary, #e0e0e0) }
+    .box { fill: var(--color-background-secondary, #2a2a2a); stroke: var(--color-border-tertiary, #444); stroke-width: 0.5 }
+    .arr { stroke: var(--color-text-secondary, #888); stroke-width: 1.5; fill: none; marker-end: url(#a1) }
+    .c-blue > rect { fill: #E6F1FB; stroke: #185FA5; stroke-width: 0.5 }
+    .c-blue > .th { fill: #0C447C } .c-blue > .ts { fill: #185FA5 }
+    .c-coral > rect { fill: #FAECE7; stroke: #993C1D; stroke-width: 0.5 }
+    .c-coral > .th { fill: #712B13 } .c-coral > .ts { fill: #993C1D }
+    .c-teal > rect { fill: #E1F5EE; stroke: #0F6E56; stroke-width: 0.5 }
+    .c-teal > .th { fill: #085041 } .c-teal > .ts { fill: #0F6E56 }
+    .c-red > rect { fill: #FCEBEB; stroke: #A32D2D; stroke-width: 0.5 }
+    .c-red > .th { fill: #791F1F } .c-red > .ts { fill: #A32D2D }
+    .c-purple > rect { fill: #EEEDFE; stroke: #534AB7; stroke-width: 0.5 }
+    .c-purple > .th { fill: #3C3489 } .c-purple > .ts { fill: #534AB7 }
+    @media (prefers-color-scheme: dark) {
+      .c-blue > rect { fill: #0C447C; stroke: #85B7EB } .c-blue > .th { fill: #E6F1FB } .c-blue > .ts { fill: #85B7EB }
+      .c-coral > rect { fill: #712B13; stroke: #F0997B } .c-coral > .th { fill: #FAECE7 } .c-coral > .ts { fill: #F0997B }
+      .c-teal > rect { fill: #085041; stroke: #5DCAA5 } .c-teal > .th { fill: #E1F5EE } .c-teal > .ts { fill: #5DCAA5 }
+      .c-red > rect { fill: #791F1F; stroke: #F09595 } .c-red > .th { fill: #FCEBEB } .c-red > .ts { fill: #F09595 }
+      .c-purple > rect { fill: #3C3489; stroke: #AFA9EC } .c-purple > .th { fill: #EEEDFE } .c-purple > .ts { fill: #AFA9EC }
+    }
+  </style>
+  <defs>
+    <marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <g class="c-blue" transform="translate(20,20)">
+    <rect width="160" height="56" rx="8"/>
+    <text class="th" x="80" y="28" text-anchor="middle">Client (internet)</text>
+    <text class="ts" x="80" y="44" text-anchor="middle">dest: 20.48.136.180:80</text>
+  </g>
+  <line x1="180" y1="48" x2="230" y2="48" class="arr"/>
+  <g class="c-coral" transform="translate(240,20)">
+    <rect width="200" height="56" rx="8"/>
+    <text class="th" x="100" y="28" text-anchor="middle">Azure Standard LB</text>
+    <text class="ts" x="100" y="44" text-anchor="middle">DNAT: 80 → NodePort 31990</text>
+  </g>
+  <line x1="340" y1="76" x2="340" y2="108" class="arr"/>
+  <g class="c-red" transform="translate(200,116)">
+    <rect width="280" height="72" rx="8" stroke-dasharray="4 2"/>
+    <text class="th" x="140" y="26" text-anchor="middle">Custom NSG (subnet-level)</text>
+    <text class="ts" x="140" y="44" text-anchor="middle">Evaluates AFTER DNAT</text>
+    <text class="ts" x="140" y="60" text-anchor="middle">Sees dest = nodeIP:31990, src = client IP</text>
+  </g>
+  <line x1="340" y1="188" x2="340" y2="218" class="arr"/>
+  <g class="c-purple" transform="translate(200,226)">
+    <rect width="280" height="56" rx="8" stroke-dasharray="4 2"/>
+    <text class="th" x="140" y="26" text-anchor="middle">AKS-managed NSG (NIC-level)</text>
+    <text class="ts" x="140" y="42" text-anchor="middle">k8s-azure-lb rule: allow all from LB</text>
+  </g>
+  <line x1="340" y1="282" x2="340" y2="310" class="arr"/>
+  <g class="c-teal" transform="translate(220,318)">
+    <rect width="240" height="48" rx="8"/>
+    <text class="th" x="120" y="22" text-anchor="middle">AKS node → kube-proxy</text>
+    <text class="ts" x="120" y="38" text-anchor="middle">→ Istio ingress gateway pod</text>
+  </g>
+  <text class="ts" x="495" y="155" text-anchor="start">Both NSGs must ALLOW</text>
+  <text class="ts" x="495" y="170" text-anchor="start">for traffic to pass</text>
+  <text class="ts" x="495" y="185" text-anchor="start">(AND logic)</text>
+</svg>
+
+<div style="font-size:18px;font-weight:500;margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--color-border-tertiary)">Why resiliency-apps works with port 80 only</div>
+
+<div style="background:var(--color-background-info);border:1px solid var(--color-border-tertiary);border-radius:12px;padding:16px;margin-bottom:16px">
+  <div style="font-size:14px;color:var(--color-text-secondary);line-height:1.6">
+    <code style="font-size:13px;padding:2px 6px;background:var(--color-background-secondary);border-radius:4px">resiliency-apps</code> uses <code style="font-size:13px;padding:2px 6px;background:var(--color-background-secondary);border-radius:4px">destination_address_prefix = "*"</code> (wildcard) and <code style="font-size:13px;padding:2px 6px;background:var(--color-background-secondary);border-radius:4px">destination_port_range = "80"</code>. This should NOT match NodePort 31990 post-DNAT. It works because:
+    <ul style="margin-top:8px;padding-left:20px">
+      <li>The AKS-managed NSG in the MC_ resource group has a rule <code style="font-size:13px;padding:2px 6px;background:var(--color-background-secondary);border-radius:4px">k8s-azure-lb_allow_IPv4_*</code> that allows ALL ports from the LB backend pool</li>
+      <li>The custom NSG's <code style="font-size:13px;padding:2px 6px;background:var(--color-background-secondary);border-radius:4px">AllowAzureLoadBalancerInbound</code> rule with <code style="font-size:13px;padding:2px 6px;background:var(--color-background-secondary);border-radius:4px">destination_port_range = "*"</code> matches the health probe traffic</li>
+      <li>Azure Standard LB in certain configurations may use <span style="font-weight:500">floating IP (Direct Server Return)</span> where the dest IP remains the LB frontend IP — changing NSG matching behavior</li>
+    </ul>
+    Our framework uses <code style="font-size:13px;padding:2px 6px;background:var(--color-background-secondary);border-radius:4px">destination_address_prefixes = local.aks_nodepool_cidrs</code> (more restrictive). The NodePort range is explicitly required to guarantee traffic passes both NSGs.
+  </div>
+</div>
+
+<div style="font-size:18px;font-weight:500;margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--color-border-tertiary)">Recommended actions</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+  <div style="display:flex;gap:12px;align-items:flex-start;padding:12px;background:var(--color-background-danger);border-radius:12px">
+    <div style="min-width:24px;height:24px;border-radius:50%;background:var(--color-text-danger);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500">1</div>
+    <div>
+      <div style="font-size:14px;font-weight:500">Apply terraform to activate NodePort NSG rule</div>
+      <div style="font-size:13px;color:var(--color-text-secondary);margin-top:2px">This unblocks external traffic to Istio gateway immediately</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:12px;align-items:flex-start;padding:12px;background:var(--color-background-warning);border-radius:12px">
+    <div style="min-width:24px;height:24px;border-radius:50%;background:var(--color-text-warning);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500">2</div>
+    <div>
+      <div style="font-size:14px;font-weight:500">Add explicit UDP 53 + UDP 123 outbound rules</div>
+      <div style="font-size:13px;color:var(--color-text-secondary);margin-top:2px">Future-proofs against deny-all-outbound policies (Azure retiring default outbound March 2026)</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:12px;align-items:flex-start;padding:12px;background:var(--color-background-warning);border-radius:12px">
+    <div style="min-width:24px;height:24px;border-radius:50%;background:var(--color-text-warning);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500">3</div>
+    <div>
+      <div style="font-size:14px;font-weight:500">Add NSG to snet-private-endpoints subnet</div>
+      <div style="font-size:13px;color:var(--color-text-secondary);margin-top:2px">Allow only TCP 443/6380 from nodepool CIDRs — matches resiliency-apps pattern</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:12px;align-items:flex-start;padding:12px;background:var(--color-background-info);border-radius:12px">
+    <div style="min-width:24px;height:24px;border-radius:50%;background:var(--color-text-info);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500">4</div>
+    <div>
+      <div style="font-size:14px;font-weight:500">Document the redundant rules as defense-in-depth</div>
+      <div style="font-size:13px;color:var(--color-text-secondary);margin-top:2px">Rules at priorities 110-140 and 200-210 duplicate Azure implicit defaults — keep them with explicit documentation as intentional defense-in-depth for chaos testing scenarios where implicit rules may be overridden</div>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:24px;padding:16px;background:var(--color-background-secondary);border:1px solid var(--color-border-tertiary);border-radius:12px">
+  <div style="font-size:13px;color:var(--color-text-tertiary);line-height:1.6">
+    Sources: 
+    <a style="color:var(--color-text-info)" href="https://learn.microsoft.com/en-us/azure/aks/outbound-rules-control-egress">AKS egress rules</a> · 
+    <a style="color:var(--color-text-info)" href="https://learn.microsoft.com/en-us/azure/virtual-network/network-security-group-how-it-works">NSG traffic flow</a> · 
+    <a style="color:var(--color-text-info)" href="https://learn.microsoft.com/en-us/azure/aks/istio-deploy-addon">Istio add-on docs</a> · 
+    <a style="color:var(--color-text-info)" href="https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-overview">Azure LB overview</a> · 
+    <a style="color:var(--color-text-info)" href="https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview">Private endpoint security</a>
+  </div>
+</div>

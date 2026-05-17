@@ -1,0 +1,25 @@
+tests/unit/auth/test_test_resolver_classification.py::TestProdGuardClassification::test_prod_guard_raises_config_error_not_runtime_error PASSED [  6%]
+tests/unit/auth/test_test_resolver_classification.py::TestProdGuardClassification::test_prod_guard_error_inherits_programmer_error PASSED [ 13%]
+tests/unit/auth/test_test_resolver_classification.py::TestPostgresDsnFailFast::test_upsert_raises_config_error_when_dsn_missing PASSED [ 20%]
+tests/unit/auth/test_test_resolver_classification.py::TestPostgresDsnFailFast::test_upsert_dsn_error_inherits_programmer_error PASSED [ 26%]
+tests/unit/auth/test_test_resolver_classification.py::TestUpsertReturningNone::test_upsert_raises_data_corruption_when_returning_none PASSED [ 33%]
+tests/unit/auth/test_test_resolver_classification.py::TestUpsertReturningNone::test_upsert_data_corruption_inherits_miluca_error PASSED [ 40%]
+tests/unit/auth/test_test_resolver_classification.py::test_no_runtime_error_remaining_in_test_resolver_module PASSED [ 46%]
+tests/unit/auth/test_test_resolver.py::test_guard_raises_when_prod_env PASSED [ 53%]
+tests/unit/auth/test_test_resolver.py::test_guard_allows_local_env PASSED [ 60%]
+tests/unit/auth/test_test_resolver.py::test_decode_jwt_alg_none_returns_claims PASSED [ 66%]
+tests/unit/auth/test_test_resolver.py::test_decode_jwt_rejects_non_3_segments PASSED [ 73%]
+tests/unit/auth/test_test_resolver.py::test_decode_jwt_rejects_invalid_base64 PASSED [ 80%]
+tests/unit/auth/test_test_resolver.py::test_cache_hit_skips_db PASSED    [ 86%]
+tests/unit/auth/test_test_resolver.py::test_cache_distinguishes_subs PASSED [ 93%]
+tests/unit/auth/test_test_resolver.py::test_upsert_uses_provider_test_literal PASSED [100%]
+
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.13.11-final-0 _______________
+
+Name                                  Stmts   Miss  Cover   Missing
+-------------------------------------------------------------------
+src/framework/auth/test_resolver.py      90     27    70%   94-106, 121-127, 153, 223-241
+-------------------------------------------------------------------
+TOTAL                                    90     27    70%
+============================== 15 passed in 0.31s ==============================

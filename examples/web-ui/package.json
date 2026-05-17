@@ -1,0 +1,61 @@
+{
+  "name": "gh-copilot-playground",
+  "version": "0.0.0",
+  "scripts": {
+    "start": "ng serve",
+    "start:en": "ng serve --configuration=en",
+    "build": "ng build",
+    "build:en": "ng build --configuration=production-en",
+    "swa": "npm run build && swa start --port 4280",
+    "swa:en": "npm run build:en && swa start --port 4280"
+  },
+  "prettier": {
+    "printWidth": 100,
+    "singleQuote": true,
+    "overrides": [
+      {
+        "files": "*.html",
+        "options": {
+          "parser": "angular"
+        }
+      }
+    ]
+  },
+  "private": true,
+  "dependencies": {
+    "@angular/common": "^20.3.16",
+    "@angular/compiler": "^20.3.16",
+    "@angular/core": "^20.3.16",
+    "@angular/forms": "^20.3.16",
+    "@angular/platform-browser": "^20.3.16",
+    "@angular/router": "^20.3.16",
+    "@azure/msal-angular": "^4.0.19",
+    "@azure/msal-browser": "^4.23.0",
+    "@fortawesome/fontawesome-free": "^7.1.0",
+    "@tailwindcss/postcss": "^4.1.17",
+    "marked": "^16.4.2",
+    "ngx-markdown": "^20.1.0",
+    "postcss": "^8.5.6",
+    "prismjs": "^1.30.0",
+    "rxjs": "~7.8.0",
+    "tailwindcss": "^4.1.17",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^20.3.11",
+    "@angular/cli": "^20.3.11",
+    "@angular/compiler-cli": "^20.3.16",
+    "@angular/localize": "^20.3.16",
+    "@azure/static-web-apps-cli": "^2.0.7",
+    "@tailwindcss/typography": "^0.5.19",
+    "@types/jasmine": "~5.1.0",
+    "@types/node": "^20.17.19",
+    "jasmine-core": "~5.9.0",
+    "karma": "~6.4.0",
+    "karma-chrome-launcher": "~3.2.0",
+    "karma-coverage": "~2.2.0",
+    "karma-jasmine": "~5.1.0",
+    "karma-jasmine-html-reporter": "~2.1.0",
+    "typescript": "~5.9.2"
+  }
+}

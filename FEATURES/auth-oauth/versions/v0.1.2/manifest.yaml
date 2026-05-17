@@ -1,0 +1,20 @@
+feature: auth-oauth
+release: 0.1.2
+created_at: 2026-05-10
+artifacts:
+  spec: 0.1.2
+  plan: 0.1.2
+  tasks: 0.1.2
+status_at_snapshot: released
+evidence:
+  - evidencias/.gitkeep
+parent_release: 0.1.1
+change_summary: >
+  MINOR retrocompatible. Extiende el CHECK constraint de users.provider
+  para incluir 'test', habilitando el test resolver pluggable consumido
+  por qa-e2e@v0.1.0 (ADR-003). Sin cambios funcionales en runtime de
+  producción. 82/82 tests passing post-migration.
+related_decisions:
+  - D13 (spec auth-oauth@0.1.2 §4)
+related_adrs:
+  - ADR-003-test-resolver-security

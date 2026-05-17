@@ -1,0 +1,174 @@
+================================================================================
+EVIDENCIA — T2.10 + T2.3 + T2.11 — AC1 + BLE allowlist cleanup
+Fecha: 2026-05-16
+Hallazgo: H-2.15
+Bumps: plan 0.1.5→0.1.6, tasks 0.1.5→0.1.6
+================================================================================
+
+## 1. TDD T2.10 — external_jwks structured logging
+
+### RED (test fail antes de implementación)
+
+  $ pytest tests/unit/auth/test_external_jwks.py -q
+  FAILED test_fetch_error_with_stale_logs_warning_with_classification
+  FAILED test_fetch_error_no_cache_logs_warning_before_raise
+  2 failed, 5 passed in 0.22s
+
+### GREEN (post implementación)
+
+  $ pytest tests/unit/auth/test_external_jwks.py -q
+  7 passed in 0.20s
+
+### Cambios src/framework/auth/external_jwks.py
+
+- Import añadido: from framework.utils.logging import get_logger
+- _logger = get_logger(component="auth.external_jwks")
+- 2 paths con _logger.warning antes de servir stale / antes de raise JWKSFetchError
+- event_code="auth.jwks_fetch_failed" + jwks_uri + error_type (clase) + stale_served (bool)
+- Inline noqa: BLE001 con justificación real (boundary HTTP; tipos diversos httpx)
+
+## 2. TDD T2.3 — credential_provider classify
+
+### RED
+
+  $ pytest tests/integration/framework/test_bootstrap_mount_failure.py -k credential -q
+  FAILED test_credential_provider_classifies_client_authentication_error
+  FAILED test_credential_provider_classifies_credential_unavailable_error
+  FAILED test_credential_provider_catch_all_uses_distinct_event_code
+  3 failed, 3 passed, 30 deselected
+
+### GREEN (post refactor con narrowest-first)
+
+  $ pytest tests/integration/framework/test_bootstrap_mount_failure.py -k credential -q
+  8 passed, 28 deselected in 0.41s
+
+### Hallazgo crítico RD12-2 durante TDD
+
+  CredentialUnavailableError ES subclase de ClientAuthenticationError.
+  Orden inicial (Auth → Unavailable) hacía dead-code el branch unavailable.
+  Fix: invertir orden a narrowest-first (Unavailable → Auth → Exception).
+  Mutation: si alguien revierte el orden, el test unavailable FAIL inmediatamente.
+
+### Cambios src/framework/core/bootstrap/providers/credential_provider.py
+
+- Imports añadidos:
+  from azure.core.exceptions import ClientAuthenticationError
+  from azure.identity import CredentialUnavailableError
+- 3 except clauses ordered narrowest-first:
+  1. CredentialUnavailableError → WARNING "credential.unavailable" (dev az login missing)
+  2. ClientAuthenticationError → ERROR "credential.client_auth_failed" (prod AAD denied)
+  3. Exception → ERROR "credential.probe_unexpected" (catch-all bug)
+- detail = type(exc).__name__ siempre (GAP-QQ anti-leak preservado)
+- Inline noqa: BLE001 con justificación azure SDK async + tipos no-públicos
+
+## 3. T2.11 — BLE allowlist reduction
+
+### Diff pyproject.toml
+
+ANTES: 11 entries en [tool.ruff.lint.per-file-ignores]
+- src/framework/core/bootstrap/registry.py
+- src/framework/core/bootstrap/lifespan.py            ← removed
+- src/framework/core/bootstrap/providers/foundry_provider.py  ← removed
+- src/framework/core/bootstrap/providers/blob_provider.py     ← removed
+- src/framework/core/bootstrap/providers/credential_provider.py ← removed
+- src/framework/core/bootstrap/providers/storage_provider.py
+- src/framework/api/routers/workflows_router.py
+- src/framework/auth/external_jwks.py                 ← removed
+- src/framework/auth/oauth_resolver.py                ← removed
+- src/framework/history_provider/registry.py
+- src/framework/history_provider/adapters/file_storage_adapter.py
+
+DESPUÉS: 5 entries (6 removed)
+- src/framework/core/bootstrap/registry.py            (línea 97 sin noqa)
+- src/framework/core/bootstrap/providers/storage_provider.py
+- src/framework/api/routers/workflows_router.py       (línea 72 sin noqa)
+- src/framework/history_provider/registry.py
+- src/framework/history_provider/adapters/file_storage_adapter.py  (línea 56 sin noqa)
+
+Validación lint módulos removidos:
+  $ ruff check src/framework/auth/external_jwks.py \
+      src/framework/auth/oauth_resolver.py \
+      src/framework/core/bootstrap/lifespan.py \
+      src/framework/core/bootstrap/providers/foundry_provider.py \
+      src/framework/core/bootstrap/providers/blob_provider.py \
+      src/framework/core/bootstrap/providers/credential_provider.py
+  All checks passed!
+
+## 4. Coverage gates aplicados (regla H-2.11)
+
+  $ pytest tests/unit/auth/test_external_jwks.py \
+      tests/integration/framework/test_bootstrap_mount_failure.py \
+      --cov=framework.auth.external_jwks \
+      --cov=framework.core.bootstrap.providers.credential_provider \
+      --cov-report=term-missing -q
+
+  Name                                                            Stmts   Miss  Cover  Missing
+  ---------------------------------------------------------------------------------------------
+  src/framework/auth/external_jwks.py                                67      0   100%
+  src/framework/core/bootstrap/providers/credential_provider.py      38      0   100%
+  ---------------------------------------------------------------------------------------------
+  TOTAL                                                             105      0   100%
+  51 passed in 1.73s
+
+Tests añadidos (15 nuevos):
+- 3 T2.10 (stale-served + no-cache + anti-leak)
+- 4 H-2.11 gates external_jwks (response sin keys / concurrent collapse / find_key happy / find_key uncached)
+- 4 T2.3 (auth / unavailable / catch-all / anti-leak)
+- 4 H-2.11 gates credential_provider (happy path / shutdown closes / shutdown noop / mount assigns)
+
+## 5. Suite completa post T2.10+T2.3+T2.11
+
+  $ pytest -q
+  359 passed, 3 deselected in 20.82s
+
+Delta vs baseline post-rename: +15 tests (344 → 359). 0 failures.
+
+## 6. Ruff scope T2.10/T2.3/T2.11
+
+  $ ruff check src/framework/auth/external_jwks.py \
+      src/framework/core/bootstrap/providers/credential_provider.py \
+      src/framework/auth/oauth_resolver.py \
+      src/framework/core/bootstrap/lifespan.py \
+      src/framework/core/bootstrap/providers/foundry_provider.py \
+      src/framework/core/bootstrap/providers/blob_provider.py \
+      tests/unit/auth/test_external_jwks.py \
+      tests/integration/framework/test_bootstrap_mount_failure.py
+  All checks passed!
+
+Pre-existing fuera de scope (24 errors): tests/integration/test_analysis_routes.py,
+tests/integration/test_pdfs_*, tests/unit/workflows/test_* — tracked en
+feature analisis-pdf-bcp-visa, no en observability.
+
+## 7. Invariantes preservados
+
+- AC1 (PR 2 scope) ahora FULL: external_jwks + credential_provider
+  clasifican excepciones específicas con structured logging.
+- BLE allowlist reducida 11 → 5 (próxima reducción en PR 3 / feature dedicado).
+- Rename AppError preservado: grep MilucaError excluyendo snapshots = 0.
+- T2.16 boundary pattern preservado: except AppError: raise en oauth_resolver:159.
+- Anti-leak universal: ningún log emite str(exc) en structured fields;
+  solo type(exc).__name__ (clase).
+- Narrowest-first ordering: documented + mutation-tested.
+
+## 8. Mutation tests obligatorios (criterio "no deuda técnica")
+
+| Mutación conceptual | Test que la detecta |
+|---|---|
+| _logger.warning eliminado en path stale | test_fetch_error_with_stale_logs_warning_with_classification |
+| _logger.warning eliminado en path no-cache | test_fetch_error_no_cache_logs_warning_before_raise |
+| error=str(exc) añadido al log | test_fetch_error_log_does_not_leak_exception_message |
+| stale_served=False intercambiado por True | test_fetch_error_no_cache_logs_warning_before_raise (assert stale_served is False) |
+| `if not isinstance(keys, list)` removido | test_fetch_response_without_keys_array_raises_jwks_fetch_error |
+| `from exc` removido en outer raise | test_fetch_response_without_keys_array_raises_jwks_fetch_error (assert __cause__) |
+| Lock removido | test_concurrent_calls_collapse_into_single_fetch |
+| ClientAuthenticationError movido antes de Unavailable | test_credential_provider_classifies_credential_unavailable_error (sería skipped) |
+| event_code intercambiado entre branches | tests específicos por event_code esperado |
+| log.error → log.warning en catch-all | test_credential_provider_catch_all_uses_distinct_event_code (assert log_level=='error') |
+| str(exc) leak en structured fields | test_credential_provider_classify_log_does_not_leak_str_exc |
+| credential.close() removido en shutdown | test_credential_provider_shutdown_closes_credential |
+| state.credential = self._credential removido | test_credential_provider_mount_assigns_to_state |
+
+================================================================================
+RESULTADO: T2.10 + T2.3 + T2.11 cerrados con TDD RED→GREEN, 100% coverage,
+ruff verde en scope, 359 passed, 0 deuda técnica nueva.
+================================================================================

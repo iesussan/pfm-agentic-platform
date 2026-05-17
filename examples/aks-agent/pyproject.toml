@@ -1,0 +1,67 @@
+[project]
+name = "credicorp-workshop-agent"
+version = "0.1.0"
+description = "Credicorp Corporate Workshop — AI Agent for AKS cluster management and operations"
+requires-python = ">=3.13"
+dependencies = [
+    # --- Agent Framework ---
+    "agent-framework==1.1.0",
+    "agent-framework-azure-ai>=1.0.0rc6",
+    "agent-framework-azure-cosmos>=1.0.0b260421",
+    "fastapi-azure-auth>=4.0.0",
+    # --- Web framework ---
+    "fastapi>=0.135.0",
+    "uvicorn[standard]",
+    # --- Azure ---
+    "azure-identity",
+    # --- Data / Storage ---
+    "pydantic>=2.0",
+    "pydantic-settings>=2.0",
+    "redis[asyncio]",
+    "psycopg[binary]>=3.1",
+    # --- Database Migrations ---
+    "alembic>=1.13",
+    "sqlalchemy>=2.0",
+    # --- HTTP / Networking ---
+    "httpx==0.28.1",
+    # --- Observability ---
+    "opentelemetry-sdk",
+    "opentelemetry-exporter-otlp",
+    "structlog",
+    # --- Utilities ---
+    "python-dotenv",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "pytest-mock>=3.12",
+    "pytest-cov>=5.0",
+    "ruff>=0.4",
+    "vulture>=2.11",
+]
+
+[tool.uv]
+prerelease = "allow"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "ERA"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]

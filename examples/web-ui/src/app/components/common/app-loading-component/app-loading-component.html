@@ -1,0 +1,55 @@
+<div class="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-gray-900 flex items-center justify-center px-4">
+    <div class="absolute inset-0 bg-black/20"></div>      
+        <!-- Elementos decorativos -->
+        <div class="absolute top-20 left-20 w-72 h-72 bg-teal-500/10 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-20 right-20 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-teal-400/5 rounded-full blur-3xl"></div>      
+        <div class="relative z-10 max-w-md w-full">
+        <!-- Tarjeta principal -->
+        <div class="bg-white/10 backdrop-blur-xl rounded-2xl shadow-2xl border-2 border-white/20 p-8">
+            <div class="text-center space-y-6">
+            <!-- Logo/Icono -->
+            <div class="mx-auto w-20 h-20 bg-linear-to-r from-teal-600 to-cyan-600 rounded-2xl flex items-center justify-center shadow-lg text-white">
+                <app-platform-logo sizeClass="w-12 h-12" />
+            </div>            
+            <!-- Título -->
+            <div>
+                <h1 class="text-2xl font-bold text-white mb-1" i18n="@@loading-title">
+                Agentic Platform
+                </h1>
+                <p class="text-teal-400 text-sm font-semibold tracking-widest uppercase">Engineering Platform</p>
+                <p class="text-slate-300 text-xs font-medium mt-2" i18n="@@loading-subtitle">
+                Orquestación inteligente de agentes de IA
+                </p>
+            </div>            
+            <!-- Loading state -->
+            <div class="space-y-4">
+                <div class="flex items-center justify-center space-x-2">
+                <!-- Spinner animado -->
+                <div class="relative">
+                    <div class="w-5 h-5 border-2 border-white/20 rounded-full"></div>
+                    <div class="absolute inset-0 w-5 h-5 border-2 border-transparent border-t-teal-400 rounded-full animate-spin"></div>
+                </div>
+                <span class="text-white/90 text-sm font-semibold tracking-wide" i18n="@@loading-signing-in">
+                    INICIANDO SESIÓN
+                </span>
+                </div>              
+                <!-- Barra de progreso animada con gradiente -->
+                <div class="w-full bg-white/10 backdrop-blur-sm rounded-full h-1.5 overflow-hidden">
+                <div class="bg-linear-to-r from-teal-600 to-cyan-600 h-1.5 rounded-full animate-pulse-width shadow-lg"></div>
+                </div>              
+                <!-- Puntos de progreso -->
+                <div class="flex justify-center space-x-1">
+                <div class="w-1.5 h-1.5 bg-teal-400 rounded-full animate-bounce" style="animation-delay: 0ms;"></div>
+                <div class="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-bounce" style="animation-delay: 150ms;"></div>
+                <div class="w-1.5 h-1.5 bg-teal-400 rounded-full animate-bounce" style="animation-delay: 300ms;"></div>
+                </div>
+            </div>
+            </div>
+        </div>        
+        <!-- Indicador de versión -->
+        <div class="text-center mt-6">
+            <span class="text-slate-400/60 text-xs font-medium">v1.0.0</span>
+        </div>
+    </div>
+</div>

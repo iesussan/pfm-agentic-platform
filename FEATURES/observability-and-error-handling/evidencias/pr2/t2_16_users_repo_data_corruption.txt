@@ -1,0 +1,98 @@
+# T2.16 (RD11-4) — users_repo.upsert_on_login DataCorruptionError + catch-all hierarchy fix
+
+## Resumen
+
+Doble fix arquitectural:
+
+1. **users_repo.py**: import `DataCorruptionError` + reemplaza `raise RuntimeError("upsert_on_login no retornó fila")` por `raise DataCorruptionError("users_repo upsert_on_login returned no row", error_code="data.users_upsert_returned_no_row")`. Message NO incluye PII (provider/email/subject).
+
+2. **oauth_resolver.py**: import `MilucaError` + añade `except MilucaError: raise` como **PRIMER except** del segundo try block (línea 159). Sin esto, el catch-all `except Exception` (línea 203) reclasificaría DataCorruptionError → ProgrammerError, rompiendo D6.
+
+## Tests añadidos (TDD)
+
+### `backend/tests/unit/auth/test_users_repo_data_corruption.py` (NEW — 4 tests)
+
+| Test | Cobertura |
+|---|---|
+| `test_raises_data_corruption_when_fetchone_none` | RED→GREEN: cursor.fetchone() → None → DataCorruptionError con error_code estable |
+| `test_message_does_not_leak_provider_subject_or_email` | Anti-PII: message no contiene `LEAKY-SECRET` |
+| `test_happy_path_returns_user_row` | Mutation defensive: fetchone con row válida retorna UserRow |
+| `test_no_runtime_error_in_framework_auth` | Grep guard: `raise RuntimeError(` ausente en framework/auth/ |
+
+### `backend/tests/unit/auth/test_oauth_resolver.py` (4 tests añadidos T2.16)
+
+| Test | Cobertura |
+|---|---|
+| `test_data_corruption_error_from_repo_is_preserved_not_reclassified` | DataCorruptionError desde users_repo se propaga SIN reclasificación a ProgrammerError. Mutation: revert except MilucaError → este test falla. |
+| `test_business_rule_error_from_repo_is_preserved_not_reclassified` | Defensive: cualquier MilucaError ya clasificada se preserva (BusinessRuleError 422 no se convierte en ProgrammerError 500). |
+| `test_preserved_miluca_error_does_not_emit_critical_log` | Observability: `except MilucaError: raise` NO debe loggear critical (sería falso positivo de alerta). |
+| `test_data_corruption_error_message_does_not_leak_str_exc` | Anti-leak cross-layer: message preservado no contiene PII original. |
+
+## Verificación
+
+```bash
+$ cd backend && .venv/bin/python -m pytest tests/unit/auth/test_users_repo_data_corruption.py tests/unit/auth/test_oauth_resolver.py -v
+============================== 31 passed in 0.56s ==============================
+
+$ .venv/bin/python -m pytest tests/unit/auth/test_oauth_resolver.py tests/unit/auth/test_users_repo_data_corruption.py --cov=framework.auth.oauth_resolver --cov=framework.auth.users_repo --cov-report=term-missing
+Name                                   Stmts   Miss  Cover   Missing
+--------------------------------------------------------------------
+src/framework/auth/oauth_resolver.py      73      0   100%
+src/framework/auth/users_repo.py          50     14    72%   55, 59, 81-92, 101-109, 122
+--------------------------------------------------------------------
+TOTAL                                    123     14    89%
+============================== 31 passed in 1.77s ==============================
+```
+
+**Coverage analysis users_repo.py**:
+- Líneas missing (55, 59, 81-92, 101-109, 122): `_set_rls_user`, `find_by_id`, `find_by_provider_subject`, validación de provider.
+- **Pre-existing uncovered, FUERA scope T2.16**. Las **ramas NUEVAS de T2.16 (líneas 149-159) están 100% cubiertas** por `test_raises_data_corruption_when_fetchone_none` + `test_happy_path_returns_user_row`. H-2.11 respetado: no dejar ramas NUEVAS sin test.
+
+```bash
+$ .venv/bin/python -m ruff check src/framework/auth/users_repo.py src/framework/auth/oauth_resolver.py tests/unit/auth/test_oauth_resolver.py tests/unit/auth/test_users_repo_data_corruption.py
+All checks passed!
+
+$ .venv/bin/python -m pytest -q
+344 passed, 3 deselected in 30.14s
+
+$ grep -RIn "raise RuntimeError(" src/framework/auth/
+(exit 1 — 0 matches ✅)
+
+$ grep -n "except " src/framework/auth/oauth_resolver.py
+150:    except EmailNotVerifiedError:
+152:    except InvalidExternalTokenError as exc:
+159:    except MilucaError:                              # ← T2.16
+163:        # `except Exception` línea ~191 reclasificaría toda MilucaError como
+170:    except psycopg.OperationalError as exc:
+185:    except (psycopg.IntegrityError, psycopg.DataError) as exc:
+203:    except Exception as exc:  # noqa: BLE001 — boundary: catch-all clasificado como bug
+```
+
+**Catch ordering verificado**: `except MilucaError` (L159) precede a psycopg.OperationalError (L170), psycopg.IntegrityError/DataError (L185), y catch-all `except Exception` (L203). ✅
+
+## Mutation testing conceptual (manual)
+
+| Mutación | Test que debe fallar |
+|---|---|
+| Revertir `raise RuntimeError(...)` en users_repo:150 | `test_raises_data_corruption_when_fetchone_none` (espera DataCorruptionError) |
+| Eliminar `except MilucaError: raise` en oauth_resolver:159 | `test_data_corruption_error_from_repo_is_preserved_not_reclassified` + `test_business_rule_error_from_repo_is_preserved_not_reclassified` |
+| Loggear critical dentro de `except MilucaError` | `test_preserved_miluca_error_does_not_emit_critical_log` |
+| Incluir provider_subject/email en message de DataCorruptionError | `test_message_does_not_leak_provider_subject_or_email` + `test_data_corruption_error_message_does_not_leak_str_exc` |
+| Reintroducir `raise RuntimeError(` en cualquier archivo de `framework/auth/` | `test_no_runtime_error_in_framework_auth` (grep guard) |
+
+## Trazabilidad
+
+- Hallazgo: rubber-duck #11 GAP RD11-4
+- Fuente: D6 (extender taxonomía consistencia a `users_repo` upsert pattern)
+- error_code nuevo: `data.users_upsert_returned_no_row`
+- HTTP status post-cambio: 409 (DataCorruptionError) en lugar de 500 (ProgrammerError pre-T2.16)
+- Regla aprendida (a ADR-004 §6 extension futura): "en boundaries con catch-all `except Exception`, OBLIGATORIO `except MilucaError: raise` como PRIMER except"
+
+## D6 status post-T2.16: **FULL**
+
+Taxonomía consistente en todo `framework/auth/` (5 archivos):
+- `test_resolver.py` (T2.9): 3×RuntimeError → ConfigError + DataCorruptionError
+- `external_validators.py` (T2.8): clases heredan InvalidCredentialsError vía MRO
+- `external_jwks.py` (T2.8): JWKSFetchError hereda AuthProviderError
+- `oauth_resolver.py` (T2.15+T2.16): ConfigError + MilucaError preservation
+- `users_repo.py` (T2.16): DataCorruptionError

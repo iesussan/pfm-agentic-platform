@@ -1,0 +1,17 @@
+============================= test session starts ==============================
+collecting ... collected 12 items
+
+tests/integration/framework/test_bootstrap_mount_failure.py::TestFoundryMountFailureMarksHealthDegraded::test_credential_missing_marks_health_degraded PASSED [  8%]
+tests/integration/framework/test_bootstrap_mount_failure.py::TestFoundryMountFailureMarksHealthDegraded::test_client_construction_raises_marks_health_degraded PASSED [ 16%]
+tests/integration/framework/test_bootstrap_mount_failure.py::TestFoundryMountFailureMarksHealthDegraded::test_client_construction_raises_logs_critical_with_event_code PASSED [ 25%]
+tests/integration/framework/test_bootstrap_mount_failure.py::TestFoundryMountFailureMarksHealthDegraded::test_happy_path_publishes_client_and_does_not_mark_health PASSED [ 33%]
+tests/integration/framework/test_bootstrap_mount_failure.py::TestBlobMountFailureMarksHealthDegraded::test_managed_identity_credential_missing_marks_health_degraded PASSED [ 41%]
+tests/integration/framework/test_bootstrap_mount_failure.py::TestBlobMountFailureMarksHealthDegraded::test_managed_identity_client_construction_raises_marks_degraded PASSED [ 50%]
+tests/integration/framework/test_bootstrap_mount_failure.py::TestBlobMountFailureMarksHealthDegraded::test_managed_identity_construction_raises_logs_critical PASSED [ 58%]
+tests/integration/framework/test_bootstrap_mount_failure.py::TestBlobMountFailureMarksHealthDegraded::test_connection_string_happy_path_publishes_client_without_marking_health PASSED [ 66%]
+tests/integration/framework/test_bootstrap_mount_failure.py::test_registry_startup_exception_detail_is_sanitized PASSED [ 75%]
+tests/integration/framework/test_bootstrap_mount_failure.py::test_blob_startup_connection_string_init_error_detail_sanitized PASSED [ 83%]
+tests/integration/framework/test_bootstrap_mount_failure.py::test_blob_startup_container_access_failure_detail_sanitized PASSED [ 91%]
+tests/integration/framework/test_bootstrap_mount_failure.py::test_integration_foundry_mount_failure_readiness_503 PASSED [100%]
+
+============================== 12 passed in 1.20s ==============================

@@ -1,0 +1,2 @@
+tests/integration/test_analysis_routes.py::test_retry_after_failed_reuses_extractor_checkpoint PASSED [ 14%]
+=============== 237 passed, 3 deselected, 19 warnings in 25.22s ================

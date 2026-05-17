@@ -1,0 +1,24 @@
+Listing tests:
+  [chromium] › gestion-pdfs/dashboard-dual-state.spec.ts:23:7 › dashboard dual-state — gestion-pdfs AC 18 / D12 › Estado A: usuario sin PDFs ve "Sube tu primer PDF"
+  [chromium] › gestion-pdfs/dashboard-dual-state.spec.ts:30:7 › dashboard dual-state — gestion-pdfs AC 18 / D12 › Estado B: usuario con PDFs ve "Tus estados de cuenta" con último período
+  [chromium] › gestion-pdfs/dashboard-dual-state.spec.ts:44:7 › dashboard dual-state — gestion-pdfs AC 18 / D12 › Transición B → A: borrar el único PDF vuelve a Estado A
+  [chromium] › gestion-pdfs/dedup.spec.ts:21:7 › dedup — gestion-pdfs AC 6, 7 › AC-6: re-upload mismo PDF retorna mismo id, no duplica
+  [chromium] › gestion-pdfs/dedup.spec.ts:34:7 › dedup — gestion-pdfs AC 6, 7 › AC-7: re-upload tras delete reactiva el PDF (status=uploaded)
+  [chromium] › gestion-pdfs/delete.spec.ts:21:7 › delete — gestion-pdfs AC 11 › AC-11: DELETE oculta el PDF de subsiguientes GET /pdfs
+  [chromium] › gestion-pdfs/download.spec.ts:26:7 › download — gestion-pdfs AC 10 › AC-10: URL SAS retorna el PDF con bytes idénticos al fixture
+  [chromium] › gestion-pdfs/events.spec.ts:20:7 › events — gestion-pdfs AC 15 › AC-15: upload en /app/pdfs actualiza dashboard /app sin reload
+  [chromium] › gestion-pdfs/list-rls.spec.ts:23:7 › RLS — gestion-pdfs AC 8, 9 › AC-8: userA no ve PDFs de userB
+  [chromium] › gestion-pdfs/list-rls.spec.ts:35:7 › RLS — gestion-pdfs AC 8, 9 › AC-9: userA pide pdf_id de userB → 404
+  [chromium] › gestion-pdfs/metadata-display.spec.ts:25:7 › metadata display — gestion-pdfs AC 19, 21, 22, 23, 24 › AC-19 (D13/D16): DB tiene valores exactos del fixture tras subir
+  [chromium] › gestion-pdfs/metadata-display.spec.ts:38:7 › metadata display — gestion-pdfs AC 19, 21, 22, 23, 24 › AC-21 (D15): título card = "Enero 2026" (mes de cierre, NO "Diciembre 2025")
+  [chromium] › gestion-pdfs/metadata-display.spec.ts:55:7 › metadata display — gestion-pdfs AC 19, 21, 22, 23, 24 › AC-22 (D16): muestra "Pagas hasta: 23 feb 2026" en el card
+  [chromium] › gestion-pdfs/metadata-display.spec.ts:66:7 › metadata display — gestion-pdfs AC 19, 21, 22, 23, 24 › AC-23 (D17): renderea /banks/bcp-logo.svg sin fetch a wikimedia
+  [chromium] › gestion-pdfs/metadata-display.spec.ts:91:7 › metadata display — gestion-pdfs AC 19, 21, 22, 23, 24 › AC-24 (D18): muestra "Ciclo 26 dic 2025 - 25 ene 2026" con años explícitos
+  [chromium] › gestion-pdfs/ui-hub.spec.ts:22:7 › UI hub — gestion-pdfs AC 12, 13, 14 › AC-12: click "Mis PDFs" en nav navega a /app/pdfs
+  [chromium] › gestion-pdfs/ui-hub.spec.ts:31:7 › UI hub — gestion-pdfs AC 12, 13, 14 › AC-13: upload-zone muestra progress bar durante la subida
+  [chromium] › gestion-pdfs/ui-hub.spec.ts:49:7 › UI hub — gestion-pdfs AC 12, 13, 14 › AC-14: lista renderea card con bank, card_last4, status y fecha
+  [chromium] › gestion-pdfs/upload.spec.ts:25:7 › upload — gestion-pdfs AC 2-5 › AC-2: PDF válido vía UI input → aparece en la lista
+  [chromium] › gestion-pdfs/upload.spec.ts:38:7 › upload — gestion-pdfs AC 2-5 › AC-3: archivo .txt → backend retorna 400
+  [chromium] › gestion-pdfs/upload.spec.ts:44:7 › upload — gestion-pdfs AC 2-5 › AC-4: archivo > 10MB → backend retorna 413
+  [chromium] › gestion-pdfs/upload.spec.ts:50:7 › upload — gestion-pdfs AC 2-5 › AC-5: extensión .pdf sin magic bytes → backend retorna 400
+Total: 22 tests in 9 files

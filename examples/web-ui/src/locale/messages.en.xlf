@@ -1,0 +1,1173 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="es" target-language="en" datatype="plaintext" original="ng2.template">
+    <body>
+      <trans-unit id="error-card-retry" datatype="html">
+        <source>Reintentar</source>
+        <target>Retry</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/app-error-card-component/app-error-card-component.html</context>
+          <context context-type="linenumber">13,15</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="error-card-title" datatype="html">
+        <source>Error al cargar el contenido</source>
+        <target>Error loading content</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/app-error-card-component/app-error-card-component.ts</context>
+          <context context-type="linenumber">10</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="error-card-description" datatype="html">
+        <source>No se pudo cargar el contenido. Verifica tu conexión a internet e inténtalo de nuevo.</source>
+        <target>Could not load content. Check your internet connection and try again.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/app-error-card-component/app-error-card-component.ts</context>
+          <context context-type="linenumber">11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="loading-title" datatype="html">
+        <source> Agent Service </source>
+        <target> Agent Service </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/app-loading-component/app-loading-component.html</context>
+          <context context-type="linenumber">20,21</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="loading-subtitle" datatype="html">
+        <source> Plataforma de Inteligencia Artificial </source>
+        <target> Artificial Intelligence Platform </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/app-loading-component/app-loading-component.html</context>
+          <context context-type="linenumber">23,24</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="loading-signing-in" datatype="html">
+        <source> INICIANDO SESIÓN </source>
+        <target> SIGNING IN </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/app-loading-component/app-loading-component.html</context>
+          <context context-type="linenumber">35,36</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="evaluations-table-empty" datatype="html">
+        <source>No hay evaluaciones disponibles.</source>
+        <target>No evaluations available.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/evaluations-table-component/evaluations-table-component.html</context>
+          <context context-type="linenumber">13,16</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="evaluations-table-count" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{ group.evaluations.length }}"/> evaluación(es)</source>
+        <target><x id="INTERPOLATION" equiv-text="{{ group.evaluations.length }}"/> evaluation(s)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/evaluations-table-component/evaluations-table-component.html</context>
+          <context context-type="linenumber">24,25</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="evaluations-table-challenge-header" datatype="html">
+        <source>Challenge</source>
+        <target>Challenge</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/evaluations-table-component/evaluations-table-component.html</context>
+          <context context-type="linenumber">32,33</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="evaluations-table-name-header" datatype="html">
+        <source>Nombre</source>
+        <target>Name</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/evaluations-table-component/evaluations-table-component.html</context>
+          <context context-type="linenumber">34,35</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="evaluations-table-lastname-header" datatype="html">
+        <source>Apellido</source>
+        <target>Last Name</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/evaluations-table-component/evaluations-table-component.html</context>
+          <context context-type="linenumber">35,36</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="evaluations-table-email-header" datatype="html">
+        <source>Email</source>
+        <target>Email</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/evaluations-table-component/evaluations-table-component.html</context>
+          <context context-type="linenumber">36,38</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="evaluations-table-score-header" datatype="html">
+        <source>Puntaje</source>
+        <target>Score</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/evaluations-table-component/evaluations-table-component.html</context>
+          <context context-type="linenumber">38,39</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="evaluations-table-date-header" datatype="html">
+        <source>Fecha</source>
+        <target>Date</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/evaluations-table-component/evaluations-table-component.html</context>
+          <context context-type="linenumber">39,42</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="evaluations-table-submitted-prompt" datatype="html">
+        <source>Prompt Enviado</source>
+        <target>Submitted Prompt</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/evaluations-table-component/evaluations-table-component.html</context>
+          <context context-type="linenumber">79,81</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="evaluations-table-assistant-feedback" datatype="html">
+        <source>Feedback del Asistente</source>
+        <target>Assistant Feedback</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/evaluations-table-component/evaluations-table-component.html</context>
+          <context context-type="linenumber">89,92</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="feedback-criteria-compliance" datatype="html">
+        <source>Cumplimiento de Criterios</source>
+        <target>Criteria Compliance</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/evaluations-table-component/evaluations-table-component.html</context>
+          <context context-type="linenumber">96,98</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="feedback-prompt-engineering" datatype="html">
+        <source>Prompt Engineering</source>
+        <target>Prompt Engineering</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/evaluations-table-component/evaluations-table-component.html</context>
+          <context context-type="linenumber">108,109</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="feedback-recommendations" datatype="html">
+        <source>Recomendaciones</source>
+        <target>Recommendations</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/evaluations-table-component/evaluations-table-component.html</context>
+          <context context-type="linenumber">120,121</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="feedback-score-justification" datatype="html">
+        <source>Justificación del Puntaje</source>
+        <target>Score Justification</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/evaluations-table-component/evaluations-table-component.html</context>
+          <context context-type="linenumber">132,134</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="evaluations-table-showing" datatype="html">
+        <source> Mostrando <x id="INTERPOLATION" equiv-text="{{ adapter().currentOffset() + 1 }}"/>–<x id="INTERPOLATION_1" equiv-text="{{ adapter().currentOffset() + adapter().evaluations().length }}"/> de <x id="INTERPOLATION_2" equiv-text="{{ adapter().totalCount() }}"/> </source>
+        <target> Showing <x id="INTERPOLATION" equiv-text="{{ adapter().currentOffset() + 1 }}"/>–<x id="INTERPOLATION_1" equiv-text="{{ adapter().currentOffset() + adapter().evaluations().length }}"/> of <x id="INTERPOLATION_2" equiv-text="{{ adapter().totalCount() }}"/> </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/evaluations-table-component/evaluations-table-component.html</context>
+          <context context-type="linenumber">156,158</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="evaluations-table-previous" datatype="html">
+        <source>Anterior</source>
+        <target>Previous</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/evaluations-table-component/evaluations-table-component.html</context>
+          <context context-type="linenumber">162,164</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="evaluations-table-next" datatype="html">
+        <source>Siguiente</source>
+        <target>Next</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/evaluations-table-component/evaluations-table-component.html</context>
+          <context context-type="linenumber">167</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="evaluations-load-error-title" datatype="html">
+        <source>Error al cargar las evaluaciones</source>
+        <target>Error loading evaluations</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/evaluations-table-component/evaluations-table-component.ts</context>
+          <context context-type="linenumber">24</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="evaluations-load-error-description" datatype="html">
+        <source>No se pudieron cargar las evaluaciones. Verifica tu conexión e inténtalo de nuevo.</source>
+        <target>Could not load evaluations. Check your connection and try again.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/evaluations-table-component/evaluations-table-component.ts</context>
+          <context context-type="linenumber">25</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="my-evaluations-back" datatype="html">
+        <source>Volver</source>
+        <target>Back</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/nav-toolbar-component/nav-toolbar-component.html</context>
+          <context context-type="linenumber">6,8</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="auth-admin-evaluations" datatype="html">
+        <source>Evaluaciones</source>
+        <target>Evaluations</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/user-profile-component/user-profile-component.ts</context>
+          <context context-type="linenumber">42,44</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="auth-admin-ranking" datatype="html">
+        <source>Ranking</source>
+        <target>Ranking</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/user-profile-component/user-profile-component.ts</context>
+          <context context-type="linenumber">48,49</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="auth-my-evaluations" datatype="html">
+        <source>Mis Evaluaciones</source>
+        <target>My Evaluations</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/user-profile-component/user-profile-component.ts</context>
+          <context context-type="linenumber">55,57</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/user-profile-component/user-profile-component.ts</context>
+          <context context-type="linenumber">99,101</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="auth-logout" datatype="html">
+        <source>Cerrar Sesión</source>
+        <target>Sign Out</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/user-profile-component/user-profile-component.ts</context>
+          <context context-type="linenumber">61,62</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/user-profile-component/user-profile-component.ts</context>
+          <context context-type="linenumber">105,106</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="auth-participant" datatype="html">
+        <source>Participante</source>
+        <target>Participant</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/user-profile-component/user-profile-component.ts</context>
+          <context context-type="linenumber">90,92</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="auth-access" datatype="html">
+        <source>Acceso</source>
+        <target>Access</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/user-profile-component/user-profile-component.ts</context>
+          <context context-type="linenumber">121,122</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="auth-login" datatype="html">
+        <source>Iniciar Sesión</source>
+        <target>Sign In</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/user-profile-component/user-profile-component.ts</context>
+          <context context-type="linenumber">122,124</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="loading" datatype="html">
+        <source>Cargando...</source>
+        <target>Loading...</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/common/workshop-card-component/workshop-card-component.html</context>
+          <context context-type="linenumber">25,27</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="eval-modal-title" datatype="html">
+        <source><x id="START_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;i class=&quot;fas fa-clipboard-check&quot;&gt;"/><x id="CLOSE_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;/i&gt;"/> Evaluación del Reto </source>
+        <target><x id="START_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;i class=&quot;fas fa-clipboard-check&quot;&gt;"/><x id="CLOSE_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;/i&gt;"/> Challenge Evaluation </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/evaluation-modal-component/evaluation-modal.component.ts</context>
+          <context context-type="linenumber">43,45</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="eval-modal-step" datatype="html">
+        <source>Paso <x id="INTERPOLATION" equiv-text="{{ stepIndex() + 1 }}"/> de <x id="INTERPOLATION_1" equiv-text="{{ totalSteps() }}"/> · <x id="INTERPOLATION_2" equiv-text="{{ challengeTitle() }}"/></source>
+        <target>Step <x id="INTERPOLATION" equiv-text="{{ stepIndex() + 1 }}"/> of <x id="INTERPOLATION_1" equiv-text="{{ totalSteps() }}"/> · <x id="INTERPOLATION_2" equiv-text="{{ challengeTitle() }}"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/evaluation-modal-component/evaluation-modal.component.ts</context>
+          <context context-type="linenumber">46,47</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="eval-modal-close-title" datatype="html">
+        <source>Cerrar y quedarme en este paso</source>
+        <target>Close and stay on this step</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/evaluation-modal-component/evaluation-modal.component.ts</context>
+          <context context-type="linenumber">52,53</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="eval-modal-prompt-label" datatype="html">
+        <source> Pega el prompt que utilizaste para resolver el reto: </source>
+        <target> Paste the prompt you used to solve the challenge: </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/evaluation-modal-component/evaluation-modal.component.ts</context>
+          <context context-type="linenumber">65,66</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="eval-modal-prompt-placeholder" datatype="html">
+        <source>Escribe o pega tu prompt aquí...</source>
+        <target>Type or paste your prompt here...</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/evaluation-modal-component/evaluation-modal.component.ts</context>
+          <context context-type="linenumber">70,71</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="eval-modal-completed" datatype="html">
+        <source>Evaluación completada</source>
+        <target>Evaluation completed</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/evaluation-modal-component/evaluation-modal.component.ts</context>
+          <context context-type="linenumber">87,89</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="eval-modal-not-saved" datatype="html">
+        <source>El asistente no registró la evaluación. No es posible avanzar.</source>
+        <target>The assistant did not record the evaluation. You cannot proceed.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/evaluation-modal-component/evaluation-modal.component.ts</context>
+          <context context-type="linenumber">102,104</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="eval-modal-evaluate-btn" datatype="html">
+        <source><x id="START_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;i class=&quot;fas fa-paper-plane mr-2&quot;&gt;"/><x id="CLOSE_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;/i&gt;"/>Evaluar </source>
+        <target><x id="START_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;i class=&quot;fas fa-paper-plane mr-2&quot;&gt;"/><x id="CLOSE_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;/i&gt;"/>Evaluate </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/evaluation-modal-component/evaluation-modal.component.ts</context>
+          <context context-type="linenumber">123,124</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="eval-modal-retry-btn" datatype="html">
+        <source><x id="START_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;i class=&quot;fas fa-redo mr-2&quot;&gt;"/><x id="CLOSE_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;/i&gt;"/>Reintentar </source>
+        <target><x id="START_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;i class=&quot;fas fa-redo mr-2&quot;&gt;"/><x id="CLOSE_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;/i&gt;"/>Retry </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/evaluation-modal-component/evaluation-modal.component.ts</context>
+          <context context-type="linenumber">127,128</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="eval-modal-continue-btn" datatype="html">
+        <source> Continuar → </source>
+        <target> Continue → </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/evaluation-modal-component/evaluation-modal.component.ts</context>
+          <context context-type="linenumber">133,135</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="eval-modal-status-init" datatype="html">
+        <source>Evaluando tu prompt...</source>
+        <target>Evaluating your prompt...</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/evaluation-modal-component/evaluation-modal.component.ts</context>
+          <context context-type="linenumber">166</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="eval-modal-status-session" datatype="html">
+        <source>Sesión iniciada, analizando...</source>
+        <target>Session started, analyzing...</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/evaluation-modal-component/evaluation-modal.component.ts</context>
+          <context context-type="linenumber">177</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="eval-modal-status-reasoning" datatype="html">
+        <source>El agente está razonando...</source>
+        <target>The agent is reasoning...</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/evaluation-modal-component/evaluation-modal.component.ts</context>
+          <context context-type="linenumber">180</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="eval-modal-status-tool" datatype="html">
+        <source>Consultando herramienta: <x id="toolName" equiv-text="e.content.name"/>...</source>
+        <target>Querying tool: <x id="toolName" equiv-text="e.content.name"/>...</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/evaluation-modal-component/evaluation-modal.component.ts</context>
+          <context context-type="linenumber">184</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="eval-modal-status-processing" datatype="html">
+        <source>Procesando resultados...</source>
+        <target>Processing results...</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/evaluation-modal-component/evaluation-modal.component.ts</context>
+          <context context-type="linenumber">199</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="eval-modal-status-generating" datatype="html">
+        <source>Generando evaluación...</source>
+        <target>Generating evaluation...</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/evaluation-modal-component/evaluation-modal.component.ts</context>
+          <context context-type="linenumber">203</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="eval-modal-status-connecting" datatype="html">
+        <source>Conectando con el agente...</source>
+        <target>Connecting to the agent...</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/evaluation-modal-component/evaluation-modal.component.ts</context>
+          <context context-type="linenumber">226</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="eval-modal-error" datatype="html">
+        <source>Error al evaluar. Puedes omitir e intentar más tarde.</source>
+        <target>Error evaluating. You can skip and try again later.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/evaluation-modal-component/evaluation-modal.component.ts</context>
+          <context context-type="linenumber">251</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="login-title" datatype="html">
+        <source>GitHub Copilot Workshops</source>
+        <target>GitHub Copilot Workshops</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/login-component/login-component.html</context>
+          <context context-type="linenumber">18,19</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="login-subtitle" datatype="html">
+        <source>Accede al contenido del workshop</source>
+        <target>Access the workshop content</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/login-component/login-component.html</context>
+          <context context-type="linenumber">19,21</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="login-tab-participant" datatype="html">
+        <source>Participante</source>
+        <target>Participant</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/login-component/login-component.html</context>
+          <context context-type="linenumber">28,30</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="login-tab-instructor" datatype="html">
+        <source>Instructor</source>
+        <target>Instructor</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/login-component/login-component.html</context>
+          <context context-type="linenumber">35,37</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="login-name-label" datatype="html">
+        <source>Nombre</source>
+        <target>Name</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/login-component/login-component.html</context>
+          <context context-type="linenumber">42,43</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="login-name-placeholder" datatype="html">
+        <source>Tu nombre</source>
+        <target>Your name</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/login-component/login-component.html</context>
+          <context context-type="linenumber">49,50</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="login-name-required" datatype="html">
+        <source>El nombre es requerido</source>
+        <target>Name is required</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/login-component/login-component.html</context>
+          <context context-type="linenumber">53,55</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="login-lastname-label" datatype="html">
+        <source>Apellido</source>
+        <target>Last Name</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/login-component/login-component.html</context>
+          <context context-type="linenumber">57,59</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="login-lastname-placeholder" datatype="html">
+        <source>Tu apellido</source>
+        <target>Your last name</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/login-component/login-component.html</context>
+          <context context-type="linenumber">64,65</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="login-lastname-required" datatype="html">
+        <source>El apellido es requerido</source>
+        <target>Last name is required</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/login-component/login-component.html</context>
+          <context context-type="linenumber">68,70</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="login-email-label" datatype="html">
+        <source>Email</source>
+        <target>Email</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/login-component/login-component.html</context>
+          <context context-type="linenumber">72,74</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="login-email-required" datatype="html">
+        <source>El email es requerido</source>
+        <target>Email is required</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/login-component/login-component.html</context>
+          <context context-type="linenumber">82,83</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="login-email-invalid" datatype="html">
+        <source>Ingresa un email válido</source>
+        <target>Enter a valid email</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/login-component/login-component.html</context>
+          <context context-type="linenumber">84,86</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="login-registering" datatype="html">
+        <source>Registrando...</source>
+        <target>Registering...</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/login-component/login-component.html</context>
+          <context context-type="linenumber">98,99</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="login-participant-button" datatype="html">
+        <source>Ingresar como Participante</source>
+        <target>Join as Participant</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/login-component/login-component.html</context>
+          <context context-type="linenumber">100,102</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="login-instructor-description" datatype="html">
+        <source> Accede al contenido exclusivo para instructores y gestiona tus workshops de GitHub Copilot. </source>
+        <target> Access exclusive instructor content and manage your GitHub Copilot workshops. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/login-component/login-component.html</context>
+          <context context-type="linenumber">109,111</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="login-signing-in" datatype="html">
+        <source>Iniciando sesión...</source>
+        <target>Signing in...</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/login-component/login-component.html</context>
+          <context context-type="linenumber">122,123</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="login-microsoft-button" datatype="html">
+        <source>Iniciar con Microsoft</source>
+        <target>Sign in with Microsoft</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/login-component/login-component.html</context>
+          <context context-type="linenumber">130,132</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="login-powered-by" datatype="html">
+        <source> Powered by Microsoft Azure </source>
+        <target> Powered by Microsoft Azure </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/login-component/login-component.html</context>
+          <context context-type="linenumber">141,143</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="my-evaluations-title" datatype="html">
+        <source>Mis Evaluaciones</source>
+        <target>My Evaluations</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/user-evaluations-component/user-evaluations-component.html</context>
+          <context context-type="linenumber">6,7</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="loading-workshop" datatype="html">
+        <source>Cargando taller...</source>
+        <target>Loading workshop...</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-component/workshop-component.html</context>
+          <context context-type="linenumber">6,9</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="workshop-not-found" datatype="html">
+        <source>El workshop que buscas no existe o no está disponible en este momento. Por favor, verifica la URL o regresa a la lista de workshops.</source>
+        <target>The workshop you are looking for does not exist or is not available at this time. Please verify the URL or return to the workshop list.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-component/workshop-component.html</context>
+          <context context-type="linenumber">20,21</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="back-to-workshops" datatype="html">
+        <source>Volver a la lista de workshops</source>
+        <target>Back to workshop list</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-component/workshop-component.html</context>
+          <context context-type="linenumber">29,31</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="instructor-mode-badge" datatype="html">
+        <source>Modo Instructor</source>
+        <target>Instructor Mode</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-component/workshop-component.html</context>
+          <context context-type="linenumber">49,50</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="instructor-view" datatype="html">
+        <source>Vista de Instructor</source>
+        <target>Instructor View</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-component/workshop-component.html</context>
+          <context context-type="linenumber">67,68</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="student-view" datatype="html">
+        <source>Vista de Estudiante</source>
+        <target>Student View</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-component/workshop-component.html</context>
+          <context context-type="linenumber">70,71</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="export-workshop-title" datatype="html">
+        <source>Exportar workshop</source>
+        <target>Export workshop</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-component/workshop-component.html</context>
+          <context context-type="linenumber">80,81</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="export-workshop" datatype="html">
+        <source>Exportar</source>
+        <target>Export</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-component/workshop-component.html</context>
+          <context context-type="linenumber">84,85</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="export-format" datatype="html">
+        <source>Formato</source>
+        <target>Format</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-component/workshop-component.html</context>
+          <context context-type="linenumber">96,97</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="step-of" datatype="html">
+        <source> Paso <x id="INTERPOLATION" equiv-text="{{ step.stepIndex + 1 }}"/> de <x id="INTERPOLATION_1" equiv-text="{{ workshop.steps.length }}"/> </source>
+        <target> Step <x id="INTERPOLATION" equiv-text="{{ step.stepIndex + 1 }}"/> of <x id="INTERPOLATION_1" equiv-text="{{ workshop.steps.length }}"/> </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-component/workshop-component.html</context>
+          <context context-type="linenumber">132,133</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="workshop-completed" datatype="html">
+        <source> ¡Workshop Completado! 🎉 </source>
+        <target> Workshop Completed! 🎉 </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-component/workshop-component.html</context>
+          <context context-type="linenumber">160</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="previous" datatype="html">
+        <source> ← Anterior </source>
+        <target> ← Previous </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-component/workshop-component.html</context>
+          <context context-type="linenumber">188</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="next" datatype="html">
+        <source> Siguiente → </source>
+        <target> Next → </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-component/workshop-component.html</context>
+          <context context-type="linenumber">202</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="next-requires-evaluation" datatype="html">
+        <source>Evaluación requerida</source>
+        <target>Evaluation required</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-component/workshop-component.html</context>
+          <context context-type="linenumber">207,208</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="step-evaluated" datatype="html">
+        <source>Evaluado</source>
+        <target>Evaluated</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-component/workshop-component.html</context>
+          <context context-type="linenumber">212,213</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="restart" datatype="html">
+        <source><x id="START_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;i class=&quot;fas fa-redo-alt&quot;&gt;"/><x id="CLOSE_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;/i&gt;"/> Reiniciar </source>
+        <target><x id="START_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;i class=&quot;fas fa-redo-alt&quot;&gt;"/><x id="CLOSE_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;/i&gt;"/> Restart </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-component/workshop-component.html</context>
+          <context context-type="linenumber">225,226</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="back-to-start" datatype="html">
+        <source>Volver al inicio</source>
+        <target>Back to home</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-component/workshop-component.html</context>
+          <context context-type="linenumber">227,228</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="load-workshop-error-title" datatype="html">
+        <source>Error al cargar el taller</source>
+        <target>Error loading workshop</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-component/workshop-component.ts</context>
+          <context context-type="linenumber">30</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="load-workshop-error-description" datatype="html">
+        <source>No se pudo cargar el taller. Verifica tu conexión a internet e inténtalo de nuevo.</source>
+        <target>Could not load the workshop. Check your internet connection and try again.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-component/workshop-component.ts</context>
+          <context context-type="linenumber">31</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="copy-to-clipboard" datatype="html">
+        <source>Copiar al portapapeles</source>
+        <target>Copy to clipboard</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-component/workshop-component.ts</context>
+          <context context-type="linenumber">255</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-component/workshop-component.ts</context>
+          <context context-type="linenumber">256</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="evaluations-title" datatype="html">
+        <source>Evaluaciones</source>
+        <target>Evaluations</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-evaluations-component/workshop-evaluations-component.html</context>
+          <context context-type="linenumber">6,7</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="welcome-title" datatype="html">
+        <source> GitHub Copilot Workshops </source>
+        <target> GitHub Copilot Workshops </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-list-component/workshop-list-component.html</context>
+          <context context-type="linenumber">28,29</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-list-component/workshop-list-component.html</context>
+          <context context-type="linenumber">57,58</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="welcome-title-compact" datatype="html">
+        <source> GitHub Copilot Workshops </source>
+        <target> GitHub Copilot Workshops </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-list-component/workshop-list-component.html</context>
+          <context context-type="linenumber">28,29</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="welcome-description" datatype="html">
+        <source> Descubre talleres prácticos diseñados para maximizar tu productividad con GitHub Copilot. Desde fundamentos hasta técnicas avanzadas en SQL, QA, Java, NodeJS y Fullstack. </source>
+        <target> Discover hands-on workshops designed to maximize your productivity with GitHub Copilot. From fundamentals to advanced techniques in SQL, QA, Java, NodeJS, and Fullstack. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-list-component/workshop-list-component.html</context>
+          <context context-type="linenumber">60,61</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="badge-learn-doing" datatype="html">
+        <source>Aprende Haciendo</source>
+        <target>Learn by Doing</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-list-component/workshop-list-component.html</context>
+          <context context-type="linenumber">66,67</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="badge-accelerate" datatype="html">
+        <source>Acelera tu Desarrollo</source>
+        <target>Accelerate Your Development</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-list-component/workshop-list-component.html</context>
+          <context context-type="linenumber">70,71</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="badge-quality-code" datatype="html">
+        <source>Código de Calidad</source>
+        <target>Quality Code</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-list-component/workshop-list-component.html</context>
+          <context context-type="linenumber">74,75</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="available-workshops" datatype="html">
+        <source>Talleres Disponibles</source>
+        <target>Available Workshops</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-list-component/workshop-list-component.html</context>
+          <context context-type="linenumber">92,94</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="filter-by-tags" datatype="html">
+        <source> Filtrar por Tags <x id="START_BLOCK_IF" equiv-text="@if (selectedTags().length &gt; 0) {"/><x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;ml-2 px-2 py-0.5 bg-purple-600 text-white text-xs rounded-full&quot;&gt;"/> <x id="INTERPOLATION" equiv-text="{{ selectedTags().length }}"/> <x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/><x id="CLOSE_BLOCK_IF" equiv-text="}"/></source>
+        <target> Filter by Tags <x id="START_BLOCK_IF" equiv-text="@if (selectedTags().length &gt; 0) {"/><x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;ml-2 px-2 py-0.5 bg-purple-600 text-white text-xs rounded-full&quot;&gt;"/> <x id="INTERPOLATION" equiv-text="{{ selectedTags().length }}"/> <x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/><x id="CLOSE_BLOCK_IF" equiv-text="}"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-list-component/workshop-list-component.html</context>
+          <context context-type="linenumber">101,107</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="select-tags" datatype="html">
+        <source>Seleccionar Tags</source>
+        <target>Select Tags</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-list-component/workshop-list-component.html</context>
+          <context context-type="linenumber">115,116</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="clear-filters" datatype="html">
+        <source> Limpiar filtros </source>
+        <target> Clear filters </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-list-component/workshop-list-component.html</context>
+          <context context-type="linenumber">120</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="loading-workshops" datatype="html">
+        <source>Cargando talleres...</source>
+        <target>Loading workshops...</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-list-component/workshop-list-component.html</context>
+          <context context-type="linenumber">149,151</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="filtering-by" datatype="html">
+        <source>Filtrando por:</source>
+        <target>Filtering by:</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-list-component/workshop-list-component.html</context>
+          <context context-type="linenumber">165,166</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="no-workshops-found" datatype="html">
+        <source>No se encontraron workshops que coincidan con los filtros seleccionados. Intenta ajustar los criterios de búsqueda.</source>
+        <target>No workshops found matching the selected filters. Try adjusting the search criteria.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-list-component/workshop-list-component.html</context>
+          <context context-type="linenumber">191,192</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="load-error-title" datatype="html">
+        <source>Error al cargar los talleres</source>
+        <target>Error loading workshops</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-list-component/workshop-list-component.ts</context>
+          <context context-type="linenumber">37</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="load-error-description" datatype="html">
+        <source>No se pudieron cargar los talleres. Verifica tu conexión a internet e inténtalo de nuevo.</source>
+        <target>Could not load workshops. Check your internet connection and try again.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-list-component/workshop-list-component.ts</context>
+          <context context-type="linenumber">38</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="tips" datatype="html">
+        <source>Consejos</source>
+        <target>Tips</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-navigation-component/workshop-navigation-component.html</context>
+          <context context-type="linenumber">19,20</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="copied" datatype="html">
+        <source>Copiado!</source>
+        <target>Copied!</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-navigation-component/workshop-navigation-component.ts</context>
+          <context context-type="linenumber">29</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="copy-content-button" datatype="html">
+        <source>Copiar contenido</source>
+        <target>Copy content</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-navigation-component/workshop-navigation-component.ts</context>
+          <context context-type="linenumber">29</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ranking-title" datatype="html">
+        <source>Ranking</source>
+        <target>Ranking</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-rankings-component/workshop-rankings-component.html</context>
+          <context context-type="linenumber">6,7</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ranking-no-workshops" datatype="html">
+        <source>No hay workshops con evaluaciones disponibles.</source>
+        <target>No workshops with evaluations available.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-rankings-component/workshop-rankings-component.html</context>
+          <context context-type="linenumber">24,27</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ranking-load-error-title" datatype="html">
+        <source>Error al cargar la tabla de posiciones</source>
+        <target>Error loading rankings</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-rankings-component/workshop-rankings-component.html</context>
+          <context context-type="linenumber">60,61</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ranking-load-error-description" datatype="html">
+        <source>No se pudieron obtener las puntuaciones de los participantes. Intenta seleccionar el workshop de nuevo.</source>
+        <target>Could not retrieve participant scores. Try selecting the workshop again.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-rankings-component/workshop-rankings-component.html</context>
+          <context context-type="linenumber">61,63</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="retry-button" datatype="html">
+        <source>Reintentar</source>
+        <target>Retry</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-rankings-component/workshop-rankings-component.html</context>
+          <context context-type="linenumber">66,67</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ranking-participants" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{ data.rows.length }}"/> participante(s)</source>
+        <target><x id="INTERPOLATION" equiv-text="{{ data.rows.length }}"/> participant(s)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-rankings-component/workshop-rankings-component.html</context>
+          <context context-type="linenumber">75,76</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ranking-user-header" datatype="html">
+        <source>Usuario</source>
+        <target>User</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-rankings-component/workshop-rankings-component.html</context>
+          <context context-type="linenumber">83,84</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ranking-average-header" datatype="html">
+        <source>Promedio</source>
+        <target>Average</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-rankings-component/workshop-rankings-component.html</context>
+          <context context-type="linenumber">87,89</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ranking-workshops-load-error-title" datatype="html">
+        <source>Error al cargar los workshops</source>
+        <target>Error loading workshops</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-rankings-component/workshop-rankings-component.ts</context>
+          <context context-type="linenumber">25</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ranking-workshops-load-error-description" datatype="html">
+        <source>No se pudieron cargar los workshops. Verifica tu conexión e inténtalo de nuevo.</source>
+        <target>Could not load workshops. Check your connection and try again.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/workshop-rankings-component/workshop-rankings-component.ts</context>
+          <context context-type="linenumber">26</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="auth-go-chatbot" datatype="html">
+        <source>Agente Virtual</source>
+        <target>Virtual Agent</target>
+      </trans-unit>
+      <trans-unit id="load-guide-error-title" datatype="html">
+        <source>Error al cargar la guía del instructor</source>
+        <target>Error loading instructor guide</target>
+      </trans-unit>
+      <trans-unit id="load-guide-error-description" datatype="html">
+        <source>No se pudo cargar la guía de resolución. El taller se cargó correctamente pero la vista de instructor no estará disponible.</source>
+        <target>Could not load the resolution guide. The workshop loaded successfully but the instructor view will not be available.</target>
+      </trans-unit>
+      <trans-unit id="conversations-list-title" datatype="html">
+        <source>Conversaciones</source>
+        <target>Conversations</target>
+      </trans-unit>
+      <trans-unit id="conversations-list-new-conversation" datatype="html">
+        <source>Nueva Conversación</source>
+        <target>New Conversation</target>
+      </trans-unit>
+      <trans-unit id="conversations-list-loading" datatype="html">
+        <source>Cargando conversaciones...</source>
+        <target>Loading conversations...</target>
+      </trans-unit>
+      <trans-unit id="conversations-list-error" datatype="html">
+        <source>Error al cargar conversaciones</source>
+        <target>Error loading conversations</target>
+      </trans-unit>
+      <trans-unit id="conversations-list-empty" datatype="html">
+        <source>No tienes conversaciones aún</source>
+        <target>You have no conversations yet</target>
+      </trans-unit>
+      <trans-unit id="conversations-list-loading-more" datatype="html">
+        <source>Cargando...</source>
+        <target>Loading...</target>
+      </trans-unit>
+      <trans-unit id="conversations-list-load-more" datatype="html">
+        <source>Cargar más</source>
+        <target>Load more</target>
+      </trans-unit>
+      <trans-unit id="new-conversation-header-title" datatype="html">
+        <source>Nueva Conversación</source>
+        <target>New Conversation</target>
+      </trans-unit>
+      <trans-unit id="chat-header-title" datatype="html">
+        <source>Conversación</source>
+        <target>Conversation</target>
+      </trans-unit>
+      <trans-unit id="chat-loading" datatype="html">
+        <source>Cargando mensajes...</source>
+        <target>Loading messages...</target>
+      </trans-unit>
+      <trans-unit id="chat-empty-title" datatype="html">
+        <source>No hay mensajes aún</source>
+        <target>No messages yet</target>
+      </trans-unit>
+      <trans-unit id="chat-empty-description" datatype="html">
+        <source>Escribe un mensaje para comenzar la conversación.</source>
+        <target>Type a message to start the conversation.</target>
+      </trans-unit>
+      <trans-unit id="quick-actions-title" datatype="html">
+        <source>Acciones Rápidas</source>
+        <target>Quick Actions</target>
+      </trans-unit>
+      <trans-unit id="quick-actions-description" datatype="html">
+        <source>Selecciona una acción para comenzar</source>
+        <target>Select an action to get started</target>
+      </trans-unit>
+      <trans-unit id="quick-action-prompt-title" datatype="html">
+        <source>Quiero un prompt</source>
+        <target>I want a prompt</target>
+      </trans-unit>
+      <trans-unit id="quick-action-prompt-desc" datatype="html">
+        <source>Solicita un prompt al agente virtual que te ayude a mejorar tus capacidades de prompt engineering</source>
+        <target>Request a prompt from the virtual agent to help you improve your prompt engineering skills</target>
+      </trans-unit>
+      <trans-unit id="quick-action-prompt-text" datatype="html">
+        <source>Quiero que me ayudes a generar un prompt de: [Categoria] para [Objetivo]</source>
+        <target>I want you to help me generate a prompt for: [Category] for [Objective]</target>
+      </trans-unit>
+      <trans-unit id="quick-action-challenge-title" datatype="html">
+        <source>Quiero un reto</source>
+        <target>I want a challenge</target>
+      </trans-unit>
+      <trans-unit id="quick-action-challenge-desc" datatype="html">
+        <source>Solicita un reto al agente virtual para que te ayude a practicar tus capacidades de prompt engineering</source>
+        <target>Request a challenge from the virtual agent to help you practice your prompt engineering skills</target>
+      </trans-unit>
+      <trans-unit id="quick-action-challenge-text" datatype="html">
+        <source>Quiero que me ayudes a generar un reto de: [Categoria] para [Objetivo]</source>
+        <target>I want you to help me generate a challenge for: [Category] for [Objective]</target>
+      </trans-unit>
+      <trans-unit id="quick-action-eval-title" datatype="html">
+        <source>Quiero una evaluación</source>
+        <target>I want an evaluation</target>
+      </trans-unit>
+      <trans-unit id="quick-action-eval-desc" datatype="html">
+        <source>Solicita una evaluación al agente virtual para alguno de los retos</source>
+        <target>Request an evaluation from the virtual agent for one of the challenges</target>
+      </trans-unit>
+      <trans-unit id="quick-action-eval-text" datatype="html">
+        <source>Quiero que evalues mi prompt para el reto <x id="challengeTitle" equiv-text="challengeTitle"/> del workshop <x id="workshopTitle" equiv-text="workshopTitle"/>
+[Coloca tu prompt aqui]</source>
+        <target>I want you to evaluate my prompt for the challenge <x id="challengeTitle" equiv-text="challengeTitle"/> from the workshop <x id="workshopTitle" equiv-text="workshopTitle"/>
+[Place your prompt here]</target>
+      </trans-unit>
+      <trans-unit id="challenge-modal-title" datatype="html">
+        <source>Seleccionar Reto para Evaluación</source>
+        <target>Select Challenge for Evaluation</target>
+      </trans-unit>
+      <trans-unit id="challenge-modal-close-title" datatype="html">
+        <source>Cerrar</source>
+        <target>Close</target>
+      </trans-unit>
+      <trans-unit id="challenge-modal-workshop-label" datatype="html">
+        <source>Workshop</source>
+        <target>Workshop</target>
+      </trans-unit>
+      <trans-unit id="challenge-modal-loading-workshops" datatype="html">
+        <source>Cargando workshops...</source>
+        <target>Loading workshops...</target>
+      </trans-unit>
+      <trans-unit id="challenge-modal-workshop-placeholder" datatype="html">
+        <source>Selecciona un workshop</source>
+        <target>Select a workshop</target>
+      </trans-unit>
+      <trans-unit id="challenge-modal-challenge-label" datatype="html">
+        <source>Reto</source>
+        <target>Challenge</target>
+      </trans-unit>
+      <trans-unit id="challenge-modal-loading-challenges" datatype="html">
+        <source>Cargando retos...</source>
+        <target>Loading challenges...</target>
+      </trans-unit>
+      <trans-unit id="challenge-modal-no-challenges" datatype="html">
+        <source>Este workshop no tiene retos disponibles.</source>
+        <target>This workshop has no available challenges.</target>
+      </trans-unit>
+      <trans-unit id="challenge-modal-error-workshops" datatype="html">
+        <source>Error al cargar workshops.</source>
+        <target>Error loading workshops.</target>
+      </trans-unit>
+      <trans-unit id="challenge-modal-error-workshops-desc" datatype="html">
+        <source>No se pudieron cargar los workshops. Verifica tu conexión e inténtalo de nuevo.</source>
+        <target>Could not load workshops. Check your connection and try again.</target>
+      </trans-unit>
+      <trans-unit id="challenge-modal-retry" datatype="html">
+        <source>Reintentar</source>
+        <target>Retry</target>
+      </trans-unit>
+      <trans-unit id="challenge-modal-error-challenges" datatype="html">
+        <source>Error al cargar retos.</source>
+        <target>Error loading challenges.</target>
+      </trans-unit>
+      <trans-unit id="challenge-modal-error-challenges-desc" datatype="html">
+        <source>No se pudieron cargar los retos. Verifica tu conexión e inténtalo de nuevo.</source>
+        <target>Could not load challenges. Check your connection and try again.</target>
+      </trans-unit>
+      <trans-unit id="challenge-modal-retry-challenge" datatype="html">
+        <source>Reintentar</source>
+        <target>Retry</target>
+      </trans-unit>
+      <trans-unit id="challenge-modal-challenge-placeholder" datatype="html">
+        <source>Selecciona un reto</source>
+        <target>Select a challenge</target>
+      </trans-unit>
+      <trans-unit id="challenge-modal-warning" datatype="html">
+        <source>Si quieres una mejor experiencia te recomendamos tomar el workshop</source>
+        <target>For a better experience we recommend taking the workshop</target>
+      </trans-unit>
+      <trans-unit id="challenge-modal-preview-label" datatype="html">
+        <source>Vista previa del reto</source>
+        <target>Challenge preview</target>
+      </trans-unit>
+      <trans-unit id="challenge-modal-cancel" datatype="html">
+        <source>Cancelar</source>
+        <target>Cancel</target>
+      </trans-unit>
+      <trans-unit id="challenge-modal-next" datatype="html">
+        <source>Siguiente</source>
+        <target>Next</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

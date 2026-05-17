@@ -1,0 +1,43 @@
+=== Test bootstrap_mount_failure (20 tests) ===
+============================= test session starts ==============================
+collecting ... collected 20 items
+
+tests/integration/framework/test_bootstrap_mount_failure.py::TestFoundryMountFailureMarksHealthDegraded::test_credential_missing_marks_health_degraded PASSED [  5%]
+tests/integration/framework/test_bootstrap_mount_failure.py::TestFoundryMountFailureMarksHealthDegraded::test_client_construction_raises_marks_health_degraded PASSED [ 10%]
+tests/integration/framework/test_bootstrap_mount_failure.py::TestFoundryMountFailureMarksHealthDegraded::test_client_construction_raises_logs_critical_with_event_code PASSED [ 15%]
+tests/integration/framework/test_bootstrap_mount_failure.py::TestFoundryMountFailureMarksHealthDegraded::test_happy_path_publishes_client_and_does_not_mark_health PASSED [ 20%]
+tests/integration/framework/test_bootstrap_mount_failure.py::TestBlobMountFailureMarksHealthDegraded::test_managed_identity_credential_missing_marks_health_degraded PASSED [ 25%]
+tests/integration/framework/test_bootstrap_mount_failure.py::TestBlobMountFailureMarksHealthDegraded::test_managed_identity_client_construction_raises_marks_degraded PASSED [ 30%]
+tests/integration/framework/test_bootstrap_mount_failure.py::TestBlobMountFailureMarksHealthDegraded::test_managed_identity_construction_raises_logs_critical PASSED [ 35%]
+tests/integration/framework/test_bootstrap_mount_failure.py::TestBlobMountFailureMarksHealthDegraded::test_connection_string_happy_path_publishes_client_without_marking_health PASSED [ 40%]
+tests/integration/framework/test_bootstrap_mount_failure.py::test_foundry_mount_partial_failure_resets_state_clients_to_none PASSED [ 45%]
+tests/integration/framework/test_bootstrap_mount_failure.py::test_registry_startup_exception_detail_is_sanitized PASSED [ 50%]
+tests/integration/framework/test_bootstrap_mount_failure.py::test_blob_startup_connection_string_init_error_detail_sanitized PASSED [ 55%]
+tests/integration/framework/test_bootstrap_mount_failure.py::test_blob_startup_container_access_failure_detail_sanitized PASSED [ 60%]
+tests/integration/framework/test_bootstrap_mount_failure.py::test_mark_mount_failed_initializes_state_health_when_missing PASSED [ 65%]
+tests/integration/framework/test_bootstrap_mount_failure.py::test_mark_mount_failed_initializes_state_health_when_none PASSED [ 70%]
+tests/integration/framework/test_bootstrap_mount_failure.py::test_credential_provider_empty_token_branch_detail_sanitized PASSED [ 75%]
+tests/integration/framework/test_bootstrap_mount_failure.py::test_history_provider_verify_failure_error_field_sanitized PASSED [ 80%]
+tests/integration/framework/test_bootstrap_mount_failure.py::test_storage_provider_build_failure_detail_sanitized PASSED [ 85%]
+tests/integration/framework/test_bootstrap_mount_failure.py::test_credential_provider_probe_failure_detail_sanitized PASSED [ 90%]
+tests/integration/framework/test_bootstrap_mount_failure.py::test_workflow_provider_load_failure_errors_extra_sanitized PASSED [ 95%]
+tests/integration/framework/test_bootstrap_mount_failure.py::test_integration_foundry_mount_failure_readiness_503 PASSED [100%]
+
+============================== 20 passed in 1.07s ==============================
+
+=== Full suite ===
+tests/unit/test_widget_registry.py .....                                 [ 85%]
+tests/unit/workflows/test_categorizer.py ............                    [ 89%]
+tests/unit/workflows/test_extractor.py ...........................       [100%]
+
+====================== 269 passed, 3 deselected in 21.43s ======================
+
+=== Lints ===
+All checks passed!
+
+=== Mutation summary ===
+M1 GAP-BB MountConfigurationError → RuntimeError: 1 FAILED (detected)
+M2 GAP-GG guard borrado: 2 FAILED (detected)
+M3 GAP-SS EmptyToken → friendly string: 1 FAILED (detected)
+M4 GAP-TT error_type → error: str(exc): 1 FAILED (detected)
+M5 GAP-AA stub auto_migrate: presence verificada (desacopla Postgres)

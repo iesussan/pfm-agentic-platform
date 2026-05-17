@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Agentic Platform Engineering</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+</head>
+<body>
+  <app-root>
+    <!-- Shown while APP_INITIALIZER processes MSAL redirect; Angular replaces this on bootstrap -->
+    <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0f172a,#1e293b,#111827)">
+      <div style="text-align:center;color:#cbd5e1">
+        <div style="width:40px;height:40px;border:3px solid rgba(255,255,255,.2);border-top-color:#2dd4bf;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto"></div>
+        <p style="margin-top:16px;font-family:system-ui,sans-serif;font-size:14px;font-weight:600">Cargando...</p>
+      </div>
+    </div>
+    <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+  </app-root>
+</body>
+</html>

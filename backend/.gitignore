@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+.eggs/
+*.egg-info/
+*.egg
+
+# Tests / lint
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+
+# Build
+dist/
+build/
+
+# uv
+uv.lock
+.uv/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Local data
+.local/

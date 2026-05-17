@@ -1,0 +1,61 @@
+{
+  "_meta": {
+    "fixture": "examples/visa/Enero2026.PDF.pdf",
+    "generated_at": "2026-05-10",
+    "review_status": "human-reviewed against PDF source",
+    "notes": [
+      "Fixture canónico revisado contra el PDF de Enero 2026 del cliente Sanchez Arrieta Jesus Alberto (cliente 54363).",
+      "31 transacciones: 27 en PEN + 4 en USD.",
+      "PAGO: BANCA MOVIL aparece 2 veces (1 PEN saldando 2012.11, 1 USD saldando 191.00).",
+      "Año inferido por mes: Dic → 2025 (period_start year), Ene → 2026 (period_end year)."
+    ]
+  },
+  "header": {
+    "card_last4": "7703",
+    "period_start": "2025-12-26",
+    "period_end": "2026-01-25",
+    "payment_due_date": "2026-02-23",
+    "linea_credito_soles": "20700.00",
+    "linea_utilizada_soles": "2339.35",
+    "credito_disponible_soles": "18360.65",
+    "pago_minimo_soles": "71.76",
+    "pago_minimo_usd": "10.00",
+    "pago_total_soles": "2000.14",
+    "pago_total_usd": "99.10",
+    "tea_compras_soles": "75.00",
+    "tea_compras_usd": "66.00"
+  },
+  "transactions": [
+    {"fecha_proceso": "2025-12-29", "fecha_consumo": "2025-12-26", "descripcion": "MFAE01 GUARDIA PERUANA LIMA PE", "tipo_operacion": "CONSUMO", "monto": "38.60", "currency": "PEN"},
+    {"fecha_proceso": "2025-12-29", "fecha_consumo": "2025-12-27", "descripcion": "GALAX MARKET Chorrillos PE", "tipo_operacion": "CONSUMO", "monto": "18.50", "currency": "PEN"},
+    {"fecha_proceso": "2026-01-02", "fecha_consumo": "2025-12-31", "descripcion": "EBN*NETFLIX LIMA PE", "tipo_operacion": "CONSUMO", "monto": "52.90", "currency": "PEN"},
+    {"fecha_proceso": "2026-01-05", "fecha_consumo": "2026-01-05", "descripcion": "PAGO BANCA MOVIL", "tipo_operacion": "PAGO", "monto": "-2012.11", "currency": "PEN"},
+    {"fecha_proceso": "2026-01-05", "fecha_consumo": "2026-01-02", "descripcion": "Smart Fit Peru MIRAFLORES PE", "tipo_operacion": "CONSUMO", "monto": "111.38", "currency": "PEN"},
+    {"fecha_proceso": "2026-01-06", "fecha_consumo": "2026-01-05", "descripcion": "MF I 11 REAL GUARDIA C LIMA PE", "tipo_operacion": "CONSUMO", "monto": "14.70", "currency": "PEN"},
+    {"fecha_proceso": "2026-01-07", "fecha_consumo": "2026-01-05", "descripcion": "133 PVEA GUARDIA CIVIL LIMA PE", "tipo_operacion": "CONSUMO", "monto": "34.20", "currency": "PEN"},
+    {"fecha_proceso": "2026-01-07", "fecha_consumo": "2026-01-06", "descripcion": "IZI*CHORRISALUD LIMA PE", "tipo_operacion": "CONSUMO", "monto": "50.00", "currency": "PEN"},
+    {"fecha_proceso": "2026-01-07", "fecha_consumo": "2026-01-06", "descripcion": "FARMA SOLUTIONS Santiago de S PE", "tipo_operacion": "CONSUMO", "monto": "80.00", "currency": "PEN"},
+    {"fecha_proceso": "2026-01-08", "fecha_consumo": "2026-01-06", "descripcion": "MFAA07 HUAYLAS METRO LIMA PE", "tipo_operacion": "CONSUMO", "monto": "32.20", "currency": "PEN"},
+    {"fecha_proceso": "2026-01-08", "fecha_consumo": "2026-01-07", "descripcion": "FARMA SOLUTIONS Santiago de S PE", "tipo_operacion": "CONSUMO", "monto": "190.00", "currency": "PEN"},
+    {"fecha_proceso": "2026-01-08", "fecha_consumo": "2026-01-07", "descripcion": "GALAX MARKET Chorrillos PE", "tipo_operacion": "CONSUMO", "monto": "48.00", "currency": "PEN"},
+    {"fecha_proceso": "2026-01-09", "fecha_consumo": "2026-01-08", "descripcion": "MFAG62 MATELLINI 2 LIMA PE", "tipo_operacion": "CONSUMO", "monto": "12.90", "currency": "PEN"},
+    {"fecha_proceso": "2026-01-09", "fecha_consumo": "2026-01-08", "descripcion": "MFAG62 MATELLINI 2 LIMA PE", "tipo_operacion": "CONSUMO", "monto": "13.50", "currency": "PEN"},
+    {"fecha_proceso": "2026-01-14", "fecha_consumo": "2026-01-13", "descripcion": "HOSP LA SOLIDARIDAD CH LIMA PE", "tipo_operacion": "CONSUMO", "monto": "106.50", "currency": "PEN"},
+    {"fecha_proceso": "2026-01-14", "fecha_consumo": "2026-01-13", "descripcion": "HOSP LA SOLIDARIDAD CH LIMA PE", "tipo_operacion": "CONSUMO", "monto": "26.00", "currency": "PEN"},
+    {"fecha_proceso": "2026-01-14", "fecha_consumo": "2026-01-13", "descripcion": "POLICLINICO SISOL CHOR LIMA PE", "tipo_operacion": "CONSUMO", "monto": "111.00", "currency": "PEN"},
+    {"fecha_proceso": "2026-01-15", "fecha_consumo": "2026-01-14", "descripcion": "SMARTFIT FAISANES LIMA PE", "tipo_operacion": "CONSUMO", "monto": "109.90", "currency": "PEN"},
+    {"fecha_proceso": "2026-01-16", "fecha_consumo": "2026-01-15", "descripcion": "LABORATORIOS ROE LIMA PE", "tipo_operacion": "CONSUMO", "monto": "292.00", "currency": "PEN"},
+    {"fecha_proceso": "2026-01-19", "fecha_consumo": "2026-01-16", "descripcion": "HOSP LA SOLIDARIDAD CH LIMA PE", "tipo_operacion": "CONSUMO", "monto": "26.00", "currency": "PEN"},
+    {"fecha_proceso": "2026-01-19", "fecha_consumo": "2026-01-16", "descripcion": "MFAA07 HUAYLAS METRO LIMA PE", "tipo_operacion": "CONSUMO", "monto": "274.80", "currency": "PEN"},
+    {"fecha_proceso": "2026-01-19", "fecha_consumo": "2026-01-18", "descripcion": "GALAX MARKET Chorrillos PE", "tipo_operacion": "CONSUMO", "monto": "33.00", "currency": "PEN"},
+    {"fecha_proceso": "2026-01-21", "fecha_consumo": "2026-01-20", "descripcion": "GALAX MARKET Chorrillos PE", "tipo_operacion": "CONSUMO", "monto": "13.50", "currency": "PEN"},
+    {"fecha_proceso": "2026-01-22", "fecha_consumo": "2026-01-21", "descripcion": "INSTITUTO NEUROMETABOL LIMA PE", "tipo_operacion": "CONSUMO", "monto": "200.00", "currency": "PEN"},
+    {"fecha_proceso": "2026-01-22", "fecha_consumo": "2026-01-21", "descripcion": "GALAX MARKET Chorrillos PE", "tipo_operacion": "CONSUMO", "monto": "24.00", "currency": "PEN"},
+    {"fecha_proceso": "2026-01-23", "fecha_consumo": "2026-01-22", "descripcion": "IKF 978 CHORRILLOS 6 LIMA PE", "tipo_operacion": "CONSUMO", "monto": "29.10", "currency": "PEN"},
+    {"fecha_proceso": "2026-01-23", "fecha_consumo": "2026-01-22", "descripcion": "MFAE01 GUARDIA PERUANA LIMA PE", "tipo_operacion": "CONSUMO", "monto": "40.80", "currency": "PEN"},
+    {"fecha_proceso": "2026-01-02", "fecha_consumo": "2025-12-31", "descripcion": "APPLE.COM/BILL 866-712-7753 CA", "tipo_operacion": "CONSUMO", "monto": "20.48", "currency": "USD"},
+    {"fecha_proceso": "2026-01-05", "fecha_consumo": "2026-01-05", "descripcion": "PAGO BANCA MOVIL", "tipo_operacion": "PAGO", "monto": "-191.00", "currency": "USD"},
+    {"fecha_proceso": "2026-01-05", "fecha_consumo": "2026-01-03", "descripcion": "APPLE.COM/BILL 866-712-7753 CA", "tipo_operacion": "CONSUMO", "monto": "13.14", "currency": "USD"},
+    {"fecha_proceso": "2026-01-12", "fecha_consumo": "2026-01-10", "descripcion": "AIRBNB * HMBZAYKDSR 511-708-9777 GB", "tipo_operacion": "CONSUMO", "monto": "65.48", "currency": "USD"}
+  ]
+}

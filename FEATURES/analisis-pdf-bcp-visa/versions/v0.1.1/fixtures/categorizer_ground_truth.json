@@ -1,0 +1,47 @@
+{
+  "_meta": {
+    "fixture": "examples/visa/Enero2026.PDF.pdf",
+    "generated_at": "2026-05-10",
+    "review_status": "human-curated ground truth for Categorizer eval",
+    "notes": [
+      "Ground truth manual para las 31 transacciones del fixture Enero2026.",
+      "Usado por tests con marker eval_llm (Capa 3 test strategy) — criterio F1 >= 0.95 sobre categoria_l1.",
+      "Categorias L1 son del enum cerrado en models.CategoriaL1 (13 valores).",
+      "Categoria L2 es string libre pero canónica para este review.",
+      "Convenciones peruanas: MF*/PVEA/METRO/TOTTUS = supermercado; GALAX MARKET = bodega; HOSP LA SOLIDARIDAD/SISOL = consulta salud pública; FARMA SOLUTIONS = farmacia; LABORATORIOS ROE = laboratorio clínico; SMARTFIT/Smart Fit = gimnasio; NETFLIX/APPLE.COM/BILL = suscripciones digitales; PAGO BANCA MOVIL = abono al estado de cuenta (NO es consumo)."
+    ]
+  },
+  "expected": [
+    {"i": 0,  "descripcion": "MFAE01 GUARDIA PERUANA LIMA PE",   "merchant_normalized": "Metro Guardia Peruana", "city": "Lima",        "categoria_l1": "Alimentación",     "categoria_l2": "Supermercado"},
+    {"i": 1,  "descripcion": "GALAX MARKET Chorrillos PE",       "merchant_normalized": "Galax Market",         "city": "Chorrillos",  "categoria_l1": "Alimentación",     "categoria_l2": "Bodega"},
+    {"i": 2,  "descripcion": "EBN*NETFLIX LIMA PE",              "merchant_normalized": "Netflix",              "city": "Lima",        "categoria_l1": "Suscripciones",    "categoria_l2": "Streaming video"},
+    {"i": 3,  "descripcion": "PAGO BANCA MOVIL",                 "merchant_normalized": "BCP Banca Móvil",      "city": null,          "categoria_l1": "Cargos bancarios", "categoria_l2": "Pago tarjeta"},
+    {"i": 4,  "descripcion": "Smart Fit Peru MIRAFLORES PE",     "merchant_normalized": "Smart Fit",            "city": "Miraflores",  "categoria_l1": "Bienestar",        "categoria_l2": "Gimnasio"},
+    {"i": 5,  "descripcion": "MF I 11 REAL GUARDIA C LIMA PE",   "merchant_normalized": "Metro Real Guardia",   "city": "Lima",        "categoria_l1": "Alimentación",     "categoria_l2": "Supermercado"},
+    {"i": 6,  "descripcion": "133 PVEA GUARDIA CIVIL LIMA PE",   "merchant_normalized": "Plaza Vea Guardia Civil", "city": "Lima",     "categoria_l1": "Alimentación",     "categoria_l2": "Supermercado"},
+    {"i": 7,  "descripcion": "IZI*CHORRISALUD LIMA PE",          "merchant_normalized": "Chorrisalud",          "city": "Lima",        "categoria_l1": "Salud",            "categoria_l2": "Consulta médica"},
+    {"i": 8,  "descripcion": "FARMA SOLUTIONS Santiago de S PE", "merchant_normalized": "Farma Solutions",      "city": "Santiago de Surco", "categoria_l1": "Salud",      "categoria_l2": "Farmacia"},
+    {"i": 9,  "descripcion": "MFAA07 HUAYLAS METRO LIMA PE",     "merchant_normalized": "Metro Huaylas",        "city": "Lima",        "categoria_l1": "Alimentación",     "categoria_l2": "Supermercado"},
+    {"i": 10, "descripcion": "FARMA SOLUTIONS Santiago de S PE", "merchant_normalized": "Farma Solutions",      "city": "Santiago de Surco", "categoria_l1": "Salud",      "categoria_l2": "Farmacia"},
+    {"i": 11, "descripcion": "GALAX MARKET Chorrillos PE",       "merchant_normalized": "Galax Market",         "city": "Chorrillos",  "categoria_l1": "Alimentación",     "categoria_l2": "Bodega"},
+    {"i": 12, "descripcion": "MFAG62 MATELLINI 2 LIMA PE",       "merchant_normalized": "Metro Matellini",      "city": "Lima",        "categoria_l1": "Alimentación",     "categoria_l2": "Supermercado"},
+    {"i": 13, "descripcion": "MFAG62 MATELLINI 2 LIMA PE",       "merchant_normalized": "Metro Matellini",      "city": "Lima",        "categoria_l1": "Alimentación",     "categoria_l2": "Supermercado"},
+    {"i": 14, "descripcion": "HOSP LA SOLIDARIDAD CH LIMA PE",   "merchant_normalized": "Hospital La Solidaridad", "city": "Lima",     "categoria_l1": "Salud",            "categoria_l2": "Consulta médica"},
+    {"i": 15, "descripcion": "HOSP LA SOLIDARIDAD CH LIMA PE",   "merchant_normalized": "Hospital La Solidaridad", "city": "Lima",     "categoria_l1": "Salud",            "categoria_l2": "Consulta médica"},
+    {"i": 16, "descripcion": "POLICLINICO SISOL CHOR LIMA PE",   "merchant_normalized": "Policlínico SISOL",    "city": "Lima",        "categoria_l1": "Salud",            "categoria_l2": "Consulta médica"},
+    {"i": 17, "descripcion": "SMARTFIT FAISANES LIMA PE",        "merchant_normalized": "Smart Fit",            "city": "Lima",        "categoria_l1": "Bienestar",        "categoria_l2": "Gimnasio"},
+    {"i": 18, "descripcion": "LABORATORIOS ROE LIMA PE",         "merchant_normalized": "Laboratorios ROE",     "city": "Lima",        "categoria_l1": "Salud",            "categoria_l2": "Laboratorio clínico"},
+    {"i": 19, "descripcion": "HOSP LA SOLIDARIDAD CH LIMA PE",   "merchant_normalized": "Hospital La Solidaridad", "city": "Lima",     "categoria_l1": "Salud",            "categoria_l2": "Consulta médica"},
+    {"i": 20, "descripcion": "MFAA07 HUAYLAS METRO LIMA PE",     "merchant_normalized": "Metro Huaylas",        "city": "Lima",        "categoria_l1": "Alimentación",     "categoria_l2": "Supermercado"},
+    {"i": 21, "descripcion": "GALAX MARKET Chorrillos PE",       "merchant_normalized": "Galax Market",         "city": "Chorrillos",  "categoria_l1": "Alimentación",     "categoria_l2": "Bodega"},
+    {"i": 22, "descripcion": "GALAX MARKET Chorrillos PE",       "merchant_normalized": "Galax Market",         "city": "Chorrillos",  "categoria_l1": "Alimentación",     "categoria_l2": "Bodega"},
+    {"i": 23, "descripcion": "INSTITUTO NEUROMETABOL LIMA PE",   "merchant_normalized": "Instituto Neurometabólico", "city": "Lima",   "categoria_l1": "Salud",            "categoria_l2": "Consulta médica"},
+    {"i": 24, "descripcion": "GALAX MARKET Chorrillos PE",       "merchant_normalized": "Galax Market",         "city": "Chorrillos",  "categoria_l1": "Alimentación",     "categoria_l2": "Bodega"},
+    {"i": 25, "descripcion": "IKF 978 CHORRILLOS 6 LIMA PE",     "merchant_normalized": "KFC",                  "city": "Chorrillos",  "categoria_l1": "Restaurantes",     "categoria_l2": "Fast food"},
+    {"i": 26, "descripcion": "MFAE01 GUARDIA PERUANA LIMA PE",   "merchant_normalized": "Metro Guardia Peruana", "city": "Lima",       "categoria_l1": "Alimentación",     "categoria_l2": "Supermercado"},
+    {"i": 27, "descripcion": "APPLE.COM/BILL 866-712-7753 CA",   "merchant_normalized": "Apple",                "city": null,          "categoria_l1": "Suscripciones",    "categoria_l2": "Apps y servicios digitales"},
+    {"i": 28, "descripcion": "PAGO BANCA MOVIL",                 "merchant_normalized": "BCP Banca Móvil",      "city": null,          "categoria_l1": "Cargos bancarios", "categoria_l2": "Pago tarjeta"},
+    {"i": 29, "descripcion": "APPLE.COM/BILL 866-712-7753 CA",   "merchant_normalized": "Apple",                "city": null,          "categoria_l1": "Suscripciones",    "categoria_l2": "Apps y servicios digitales"},
+    {"i": 30, "descripcion": "AIRBNB * HMBZAYKDSR 511-708-9777 GB", "merchant_normalized": "Airbnb",            "city": null,          "categoria_l1": "Viajes",           "categoria_l2": "Alojamiento"}
+  ]
+}

@@ -1,0 +1,8 @@
+feature: auth-oauth
+release: 0.1.2
+status: released
+artifacts:
+  spec: 0.1.2
+  plan: 0.1.2
+  tasks: 0.1.2
+last_updated: 2026-05-10

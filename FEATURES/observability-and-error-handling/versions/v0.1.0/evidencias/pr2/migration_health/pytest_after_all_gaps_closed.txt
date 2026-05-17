@@ -1,0 +1,32 @@
+============================= test session starts ==============================
+collected 252 items / 3 deselected / 249 selected
+
+tests/integration/framework/test_correlation_middleware.py ......        [  2%]
+tests/integration/framework/test_error_handlers.py ............          [  7%]
+tests/integration/framework/test_error_handlers_log_levels.py .......    [ 10%]
+tests/integration/framework/test_log_salt_enforcement.py ........        [ 13%]
+tests/integration/framework/test_migration_health.py .........           [ 16%]
+tests/integration/test_analysis_routes.py .....                          [ 18%]
+tests/integration/test_auth_routes.py ...                                [ 20%]
+tests/integration/test_pdfs_cleanup.py ..                                [ 20%]
+tests/integration/test_pdfs_routes.py ...........                        [ 25%]
+tests/integration/test_rls_users.py .....                                [ 27%]
+tests/unit/auth/test_external_jwks.py ....                               [ 28%]
+tests/unit/auth/test_external_validators.py ............                 [ 33%]
+tests/unit/auth/test_lookup_cache.py ...                                 [ 34%]
+tests/unit/auth/test_oauth_resolver.py ........                          [ 38%]
+tests/unit/auth/test_test_resolver.py ........                           [ 41%]
+tests/unit/framework/api/test_correlation_id.py ..........               [ 45%]
+tests/unit/framework/api/test_error_codes.py ..................          [ 52%]
+tests/unit/framework/foundry/test_errors.py ..............               [ 58%]
+tests/unit/framework/test_errors.py .............                        [ 63%]
+tests/unit/framework/test_pii.py ................                        [ 69%]
+tests/unit/pdfs/test_metadata_extractor.py ..........                    [ 73%]
+tests/unit/test_config.py ....                                           [ 75%]
+tests/unit/test_file_storage_adapter.py .........                        [ 79%]
+tests/unit/test_loader.py ........                                       [ 82%]
+tests/unit/test_widget_registry.py .....                                 [ 84%]
+tests/unit/workflows/test_categorizer.py ............                    [ 89%]
+tests/unit/workflows/test_extractor.py ...........................       [100%]
+
+====================== 249 passed, 3 deselected in 20.49s ======================

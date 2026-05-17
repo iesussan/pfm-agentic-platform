@@ -1,0 +1,14 @@
+src/framework/core/bootstrap/registry.py:51:            except Exception as exc:
+src/framework/core/bootstrap/registry.py:93:            except Exception as exc:
+src/framework/core/bootstrap/providers/storage_provider.py:25:        except Exception as exc:
+src/framework/core/bootstrap/providers/blob_provider.py:46:            except Exception as exc:
+src/framework/core/bootstrap/providers/blob_provider.py:84:        except Exception as exc:
+src/framework/core/bootstrap/providers/blob_provider.py:113:                except Exception as exc:
+src/framework/core/bootstrap/providers/credential_provider.py:38:        except Exception as exc:
+src/framework/core/bootstrap/providers/foundry_provider.py:94:        except Exception as exc:
+src/framework/core/bootstrap/lifespan.py:66:        except Exception as exc:
+src/framework/auth/external_jwks.py:80:            except Exception as exc:
+src/framework/auth/oauth_resolver.py:147:    except Exception as exc:  # noqa: BLE001
+src/framework/history_provider/registry.py:137:            except Exception as exc:
+src/framework/history_provider/adapters/file_storage_adapter.py:56:                except Exception:
+src/framework/api/routers/workflows_router.py:72:        except Exception as exc:

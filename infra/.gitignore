@@ -1,0 +1,30 @@
+# Terraform state
+*.tfstate
+*.tfstate.backup
+*.tfstate.*.backup
+
+# Terraform plan files (may contain sensitive data)
+*.tfplan
+*.plan
+
+# Terraform working directory
+.terraform/
+.terraform.lock.hcl
+
+# Crash logs
+crash.log
+crash.*.log
+
+# Override files
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# CLI config with credentials
+.terraformrc
+terraform.rc
+
+# Local working artifacts
+plan-*.tfplan
+*.auto.tfvars

@@ -1,0 +1,33 @@
+# T2.15 (RD11-3): oauth_resolver._users_repo() RuntimeError → ConfigError
+
+## Cambios
+
+- `backend/src/framework/auth/oauth_resolver.py:45-49`: import `ConfigError`.
+- `backend/src/framework/auth/oauth_resolver.py:68-78`: `_users_repo()` ahora raise `ConfigError(message, error_code="config.oauth_resolver_missing_dsn")` en lugar de `RuntimeError`.
+- `backend/tests/unit/auth/test_oauth_resolver.py:494-515`: test reescrito espera `ConfigError` + verifica `error_code` exacto.
+
+## Verificación
+
+```
+$ cd backend && .venv/bin/python -m pytest tests/unit/auth/test_oauth_resolver.py -v -q
+============================== 23 passed in 0.48s ==============================
+
+$ .venv/bin/python -m ruff check src/framework/auth/oauth_resolver.py
+All checks passed!
+
+$ grep -rn "raise RuntimeError(" src/framework/auth/
+src/framework/auth/users_repo.py:150:            raise RuntimeError("upsert_on_login no retornó fila")
+
+# (oauth_resolver.py = 0 matches ✅; users_repo.py:150 tracked como T2.16 todo)
+
+$ .venv/bin/python -m pytest -q
+336 passed, 3 deselected in 21.49s
+```
+
+## Trazabilidad
+
+- Hallazgo: rubber-duck #11 GAP RD11-3
+- Fuente: D6 (extender taxonomía consistencia a oauth_resolver)
+- error_code: `config.oauth_resolver_missing_dsn`
+- HTTP status post-cambio: 500 (mismo que antes; ConfigError extiende ProgrammerError)
+- Backward compat: comportamiento idéntico al ojo del consumidor (5xx + fail-fast bootstrap)

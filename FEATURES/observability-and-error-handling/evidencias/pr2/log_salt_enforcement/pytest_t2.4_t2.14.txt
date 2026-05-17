@@ -1,0 +1,17 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.13.11, pytest-9.0.3, pluggy-1.6.0 -- /Users/jesussan/github/personal/pfm/backend/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/jesussan/github/personal/pfm/backend
+configfile: pyproject.toml
+plugins: mock-3.15.1, cov-7.1.0, asyncio-1.4.0a2, anyio-4.13.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 6 items
+
+tests/integration/framework/test_log_salt_enforcement.py::test_prod_with_empty_salt_raises_config_error PASSED [ 16%]
+tests/integration/framework/test_log_salt_enforcement.py::test_prod_with_salt_does_not_raise PASSED [ 33%]
+tests/integration/framework/test_log_salt_enforcement.py::test_local_with_empty_salt_does_not_raise_and_warns_once PASSED [ 50%]
+tests/integration/framework/test_log_salt_enforcement.py::test_dev_with_empty_salt_does_not_raise_and_warns_once PASSED [ 66%]
+tests/integration/framework/test_log_salt_enforcement.py::test_local_with_salt_does_not_raise_and_no_warning PASSED [ 83%]
+tests/integration/framework/test_log_salt_enforcement.py::test_prod_critical_log_does_not_leak_salt_value PASSED [100%]
+
+============================== 6 passed in 0.78s ===============================

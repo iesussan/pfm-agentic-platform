@@ -1,0 +1,142 @@
+# =============================================================================
+# config/sample.toml — Plantilla de configuración para miluca
+# =============================================================================
+#
+# Cómo usar:
+#   1. Copiar a `config/local.toml` (gitignored).
+#   2. Llenar valores reales (Foundry endpoint, OAuth client ids, etc.).
+#   3. El backend lee `config/local.toml` por default; override vía:
+#        export MILUCA_CONFIG_PATH=/ruta/a/otro.toml
+#      o env vars de override:
+#        export MILUCA_API__PORT=8001
+#        export MILUCA_FOUNDRY__ENDPOINT=https://...
+#
+# Las secciones marcadas como "Locked" son configuración determinista del
+# producto; las demás se ajustan por ambiente.
+# =============================================================================
+
+
+# -----------------------------------------------------------------------------
+# [app] — Identidad de la aplicación
+# -----------------------------------------------------------------------------
+[app]
+title       = "miluca API"
+version     = "0.1.0"
+environment = "local"           # "local" | "dev" | "prod"
+log_level   = "INFO"             # "DEBUG" | "INFO" | "WARNING" | "ERROR"
+
+# `log_salt` — pepper para hash_user_id (framework/utils/pii.py).
+# OBLIGATORIO en environment == "prod": startup falla con ConfigError si vacío
+# (ver ADR-004 §1 y AC14 de observability-and-error-handling@>=0.1.0).
+# En "local"/"dev" es opcional: si vacío, se emite warning `pii.salt_missing`
+# una sola vez por proceso. Rotar invalidate correlación histórica de hashes.
+# log_salt    = "rotame-en-cada-deploy-prod-32-bytes-aleatorios"
+
+
+# -----------------------------------------------------------------------------
+# [api] — Servidor HTTP
+# -----------------------------------------------------------------------------
+[api]
+host                  = "0.0.0.0"
+port                  = 8000
+cors_allowed_origins  = ["http://localhost:4200", "http://127.0.0.1:4200"]
+
+
+# -----------------------------------------------------------------------------
+# [storage] — History/Checkpoint provider registry
+# -----------------------------------------------------------------------------
+[storage]
+backend            = "postgres"   # "file" (CI) | "postgres" (local/prod)
+file_dir           = "./.local/data"
+postgres_dsn       = "postgresql://miluca:milucalocal@localhost:5432/miluca"
+postgres_auto_migrate = true       # Aplica alembic upgrade head al boot
+enabled_providers  = ["checkpoint"]   # Fase 2: + "session", "conversation", "context", "compaction"
+
+
+# -----------------------------------------------------------------------------
+# [blob] — Azure Blob Storage (Azurite local o Storage Account remoto)
+# -----------------------------------------------------------------------------
+[blob]
+# Para Azurite local: connection_string. Para Azure remoto: account_url + auth_mode = "managed_identity"
+auth_mode         = "connection_string"   # "connection_string" | "managed_identity"
+account_url       = "http://127.0.0.1:10000/devstoreaccount1"
+container_pdfs    = "pdfs"
+
+# Azurite default connection string (NO secretos reales, hash conocido público)
+connection_string = "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://127.0.0.1:10000/devstoreaccount1;"
+
+
+# -----------------------------------------------------------------------------
+# [foundry] — Azure AI Foundry / Azure OpenAI
+# -----------------------------------------------------------------------------
+[foundry]
+# Auth via DefaultAzureCredential → AzureCliCredential local (az login activo)
+# En prod (Container App) → ManagedIdentityCredential automática
+auth_mode             = "managed_identity"   # solo "managed_identity"; sin api_key path
+
+project_endpoint      = "https://YOUR-FOUNDRY-PROJECT.cognitiveservices.azure.com"
+api_version           = "2025-01-01-preview"
+
+# Deployment names del recurso Foundry remoto
+deployment_full       = "gpt-5.4"
+deployment_mini       = "gpt-5.4-mini"
+
+
+# -----------------------------------------------------------------------------
+# [auth] — Resolver dinámico (Modelo A federación pura)
+# -----------------------------------------------------------------------------
+[auth]
+# Placeholder en framework-base; el feature `auth-oauth` lo reemplaza con
+# "framework.auth.oauth_resolver:resolve_oauth_user" (Modelo A federation pure).
+resolver         = "framework.api.auth:resolve_dev_user"
+
+
+# -----------------------------------------------------------------------------
+# [auth.google] — OAuth Google con GIS SDK frontend (Modelo A)
+# Frontend usa Google Identity Services, obtiene id_token client-side.
+# Backend solo valida el id_token contra JWKS Google. Sin client_secret,
+# sin redirect_uri, sin /token exchange backend.
+# -----------------------------------------------------------------------------
+[auth.google]
+client_id     = ""    # Google Cloud Console → OAuth Client (Web application). Filtro de aud.
+scopes        = "openid email profile"
+
+
+# -----------------------------------------------------------------------------
+# [auth.microsoft] — OAuth Microsoft (Outlook) vía MSAL Angular (PKCE client-side)
+# App Registration tipo SPA — single-tenant, cliente público. NO requiere
+# client_secret. tenant_id y app_client_id son FILTROS ACTIVOS de validación
+# del id_token (iss debe contener tenant_id, aud debe igualar app_client_id).
+# El backend SOLO VALIDA el id_token recibido del frontend.
+# -----------------------------------------------------------------------------
+[auth.microsoft]
+tenant_id          = ""    # Single-tenant — filtro activo de validación
+app_client_id      = ""    # App Registration de Azure (SPA) — filtro de aud
+scopes             = "openid email profile"
+
+
+# -----------------------------------------------------------------------------
+# [workflows] — Map de Workflow factories cargadas dinámicamente
+# -----------------------------------------------------------------------------
+[workflows]
+# Map: nombre_workflow → "module.path:factory_function"
+# El feature `analisis-pdf-bcp-visa` agrega "monthly_analysis"
+[workflows.factories]
+echo = "workflows.echo.workflow:create_echo"
+
+
+# -----------------------------------------------------------------------------
+# [widgets] — Mapping JSON tool_result → componente Angular
+# -----------------------------------------------------------------------------
+[widgets]
+result_widgets_path = "result_widgets.json"
+
+
+# -----------------------------------------------------------------------------
+# [telemetry] — OpenTelemetry exporter
+# -----------------------------------------------------------------------------
+[telemetry]
+otel_enabled              = true
+otel_exporter_endpoint    = ""              # Vacío en local = console exporter
+otel_service_name         = "miluca-backend"
+otel_sample_rate          = 1.0             # 1.0 = 100%, ajustar en prod a 0.1

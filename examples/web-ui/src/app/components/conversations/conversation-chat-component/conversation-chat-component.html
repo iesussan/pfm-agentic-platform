@@ -1,0 +1,42 @@
+<div class="flex flex-col w-full h-full bg-gray-900 rounded-sm  overflow-hidden">
+
+  <!-- Header -->
+  <div class="bg-gray-800 border-b border-gray-700/50 text-gray-100 px-4 py-3 flex items-center gap-2 shrink-0">
+    <i class="fas fa-comment-dots text-teal-400"></i>
+    <span class="font-bold text-sm" i18n="@@chat-header-title">Conversación</span>
+  </div>
+
+  <!-- Loading state -->
+  @if (isLoading()) {
+    <div class="flex-1 flex items-center justify-center">
+      <div class="flex items-center gap-2 text-gray-400 text-sm">
+        <div class="w-4 h-4 border-2 border-gray-600 border-t-teal-400 rounded-full animate-spin"></div>
+        <span i18n="@@chat-loading">Cargando mensajes...</span>
+      </div>
+    </div>
+  }
+
+  <!-- Load error state -->
+  @if (!isLoading() && loadError()) {
+    <div class="flex-1">
+      <app-error-card
+        [description]="loadError()!"
+        (retry)="retryLoad()">
+      </app-error-card>
+    </div>
+  }
+
+  <!-- Messages -->
+  @if (!isLoading() && !loadError()) {
+    <app-chat-messages
+      #chatMessages
+      class="flex-1 min-h-0"
+      [messages]="messages()"
+      [streamingText]="streamingText()"
+      [isStreaming]="isStreaming()"
+      [errorMessage]="errorMessage()"
+      (messageSent)="onMessageSent($event)"
+      (loadMore)="loadOlderMessages()">
+    </app-chat-messages>
+  }
+</div>

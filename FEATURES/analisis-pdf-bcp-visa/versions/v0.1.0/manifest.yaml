@@ -1,0 +1,12 @@
+feature: analisis-pdf-bcp-visa
+release: 0.1.0
+created_at: 2026-05-11
+artifacts:
+  spec: 0.1.0
+  plan: 0.1.0
+  tasks: 0.1.0
+status_at_snapshot: released
+evidence:
+  - evidencias/v0.1.0-verification.md
+  - fixtures/extractor_golden.json
+  - fixtures/categorizer_ground_truth.json

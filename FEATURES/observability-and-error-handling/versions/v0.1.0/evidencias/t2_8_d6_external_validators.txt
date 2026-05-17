@@ -1,0 +1,20 @@
+tests/unit/auth/test_external_validators_d6.py::TestHandlerIntegration::test_invalid_external_token_is_not_retryable PASSED [ 71%]
+tests/unit/auth/test_external_validators_d6.py::TestHandlerIntegration::test_email_not_verified_is_not_retryable PASSED [ 75%]
+tests/unit/auth/test_external_validators_d6.py::TestOAuthResolverPathPreserved::test_oauth_resolver_imports_email_not_verified_error PASSED [ 78%]
+tests/unit/auth/test_external_validators_d6.py::TestOAuthResolverPathPreserved::test_oauth_resolver_imports_invalid_external_token_error PASSED [ 82%]
+tests/unit/auth/test_external_validators_d6.py::TestOAuthResolverPathPreserved::test_oauth_resolver_source_catches_email_not_verified_specifically PASSED [ 85%]
+tests/unit/auth/test_external_validators_d6.py::TestOAuthResolverPathPreserved::test_oauth_resolver_source_catches_invalid_external_token_specifically PASSED [ 89%]
+tests/unit/auth/test_external_validators_d6.py::test_legacy_single_arg_construction_still_works[InvalidExternalTokenError] PASSED [ 92%]
+tests/unit/auth/test_external_validators_d6.py::test_legacy_single_arg_construction_still_works[EmailNotVerifiedError] PASSED [ 96%]
+tests/unit/auth/test_external_validators_d6.py::test_legacy_single_arg_construction_still_works[JWKSFetchError] PASSED [100%]
+
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.13.11-final-0 _______________
+
+Name                                        Stmts   Miss  Cover   Missing
+-------------------------------------------------------------------------
+src/framework/auth/external_jwks.py            62     39    37%   60-63, 66, 69, 72-74, 79-100, 103-110, 114-120
+src/framework/auth/external_validators.py      99     70    29%   36, 77-80, 84-87, 99-143, 155-174, 190-223, 241-264
+-------------------------------------------------------------------------
+TOTAL                                         161    109    32%
+============================== 28 passed in 0.37s ==============================

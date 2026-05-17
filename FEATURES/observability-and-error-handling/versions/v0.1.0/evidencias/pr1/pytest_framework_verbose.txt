@@ -1,0 +1,110 @@
+tests/unit/framework/api/test_error_codes.py::test_status_map_canonical[AuthProviderError-503] PASSED [ 13%]
+tests/unit/framework/api/test_error_codes.py::test_status_map_canonical[TransientError-503] PASSED [ 14%]
+tests/unit/framework/api/test_error_codes.py::test_status_map_canonical[DataCorruptionError-409] PASSED [ 15%]
+tests/unit/framework/api/test_error_codes.py::test_status_map_canonical[ProgrammerError-500] PASSED [ 16%]
+tests/unit/framework/api/test_error_codes.py::test_status_map_canonical[ConfigError-500] PASSED [ 17%]
+tests/unit/framework/api/test_error_codes.py::test_status_map_canonical[MilucaError-500] PASSED [ 18%]
+tests/unit/framework/api/test_error_codes.py::test_foundry_subclasses_inherit_status_via_mro[FoundryRateLimitError-503] PASSED [ 20%]
+tests/unit/framework/api/test_error_codes.py::test_foundry_subclasses_inherit_status_via_mro[FoundryUnavailableError-503] PASSED [ 21%]
+tests/unit/framework/api/test_error_codes.py::test_foundry_subclasses_inherit_status_via_mro[FoundryAuthError-401] FAILED [ 22%]
+tests/unit/framework/api/test_error_codes.py::test_status_map_has_no_unmapped_root_classes PASSED [ 23%]
+tests/unit/framework/api/test_error_codes.py::test_build_error_body_canonical_shape PASSED [ 24%]
+tests/unit/framework/api/test_error_codes.py::test_build_error_body_transient_has_retry_true PASSED [ 25%]
+tests/unit/framework/api/test_error_codes.py::test_build_error_body_auth_provider_has_retry_true PASSED [ 26%]
+tests/unit/framework/api/test_error_codes.py::test_build_error_body_invalid_credentials_has_retry_false PASSED [ 27%]
+tests/unit/framework/api/test_error_codes.py::test_build_error_body_business_has_retry_false PASSED [ 28%]
+tests/unit/framework/api/test_error_codes.py::test_build_error_body_foundry_rate_limit_has_retry_true PASSED [ 29%]
+tests/unit/framework/foundry/test_errors.py::test_rate_limit_429_classified PASSED [ 30%]
+tests/unit/framework/foundry/test_errors.py::test_auth_status_codes_classified[401] PASSED [ 31%]
+tests/unit/framework/foundry/test_errors.py::test_auth_status_codes_classified[403] PASSED [ 32%]
+tests/unit/framework/foundry/test_errors.py::test_5xx_classified_as_unavailable[500] PASSED [ 33%]
+tests/unit/framework/foundry/test_errors.py::test_5xx_classified_as_unavailable[502] PASSED [ 34%]
+tests/unit/framework/foundry/test_errors.py::test_5xx_classified_as_unavailable[503] PASSED [ 35%]
+tests/unit/framework/foundry/test_errors.py::test_5xx_classified_as_unavailable[504] PASSED [ 36%]
+tests/unit/framework/foundry/test_errors.py::test_4xx_not_auth_returns_none PASSED [ 37%]
+tests/unit/framework/foundry/test_errors.py::test_client_authentication_error_classified PASSED [ 38%]
+tests/unit/framework/foundry/test_errors.py::test_credential_unavailable_classified_as_unavailable PASSED [ 40%]
+tests/unit/framework/foundry/test_errors.py::test_service_request_error_classified PASSED [ 41%]
+tests/unit/framework/foundry/test_errors.py::test_service_response_error_classified PASSED [ 42%]
+tests/unit/framework/foundry/test_errors.py::test_unknown_exception_returns_none PASSED [ 43%]
+tests/unit/framework/foundry/test_errors.py::test_classifier_is_pure_does_not_modify_input PASSED [ 44%]
+tests/unit/framework/test_errors.py::test_miluca_error_is_exception PASSED [ 45%]
+tests/unit/framework/test_errors.py::test_default_error_codes[BusinessRuleError-business.rule_violation] PASSED [ 46%]
+tests/unit/framework/test_errors.py::test_default_error_codes[TransientError-transient.unavailable] PASSED [ 47%]
+tests/unit/framework/test_errors.py::test_default_error_codes[AuthProviderError-auth.provider_unavailable] PASSED [ 48%]
+tests/unit/framework/test_errors.py::test_default_error_codes[InvalidCredentialsError-auth.invalid_credentials] PASSED [ 49%]
+tests/unit/framework/test_errors.py::test_default_error_codes[DataCorruptionError-data.corruption] PASSED [ 50%]
+tests/unit/framework/test_errors.py::test_default_error_codes[ProgrammerError-programmer.bug] PASSED [ 51%]
+tests/unit/framework/test_errors.py::test_default_error_codes[ConfigError-config.invalid] PASSED [ 52%]
+tests/unit/framework/test_errors.py::test_custom_error_code_overrides_default PASSED [ 53%]
+tests/unit/framework/test_errors.py::test_auth_provider_error_is_transient PASSED [ 54%]
+tests/unit/framework/test_errors.py::test_invalid_credentials_is_not_transient PASSED [ 55%]
+tests/unit/framework/test_errors.py::test_config_error_is_programmer_error PASSED [ 56%]
+tests/unit/framework/test_errors.py::test_all_classes_str_returns_message PASSED [ 57%]
+tests/unit/framework/test_pii.py::test_hash_user_id_with_salt_returns_prefixed_truncated_hash PASSED [ 58%]
+tests/unit/framework/test_pii.py::test_hash_user_id_deterministic_for_same_inputs PASSED [ 60%]
+tests/unit/framework/test_pii.py::test_hash_user_id_different_for_different_users PASSED [ 61%]
+tests/unit/framework/test_pii.py::test_hash_user_id_different_for_different_salts PASSED [ 62%]
+tests/unit/framework/test_pii.py::test_hash_user_id_with_empty_salt_still_hashes PASSED [ 63%]
+tests/unit/framework/test_pii.py::test_hash_user_id_handles_unicode PASSED [ 64%]
+tests/unit/framework/test_pii.py::test_hash_user_id_empty_user_id_raises PASSED [ 65%]
+tests/unit/framework/test_pii.py::test_redact_blob_path_redacts_identifiable_segments[pdfs/user-abc-123/analysis-xyz/visa.pdf-pdfs/<redacted>/<redacted>/<redacted>.pdf] PASSED [ 66%]
+tests/unit/framework/test_pii.py::test_redact_blob_path_redacts_identifiable_segments[secret.pdf-<redacted>.pdf] PASSED [ 67%]
+tests/unit/framework/test_pii.py::test_redact_blob_path_redacts_identifiable_segments[pdfs/user-1/data-pdfs/<redacted>/<redacted>] PASSED [ 68%]
+tests/unit/framework/test_pii.py::test_redact_blob_path_redacts_identifiable_segments[https://account.blob.core.windows.net/container/u-1/f.pdf-https://account.blob.core.windows.net/container/<redacted>/<redacted>.pdf] PASSED [ 69%]
+tests/unit/framework/test_pii.py::test_redact_blob_path_preserves_known_prefixes PASSED [ 70%]
+tests/unit/framework/test_pii.py::test_redact_blob_path_empty_returns_empty PASSED [ 71%]
+tests/unit/framework/test_pii.py::test_warn_if_salt_missing_emits_once_per_process PASSED [ 72%]
+tests/unit/framework/test_pii.py::test_warn_if_salt_missing_no_emit_when_salt_present PASSED [ 73%]
+tests/unit/framework/test_pii.py::test_warn_if_salt_missing_no_emit_in_prod PASSED [ 74%]
+tests/integration/framework/test_correlation_middleware.py::test_incoming_header_is_propagated_to_response PASSED [ 75%]
+tests/integration/framework/test_correlation_middleware.py::test_missing_header_generates_uuid_and_propagates PASSED [ 76%]
+tests/integration/framework/test_correlation_middleware.py::test_invalid_header_generates_new_uuid PASSED [ 77%]
+tests/integration/framework/test_correlation_middleware.py::test_consecutive_requests_have_independent_correlation_ids PASSED [ 78%]
+tests/integration/framework/test_correlation_middleware.py::test_context_vars_cleared_after_request PASSED [ 80%]
+tests/integration/framework/test_correlation_middleware.py::test_uuid_format_is_valid_uuid4 PASSED [ 81%]
+tests/integration/framework/test_error_handlers.py::test_business_rule_error_returns_422_with_canonical_body PASSED [ 82%]
+tests/integration/framework/test_error_handlers.py::test_invalid_credentials_returns_401 PASSED [ 83%]
+tests/integration/framework/test_error_handlers.py::test_auth_provider_returns_503_with_retry_true PASSED [ 84%]
+tests/integration/framework/test_error_handlers.py::test_transient_returns_503_with_retry_true PASSED [ 85%]
+tests/integration/framework/test_error_handlers.py::test_data_corruption_returns_409 PASSED [ 86%]
+tests/integration/framework/test_error_handlers.py::test_programmer_error_returns_500 PASSED [ 87%]
+tests/integration/framework/test_error_handlers.py::test_foundry_rate_limit_inherits_503_via_mro PASSED [ 88%]
+tests/integration/framework/test_error_handlers.py::test_foundry_auth_inherits_500_via_mro_as_config_error PASSED [ 89%]
+tests/integration/framework/test_error_handlers.py::test_http_exception_preserves_status_and_adds_correlation_id PASSED [ 90%]
+tests/integration/framework/test_error_handlers.py::test_request_validation_error_returns_422_with_canonical_body PASSED [ 91%]
+tests/integration/framework/test_error_handlers.py::test_unhandled_exception_returns_500_without_leaking_internals PASSED [ 92%]
+tests/integration/framework/test_error_handlers.py::test_correlation_id_propagates_from_request_header PASSED [ 93%]
+tests/integration/framework/test_error_handlers_log_levels.py::test_transient_error_logged_as_warning_not_critical PASSED [ 94%]
+tests/integration/framework/test_error_handlers_log_levels.py::test_auth_provider_error_logged_as_warning PASSED [ 95%]
+tests/integration/framework/test_error_handlers_log_levels.py::test_invalid_credentials_logged_as_info PASSED [ 96%]
+tests/integration/framework/test_error_handlers_log_levels.py::test_business_rule_logged_as_info PASSED [ 97%]
+tests/integration/framework/test_error_handlers_log_levels.py::test_data_corruption_logged_as_critical PASSED [ 98%]
+tests/integration/framework/test_error_handlers_log_levels.py::test_programmer_error_logged_as_critical PASSED [100%]
+
+=================================== FAILURES ===================================
+_____ test_foundry_subclasses_inherit_status_via_mro[FoundryAuthError-401] _____
+
+exc_cls = <class 'framework.foundry.errors.FoundryAuthError'>
+expected_status = 401
+
+    @pytest.mark.parametrize(
+        "exc_cls,expected_status",
+        [
+            (FoundryRateLimitError, 503),  # subclase de TransientError
+            (FoundryUnavailableError, 503),  # subclase de AuthProviderError → TransientError
+            (FoundryAuthError, 401),  # subclase de InvalidCredentialsError
+        ],
+    )
+    def test_foundry_subclasses_inherit_status_via_mro(
+        exc_cls: type[MilucaError], expected_status: int
+    ) -> None:
+        exc = exc_cls("foundry test")
+>       assert _status_for_exception(exc) == expected_status
+E       AssertionError: assert 500 == 401
+E        +  where 500 = _status_for_exception(FoundryAuthError('foundry test'))
+
+tests/unit/framework/api/test_error_codes.py:62: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/framework/api/test_error_codes.py::test_foundry_subclasses_inherit_status_via_mro[FoundryAuthError-401]
+========================= 1 failed, 94 passed in 0.35s =========================

@@ -1,0 +1,715 @@
+# Instrucciones para GitHub Copilot — Metodología SDD consistente
+
+> Versión corregida y consistente basada en `copilot-instructions.md` del proyecto.
+>
+> Objetivo: mantener la intención original de Spec-Driven Development, eliminando contradicciones sobre estados, versionado, snapshots, Definition of Done, ADRs, fixtures, hotfixes y flujo de implementación.
+
+---
+
+## 1. Principios rectores
+
+Estas instrucciones aplican a todo trabajo de desarrollo en este repositorio. GitHub Copilot, agentes automatizados y colaboradores humanos deben seguirlas estrictamente.
+
+La metodología del repositorio es **Spec-Driven Development (SDD)**:
+
+1. Primero se define **qué** debe hacer el feature y **por qué**.
+2. Luego se define **cómo** se implementará.
+3. Después se descompone el trabajo en tareas verificables.
+4. Solo entonces se implementa.
+5. La versión se cierra únicamente cuando existe evidencia de verificación.
+
+La implementación sin especificación aprobada está prohibida, salvo en el flujo controlado de hotfix definido en este documento.
+
+---
+
+## 2. Estructura obligatoria de features
+
+Todo feature debe vivir dentro de `/FEATURES` en la raíz del repositorio.
+
+```text
+/FEATURES/<nombre-feature>/
+├── feature.yaml       # Estado global del feature y release activo
+├── spec.md            # Especificación funcional y técnica
+├── plan.md            # Plan de implementación derivado de la spec
+├── tasks.md           # Lista de tareas accionables y verificables
+├── CHANGELOG.md       # Historial de releases del feature
+├── fixtures/          # Golden data propia del feature, cuando aplique
+├── evidencias/        # Evidencia de validación por release
+└── versions/
+    ├── v1.0.0/        # Snapshot inmutable de un release cerrado
+    │   ├── feature.yaml
+    │   ├── spec.md
+    │   ├── plan.md
+    │   ├── tasks.md
+    │   ├── CHANGELOG.md
+    │   ├── manifest.yaml
+    │   └── evidencias/
+    └── ...
+```
+
+Reglas:
+
+- Ningún feature debe vivir fuera de `/FEATURES`.
+- El nombre del directorio del feature debe estar en `kebab-case` y ser descriptivo.
+- Cada feature debe ser autónomo y autocontenido.
+- `fixtures/` aloja golden data propia del feature.
+- Datos compartidos por dominio viven fuera del feature, por ejemplo en `examples/<dominio>/`, y la spec debe declarar exactamente qué datos consume.
+- `evidencias/` contiene logs, screenshots, sesiones grabadas, reportes de tests o cualquier evidencia usada para cerrar un release.
+
+---
+
+## 3. Modelo de artefactos
+
+Cada feature tiene cuatro artefactos principales:
+
+| Artefacto | Propósito | Responsable de |
+|---|---|---|
+| `feature.yaml` | Estado global del feature y release activo | ciclo de vida del feature |
+| `spec.md` | Qué debe lograrse y por qué | contrato funcional, técnico y criterios de aceptación |
+| `plan.md` | Cómo se implementará | arquitectura, decisiones técnicas, riesgos, hallazgos |
+| `tasks.md` | Cómo se ejecutará el trabajo | tareas verificables, estado de ejecución y evidencia |
+
+---
+
+## 4. Estados permitidos
+
+Para evitar mezclar madurez documental con ejecución, existen estados separados para el feature y para cada artefacto.
+
+### 4.1 Estados del feature
+
+El estado global vive en `feature.yaml`.
+
+```yaml
+feature: <nombre-feature>
+release: X.Y.Z
+status: draft | approved | in_progress | implemented | verified | released | deprecated
+artifacts:
+  spec: X.Y.Z
+  plan: X.Y.Z
+  tasks: X.Y.Z
+```
+
+Significado:
+
+| Estado | Significado |
+|---|---|
+| `draft` | El feature está siendo definido. No se permite implementación. |
+| `approved` | Spec, plan y tasks están aprobados. Se permite iniciar implementación. |
+| `in_progress` | Hay implementación en curso basada en tasks aprobadas. |
+| `implemented` | Todas las tasks aprobadas fueron implementadas. Falta verificación completa o cierre. |
+| `verified` | Tests, criterios de aceptación y evidencias requeridas fueron validadas. |
+| `released` | Snapshot inmutable creado y changelog actualizado. |
+| `deprecated` | El feature queda obsoleto o reemplazado. |
+
+### 4.2 Estados de artefactos
+
+Cada `spec.md`, `plan.md` y `tasks.md` usa su propio estado.
+
+```yaml
+status: draft | approved | superseded | deprecated
+```
+
+Significado:
+
+| Estado | Significado |
+|---|---|
+| `draft` | Artefacto en construcción. No bloquea ni habilita implementación. |
+| `approved` | Artefacto válido para derivar el siguiente paso o implementar. |
+| `superseded` | Artefacto reemplazado por una versión posterior. |
+| `deprecated` | Artefacto obsoleto por decisión explícita. |
+
+`implemented` no se usa como estado de artefacto. La implementación pertenece al estado global del feature y al estado de cada task.
+
+---
+
+## 5. Flujo SDD obligatorio
+
+Todo feature sigue este flujo:
+
+```text
+1. Crear o actualizar feature.yaml
+2. Crear o actualizar spec.md
+3. Aprobar spec.md
+4. Crear o actualizar plan.md desde la spec aprobada
+5. Aprobar plan.md
+6. Crear o actualizar tasks.md desde el plan aprobado
+7. Aprobar tasks.md
+8. Marcar feature.yaml como approved
+9. Implementar únicamente las tasks aprobadas
+10. Registrar hallazgos operativos cuando aparezcan
+11. Verificar criterios de aceptación, tests y evidencias
+12. Marcar feature.yaml como verified
+13. Actualizar CHANGELOG.md
+14. Crear snapshot inmutable en versions/vX.Y.Z/
+15. Marcar feature.yaml como released
+```
+
+Regla clave:
+
+> El snapshot se crea al final, no antes de implementar. Debe representar el estado verificado y cerrado del release.
+
+---
+
+## 6. Spec ejecutable
+
+Toda spec debe declarar expectativas concretas y verificables.
+
+Según la naturaleza del feature:
+
+### 6.1 Lógica determinística
+
+Aplica a parsers, extractores, formatters, validators, cálculos, reglas de negocio puras o transformaciones de datos.
+
+La spec debe incluir golden data:
+
+- input concreto
+- output esperado exacto
+- reglas de comparación
+- ubicación de fixtures, si los datos no están embebidos en la spec
+
+Ejemplo:
+
+```markdown
+## Golden data
+
+Input: fixtures/input-001.json
+Expected output: fixtures/expected-001.json
+Comparison: exact JSON match ignoring property order
+```
+
+### 6.2 Flujo, UX o integración
+
+La spec debe incluir al menos un escenario ejecutable en formato Given / When / Then.
+
+Ejemplo:
+
+```markdown
+## Escenario AC-001
+
+Given un usuario autenticado con permisos válidos
+When crea una solicitud con campos obligatorios completos
+Then el sistema responde 201
+And retorna el identificador de la solicitud creada
+```
+
+### 6.3 Regla de aprobación de spec
+
+Una spec no puede aprobarse si no incluye al menos una de estas formas de verificación:
+
+- golden data, para lógica determinística
+- Given / When / Then, para flujos, UX o integración
+- una justificación explícita de no aplicabilidad, para documentación, infraestructura o cambios excepcionales
+
+---
+
+## 7. Decisiones cerradas
+
+Toda spec incluye una sección `§Decisiones cerradas` con esta tabla:
+
+```markdown
+## Decisiones cerradas
+
+| D-id | Decisión | Justificación | Versión |
+|---|---|---|---|
+| D1 | ... | ... | spec@1.0.0 |
+```
+
+Reglas:
+
+- Las decisiones son append-only dentro de una versión publicada.
+- No se edita una decisión ya publicada para cambiar su sentido.
+- Si una decisión se revierte, reemplaza o contradice, se crea una nueva decisión.
+- Si el cambio afecta contrato externo, corresponde bump `MAJOR`.
+
+Ejemplo:
+
+```markdown
+| D4 | Se reemplaza el formato CSV por JSON Lines. | El consumidor necesita streaming. Reemplaza D2 from spec@1.1.0. | spec@2.0.0 |
+```
+
+---
+
+## 8. Plan de implementación
+
+`plan.md` se deriva únicamente de una spec aprobada.
+
+Debe incluir como mínimo:
+
+```markdown
+---
+feature: <nombre-feature>
+artifact: plan
+version: X.Y.Z
+status: draft | approved | superseded | deprecated
+depends_on:
+  - spec@X.Y.Z
+  - adr-NNN # opcional
+---
+
+# Plan de implementación
+
+## 1. Contexto
+## 2. Alcance técnico
+## 3. Capas o componentes impactados
+## 4. Estrategia de implementación
+## 5. Estrategia de pruebas
+## 6. Riesgos y mitigaciones
+## 7. Hallazgos operativos
+```
+
+### 8.1 Criterios para aprobar el plan
+
+Un plan solo puede pasar a `approved` si declara:
+
+- componentes o capas impactadas
+- decisiones técnicas relevantes
+- riesgos conocidos y mitigaciones
+- estrategia de pruebas
+- dependencias externas
+- impacto en datos, configuración, seguridad o despliegue, si aplica
+- referencia exacta a la spec aprobada
+
+---
+
+## 9. Hallazgos operativos
+
+Cualquier bug, supuesto incorrecto, dependencia oculta o configuración no documentada descubierta durante la implementación debe registrarse en `plan.md §Hallazgos operativos` antes del fix.
+
+Plantilla:
+
+```markdown
+### H<N>.<M> Nombre del hallazgo
+
+- Síntoma:
+- Causa raíz:
+- Fix verificado:
+- Evidencia:
+- Impacto en contrato: none | patch | minor | major
+```
+
+Reglas:
+
+- Si el hallazgo no cambia contrato, se documenta y se corrige dentro del mismo release.
+- Si cambia comportamiento retrocompatible, requiere bump `MINOR` de la spec.
+- Si cambia contrato externo, requiere bump `MAJOR` de la spec.
+- Si genera una decisión nueva o revierte una decisión existente, debe agregarse una nueva decisión D-numerada en la spec.
+
+---
+
+## 10. Tasks verificables
+
+`tasks.md` se deriva únicamente de un plan aprobado.
+
+Debe incluir como mínimo:
+
+```markdown
+---
+feature: <nombre-feature>
+artifact: tasks
+version: X.Y.Z
+status: draft | approved | superseded | deprecated
+depends_on:
+  - spec@X.Y.Z
+  - plan@X.Y.Z
+---
+
+# Tasks
+
+| ID | Task | Criterio de aceptación relacionado | Estado | Evidencia |
+|---|---|---|---|---|
+| T1 | ... | AC-001 | todo | ... |
+```
+
+Estados permitidos por task:
+
+```text
+todo | in_progress | done | blocked | skipped
+```
+
+### 10.1 Criterios para aprobar tasks
+
+`tasks.md` solo puede aprobarse si:
+
+- cada task es accionable
+- cada task tiene criterio de verificación
+- cada task referencia un criterio de aceptación, hallazgo o decisión
+- el orden de ejecución es claro
+- las tasks no incluyen trabajo fuera del scope de la spec y el plan
+
+---
+
+## 11. Versionado semántico
+
+Cada `spec`, `plan` y `tasks` declara una versión independiente en formato `MAJOR.MINOR.PATCH`.
+
+Adicionalmente, el feature tiene un `release` global en `feature.yaml`.
+
+### 11.1 Versiones de artefactos
+
+```yaml
+version: X.Y.Z
+```
+
+Reglas:
+
+| Tipo de cambio | Bump |
+|---|---|
+| Aclaración de intención original, redacción, ejemplos o wording | `PATCH` |
+| Cambio interno sin modificar contrato externo | `PATCH` |
+| Comportamiento nuevo retrocompatible | `MINOR` |
+| Cambio de contrato externo, API, schema, formato de respuesta o reversión de decisión publicada | `MAJOR` |
+
+### 11.2 Versión global del feature
+
+La versión global del feature representa un release cerrado compuesto por versiones exactas de `spec`, `plan` y `tasks`.
+
+Ejemplo:
+
+```yaml
+feature: order-parser
+release: 1.2.0
+status: released
+artifacts:
+  spec: 2.0.0
+  plan: 2.1.0
+  tasks: 2.1.3
+```
+
+### 11.3 Relación entre versiones
+
+- `spec`, `plan` y `tasks` pueden versionar independientemente.
+- `plan` siempre depende de una versión exacta de `spec`.
+- `tasks` siempre depende de versiones exactas de `spec` y `plan`.
+- Una nueva `MAJOR` de la spec obliga a revisar y publicar nuevas versiones compatibles de plan y tasks.
+- El snapshot se guarda bajo la versión global del feature, no bajo la versión individual de la spec.
+
+---
+
+## 12. Encabezados obligatorios
+
+### 12.1 `feature.yaml`
+
+```yaml
+feature: <nombre-feature>
+release: X.Y.Z
+status: draft | approved | in_progress | implemented | verified | released | deprecated
+artifacts:
+  spec: X.Y.Z
+  plan: X.Y.Z
+  tasks: X.Y.Z
+last_updated: YYYY-MM-DD
+```
+
+### 12.2 `spec.md`
+
+```markdown
+---
+feature: <nombre-feature>
+artifact: spec
+version: X.Y.Z
+status: draft | approved | superseded | deprecated
+depends_on:
+  - adr-NNN # opcional
+---
+```
+
+### 12.3 `plan.md`
+
+```markdown
+---
+feature: <nombre-feature>
+artifact: plan
+version: X.Y.Z
+status: draft | approved | superseded | deprecated
+depends_on:
+  - spec@X.Y.Z
+  - adr-NNN # opcional
+---
+```
+
+### 12.4 `tasks.md`
+
+```markdown
+---
+feature: <nombre-feature>
+artifact: tasks
+version: X.Y.Z
+status: draft | approved | superseded | deprecated
+depends_on:
+  - spec@X.Y.Z
+  - plan@X.Y.Z
+---
+```
+
+---
+
+## 13. Snapshot inmutable
+
+Una versión se archiva en:
+
+```text
+/FEATURES/<nombre-feature>/versions/v<release>/
+```
+
+El snapshot debe incluir:
+
+```text
+feature.yaml
+spec.md
+plan.md
+tasks.md
+CHANGELOG.md
+manifest.yaml
+evidencias/
+```
+
+`manifest.yaml` debe declarar:
+
+```yaml
+feature: <nombre-feature>
+release: X.Y.Z
+created_at: YYYY-MM-DD
+artifacts:
+  spec: X.Y.Z
+  plan: X.Y.Z
+  tasks: X.Y.Z
+status_at_snapshot: released
+evidence:
+  - evidencias/<archivo-o-carpeta>
+```
+
+Reglas:
+
+- El snapshot se crea solo después de la verificación.
+- El contenido bajo `versions/` es inmutable.
+- Modificar un snapshot requiere justificación explícita en PR.
+- Un cambio posterior debe crear una nueva versión, no editar el snapshot previo.
+
+---
+
+## 14. Definition of Done
+
+Un release solo puede cerrarse cuando se cumplen todos los puntos aplicables.
+
+### 14.1 DoD común
+
+- Spec aprobada.
+- Plan aprobado.
+- Tasks aprobadas.
+- Todas las tasks requeridas en estado `done` o justificadas como `skipped`.
+- Criterios de aceptación verificados uno a uno.
+- Tests automatizados verdes cuando aplique.
+- Hallazgos operativos registrados y resueltos o explicitados.
+- `CHANGELOG.md` actualizado.
+- Snapshot inmutable creado en `versions/vX.Y.Z/`.
+- `feature.yaml` marcado como `released`.
+
+### 14.2 DoD por tipo de feature
+
+| Tipo de feature | Evidencia requerida |
+|---|---|
+| Lógica determinística | Unit tests + golden data con valores exactos |
+| API o integración | Tests de contrato, integración o evidencia equivalente |
+| UX o flujo end-to-end | E2E, screenshots, grabación o logs de sesión |
+| Infraestructura | Plan/apply, dry-run, logs de despliegue o validación equivalente |
+| Documentación | Revisión del contenido y evidencia de consistencia |
+| Hotfix | Reproducción del bug, fix verificado y prueba de no regresión razonable |
+
+La regla de E2E con datos reales aplica cuando el feature depende de integración, UX, API o flujo operativo real. No se exige para lógica pura, documentación o cambios donde no exista un entorno real aplicable. En esos casos debe existir una justificación explícita en `plan.md`.
+
+---
+
+## 15. CHANGELOG
+
+Todo cambio publicado se registra en `CHANGELOG.md` siguiendo el estilo de Keep a Changelog.
+
+Formato recomendado:
+
+```markdown
+# CHANGELOG
+
+## [1.2.0] - YYYY-MM-DD
+
+### Added
+- ...
+
+### Changed
+- ...
+
+### Fixed
+- ...
+
+### Operational findings
+- H1.1: ...
+
+### Evidence
+- evidencias/v1.2.0/test-report.txt
+```
+
+Reglas:
+
+- El changelog registra releases globales del feature.
+- Debe incluir resumen de hallazgos relevantes.
+- Debe referenciar evidencia cuando aplique.
+
+---
+
+## 16. ADRs cross-feature
+
+Las decisiones que trascienden un feature viven en:
+
+```text
+/docs/adrs/ADR-NNN-titulo.md
+```
+
+Una ADR se crea solo cuando la decisión cumple al menos uno de estos criterios:
+
+- afecta convenciones globales del framework base: naming, schema, auth, eventos, protocolo, observabilidad, seguridad o despliegue
+- sería duplicada textualmente en dos o más specs
+
+La herencia natural entre features no obliga a crear una ADR.
+
+### 16.1 Formato mínimo de ADR
+
+```markdown
+# ADR-NNN: Título
+
+## Estado
+proposed | accepted | superseded | deprecated
+
+## Contexto
+
+## Decisión
+
+## Consecuencias
+
+## Features afectados
+- FEATURES/<feature-a>/spec.md
+- FEATURES/<feature-b>/spec.md
+```
+
+### 16.2 Reglas para PRs con ADR
+
+La regla general es no mezclar múltiples features en una rama o PR.
+
+Excepción controlada:
+
+- Un PR de ADR cross-feature puede tocar `/docs/adrs/` y referencias `depends_on` de múltiples specs.
+- Ese PR no debe incluir implementación funcional de múltiples features.
+- La implementación derivada de la ADR debe ir en PRs separados por feature.
+
+---
+
+## 17. Flujo de hotfix
+
+Si una solicitud no permite seguir el flujo completo por urgencia operativa, se usa un feature tipo hotfix.
+
+Ubicación:
+
+```text
+/FEATURES/hotfix-<descripcion-corta>/
+```
+
+Requisitos mínimos:
+
+- `spec.md` con síntoma, comportamiento esperado y criterio de validación.
+- `plan.md` con causa probable, estrategia de fix y riesgo.
+- `tasks.md` con pasos mínimos verificables.
+- evidencia de reproducción o validación.
+- changelog actualizado.
+- snapshot al cierre.
+
+Reglas:
+
+- El hotfix no elimina la necesidad de documentación; solo permite una documentación más compacta.
+- Si el hotfix cambia contrato externo, requiere bump `MAJOR` del feature afectado o una nueva spec compatible.
+- Si el hotfix pertenece claramente a un feature existente, debe referenciarlo.
+
+---
+
+## 18. Reglas para GitHub Copilot
+
+Cuando se solicite trabajar en un feature, Copilot debe:
+
+1. Verificar si el feature ya existe en `/FEATURES`.
+2. Si no existe, proponer o crear un nombre en `kebab-case`.
+3. Crear la estructura base del feature.
+4. Crear o actualizar `feature.yaml`.
+5. Crear o actualizar `spec.md` primero.
+6. Bloquear implementación hasta que `spec.md` esté en `status: approved`.
+7. Crear o actualizar `plan.md` desde la spec aprobada.
+8. Bloquear tasks hasta que `plan.md` esté en `status: approved`.
+9. Crear o actualizar `tasks.md` desde el plan aprobado.
+10. Bloquear implementación hasta que `tasks.md` esté en `status: approved`.
+11. Marcar `feature.yaml` como `approved`.
+12. Implementar únicamente las tasks aprobadas.
+13. Registrar hallazgos operativos a medida que aparezcan.
+14. Actualizar versiones cuando un hallazgo o cambio lo exija.
+15. Ejecutar pruebas y recolectar evidencia.
+16. Marcar `feature.yaml` como `verified` cuando la DoD esté satisfecha.
+17. Actualizar `CHANGELOG.md`.
+18. Crear snapshot en `versions/vX.Y.Z/`.
+19. Marcar `feature.yaml` como `released`.
+
+Si una solicitud no calza en el modelo spec → plan → tasks, Copilot debe clasificarla como una de estas opciones antes de actuar:
+
+- feature normal
+- hotfix
+- documentación
+- ADR cross-feature
+- mantenimiento técnico
+
+Si no puede clasificarla con la información disponible, debe pedir aclaración antes de codificar.
+
+---
+
+## 19. Reglas de ramas y PRs
+
+Reglas generales:
+
+- No mezclar implementación de múltiples features en una misma rama o PR.
+- Cada PR debe referenciar:
+  - feature
+  - release global
+  - versión de spec
+  - versión de plan
+  - versión de tasks
+  - tasks resueltas
+  - evidencias relevantes
+
+Formato recomendado de descripción de PR:
+
+```markdown
+## Feature
+FEATURES/<nombre-feature>
+
+## Release
+vX.Y.Z
+
+## Artefactos
+- spec@X.Y.Z
+- plan@X.Y.Z
+- tasks@X.Y.Z
+
+## Tasks resueltas
+- T1
+- T2
+
+## Evidencia
+- evidencias/vX.Y.Z/...
+
+## Hallazgos operativos
+- H1.1
+```
+
+---
+
+## 20. Skills obligatorios del proyecto
+
+Estos skills son la base operativa del proyecto. Copilot debe invocarlos cuando aplique:
+
+- `grill-me`: usar para stress-testear una idea, diseño o plan antes de comprometerlo a spec. Sirve para resolver ambigüedades sin tocar documentación.
+- `grill-with-docs`: usar para presionar la spec antes de aprobarla. Toda nueva spec o cambio `MAJOR` pasa por una sesión de grilling. Las decisiones resultantes se documentan inline en la spec o en ADRs si son cross-feature.
+- `tdd`: usar al implementar lógica determinística. Primero se escribe el test con valor exacto; luego el código de producción. Se rechazan tests débiles que solo validan estructura superficial.
+
+---

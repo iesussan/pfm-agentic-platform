@@ -1,0 +1,42 @@
+{
+  "function_result": {
+    "listPods": "listPodsWidget",
+    "describePod": "describePodWidget",
+    "getPodLogs": "getPodLogsWidget",
+    "getPodEvents": "getPodEventsWidget",
+    "listNodes": "listNodesWidget",
+    "describeNode": "describeNodeWidget",
+    "getNodeEvents": "getNodeEventsWidget",
+    "listDeployments": "listDeploymentsWidget",
+    "describeDeployment": "describeDeploymentWidget",
+    "getDeploymentEvents": "getDeploymentEventsWidget",
+    "listServices": "listServicesWidget",
+    "describeService": "describeServiceWidget",
+    "getServiceEvents": "getServiceEventsWidget",
+    "listIngresses": "listIngressesWidget",
+    "describeIngress": "describeIngressWidget",
+    "getIngressEvents": "getIngressEventsWidget",
+    "listCertificates": "listCertificatesWidget",
+    "describeCertificate": "describeCertificateWidget"
+  },
+  "mcp_server_tool_result": {
+    "listPods": "listPodsWidget",
+    "describePod": "describePodWidget",
+    "getPodLogs": "getPodLogsWidget",
+    "getPodEvents": "getPodEventsWidget",
+    "listNodes": "listNodesWidget",
+    "describeNode": "describeNodeWidget",
+    "getNodeEvents": "getNodeEventsWidget",
+    "listDeployments": "listDeploymentsWidget",
+    "describeDeployment": "describeDeploymentWidget",
+    "getDeploymentEvents": "getDeploymentEventsWidget",
+    "listServices": "listServicesWidget",
+    "describeService": "describeServiceWidget",
+    "getServiceEvents": "getServiceEventsWidget",
+    "listIngresses": "listIngressesWidget",
+    "describeIngress": "describeIngressWidget",
+    "getIngressEvents": "getIngressEventsWidget",
+    "listCertificates": "listCertificatesWidget",
+    "describeCertificate": "describeCertificateWidget"
+  }
+}

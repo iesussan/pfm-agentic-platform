@@ -1,0 +1,22 @@
+<div class="w-full h-full flex flex-col bg-gray-900 rounded-md overflow-hidden">
+
+  <!-- Header -->
+  <div class="bg-gray-800 border-b border-gray-700/50 text-gray-100 px-4 py-3 flex items-center gap-2 shrink-0">
+    <i class="fas fa-plus-circle text-teal-400"></i>
+    <span class="font-bold text-sm" i18n="@@new-conversation-header-title">Nueva Conversación</span>
+  </div>
+
+  <!-- Chat Messages -->
+  <div class="flex-1 min-h-0">
+    <app-chat-messages
+      [messages]="messages()"
+      [streamingText]="streamingText()"
+      [isStreaming]="isStreaming()"
+      [errorMessage]="errorMessage()"
+      inputPlaceholder="Escribe tu mensaje para iniciar una conversación... (Enter para enviar)"
+      (messageSent)="onMessageSent($event)">
+    </app-chat-messages>
+  </div>
+</div>
+
+

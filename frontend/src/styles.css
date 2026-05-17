@@ -1,0 +1,13 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@import "@fortawesome/fontawesome-free/css/all.min.css";
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+:root {
+  --color-miluca-primary: #0f172a;
+  --color-miluca-accent: #6366f1;
+}

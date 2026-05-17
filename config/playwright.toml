@@ -1,0 +1,68 @@
+# Playwright config — solo para suite E2E del feature qa-e2e@v0.1.0.
+#
+# Activación:
+#   MILUCA_CONFIG_PATH=$PWD/config/playwright.toml uv run uvicorn framework.api.server:app
+#
+# Lo único distinto de local.toml es:
+#   - [auth].resolver → framework.auth.test_resolver:resolve_test_user
+#
+# NUNCA usar en producción. La carga del módulo `test_resolver` aborta
+# con RuntimeError si [app].environment == "prod" (ADR-003 L3).
+
+[app]
+title       = "miluca API (playwright)"
+version     = "0.1.0"
+environment = "local"   # NUNCA "prod"
+log_level   = "INFO"
+
+[api]
+host                  = "0.0.0.0"
+port                  = 8000
+cors_allowed_origins  = ["http://localhost:4200", "http://127.0.0.1:4200"]
+
+[storage]
+backend               = "postgres"
+file_dir              = "./.local/data"
+postgres_dsn          = "postgresql://miluca:milucalocal@localhost:5432/miluca"
+postgres_auto_migrate = true
+enabled_providers     = ["checkpoint"]
+
+[blob]
+auth_mode         = "connection_string"
+account_url       = "http://127.0.0.1:10000/devstoreaccount1"
+container_pdfs    = "pdfs"
+connection_string = "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://127.0.0.1:10000/devstoreaccount1;"
+
+[foundry]
+auth_mode        = "managed_identity"
+project_endpoint = "https://aif-iqyjr6lqgxpea.services.ai.azure.com/api/projects/proj-iqyjr6lqgxpea"
+api_version      = "2025-01-01-preview"
+deployment_full  = "gpt-5.4"
+deployment_mini  = "gpt-5.4-mini"
+
+[auth]
+resolver = "framework.auth.test_resolver:resolve_test_user"
+
+# Google/Microsoft client IDs no se usan con test resolver, pero los
+# dejamos por compatibilidad de schema con la suite del backend.
+[auth.google]
+client_id = "test-resolver-no-google-needed"
+scopes    = "openid email profile"
+
+[auth.microsoft]
+tenant_id     = "00000000-0000-0000-0000-000000000000"
+app_client_id = "00000000-0000-0000-0000-000000000000"
+scopes        = "openid email profile"
+
+[workflows]
+[workflows.factories]
+echo = "workflows.echo.workflow:create_echo"
+
+[widgets]
+result_widgets_path = "result_widgets.json"
+
+[telemetry]
+otel_enabled              = false
+otel_exporter_endpoint    = ""
+otel_service_name         = "miluca-backend-test"
+otel_sample_rate          = 1.0

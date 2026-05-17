@@ -1,0 +1,89 @@
+[project]
+name = "miluca-backend"
+version = "0.1.0"
+description = "miluca — PFM agéntico (backend FastAPI + Microsoft Agent Framework)"
+requires-python = ">=3.13"
+dependencies = [
+    # --- Agent Framework ---
+    "agent-framework==1.2.2",
+    "agent-framework-azure-ai>=1.0.0rc6",
+    # --- Web framework ---
+    "fastapi>=0.135.0",
+    "uvicorn[standard]>=0.32",
+    "python-multipart>=0.0.9",
+    # --- Azure auth + storage ---
+    "azure-identity>=1.20",
+    "azure-storage-blob>=12.24",
+    # --- Data / Storage ---
+    "pydantic>=2.0",
+    "pydantic-settings>=2.6",
+    "psycopg[binary]>=3.1",
+    # --- Database Migrations ---
+    "alembic>=1.13",
+    "sqlalchemy>=2.0",
+    # --- HTTP / Networking ---
+    "httpx==0.28.1",
+    # --- Auth (used by feature auth-oauth) ---
+    "pyjwt[crypto]>=2.8",
+    "cachetools>=5.3",
+    # --- Observability ---
+    "opentelemetry-sdk>=1.27",
+    "opentelemetry-exporter-otlp>=1.27",
+    "structlog>=24.4",
+    # --- OpenAPI 3.2.0 tooling ---
+    "pyyaml>=6.0",
+    "openapi-spec-validator>=0.8.5",
+    # --- Utilities ---
+    "python-dotenv>=1.0",
+    # --- PDF parsing (used by feature analisis-pdf-bcp-visa, ya pinneado para que esté disponible) ---
+    "pdfplumber>=0.11",
+    "pypdf>=4.0",
+    # --- Data analysis ---
+    "pandas>=2.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "pytest-mock>=3.12",
+    "pytest-cov>=5.0",
+    "ruff>=0.4",
+    "vulture>=2.11",
+]
+
+[tool.uv]
+prerelease = "allow"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-m 'not eval_llm and not foundry_real and not integration'"
+markers = [
+    "foundry_real: opt-in tests que invocan Foundry real (requieren credenciales Azure)",
+    "eval_llm: opt-in evaluación LLM contra ground truth (F1, recall, accuracy)",
+    "integration: tests con Postgres real u otros servicios",
+]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 120
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "ERA", "BLE"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
+# observability-and-error-handling@0.1.0 PR 3 cerró la allowlist temporal.
+# Cualquier `except Exception` en framework DEBE llevar inline `# noqa: BLE001 -
+# <razón>` con justificación real, exc_info policy y typed classification.
+# La regla "cero deuda" prohíbe añadir nuevas entradas aquí sin ADR explícito.

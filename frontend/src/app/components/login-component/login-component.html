@@ -1,0 +1,49 @@
+<div class="min-h-screen flex flex-col bg-gradient-to-br from-slate-50 to-indigo-50">
+  <!-- Header -->
+  <header class="px-6 pt-12 pb-8 text-center">
+    <i class="fa-solid fa-coins text-5xl text-indigo-500"></i>
+    <h1 class="mt-4 text-3xl font-bold text-slate-900">miluca</h1>
+    <p class="mt-2 text-sm text-slate-600">Tu plata, entendida.</p>
+  </header>
+
+  <!-- Login card -->
+  <main class="flex-1 flex items-start justify-center px-6">
+    <div class="w-full max-w-sm bg-white rounded-2xl shadow-lg p-6 space-y-5">
+      <h2 class="text-lg font-semibold text-slate-900 text-center">Iniciar sesión</h2>
+      <p class="text-xs text-slate-500 text-center">
+        Usa Google o tu cuenta corporativa Microsoft del tenant configurado.
+      </p>
+
+      <!-- Google button (rendered by GIS SDK) -->
+      <div class="flex justify-center">
+        <div #googleBtn class="w-full"></div>
+      </div>
+
+      <!-- Divider -->
+      <div class="flex items-center gap-3">
+        <div class="flex-1 h-px bg-slate-200"></div>
+        <span class="text-xs text-slate-400">o</span>
+        <div class="flex-1 h-px bg-slate-200"></div>
+      </div>
+
+      <!-- Microsoft button (custom, dispara MSAL redirect) -->
+      <button
+        type="button"
+        class="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-full border border-slate-300 bg-white text-slate-800 text-sm font-medium hover:bg-slate-50 active:bg-slate-100 transition"
+        (click)="loginMicrosoft()"
+      >
+        <i class="fa-brands fa-microsoft text-blue-600"></i>
+        Continuar con Microsoft
+      </button>
+
+      <p class="text-[11px] text-slate-400 text-center pt-2">
+        ¿Sin Google ni cuenta corporativa? Crea una cuenta Google gratis en
+        <a class="underline" href="https://accounts.google.com/signup" target="_blank" rel="noopener">accounts.google.com</a>.
+      </p>
+    </div>
+  </main>
+
+  <footer class="text-center text-[11px] text-slate-400 py-4">
+    miluca · v0.1.0 · made in Perú
+  </footer>
+</div>

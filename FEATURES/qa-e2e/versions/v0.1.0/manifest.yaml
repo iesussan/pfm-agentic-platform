@@ -1,0 +1,29 @@
+feature: qa-e2e
+release: 0.1.0
+created_at: 2026-05-10
+artifacts:
+  spec: 0.1.0
+  plan: 0.1.0
+  tasks: 0.1.0
+status_at_snapshot: released
+evidence:
+  - evidencias/banner.log
+  - evidencias/guard-prod.log
+  - evidencias/capa2-smoke.log
+  - evidencias/run-full.log
+  - evidencias/test-list.txt
+change_summary: >
+  Suite Playwright E2E para gestion-pdfs@v0.1.0. Cubre 20 de 25 criterios
+  vía 22 escenarios en 9 archivos spec. Test resolver pluggable activado
+  por config/playwright.toml con 4 capas defense-in-depth activas (ADR-003);
+  L5-L6 documentadas como deuda. Runtime suite: 8.5s (<3 min target).
+  Backend tests: 92/92 pass. Playwright: 22/22 pass.
+related_decisions:
+  - D1-D12 (spec qa-e2e@0.1.0 §4)
+  - D13 (spec auth-oauth@0.1.2 §4)
+related_adrs:
+  - ADR-002-testing-strategy
+  - ADR-003-test-resolver-security
+related_features:
+  - auth-oauth@0.1.2
+  - gestion-pdfs@0.1.0

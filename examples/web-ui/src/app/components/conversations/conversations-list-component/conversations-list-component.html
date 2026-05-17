@@ -1,0 +1,100 @@
+<nav class="w-full h-full flex flex-col bg-gray-900 overflow-hidden">
+  <!-- Nueva Conversación -->
+  <div class="shrink-0 px-3 py-3 border-b border-gray-700/50" data-onboarding="new-conversation">
+    <a
+      [routerLink]="newConversationLink()"
+      routerLinkActive="ring-2 ring-teal-400"
+      [routerLinkActiveOptions]="{ exact: true }"
+      class="flex items-center gap-2 w-full px-4 py-2.5 rounded-lg bg-linear-to-r from-teal-600 to-cyan-600 text-white text-sm font-semibold shadow-sm hover:from-teal-700 hover:to-cyan-700 transition-all duration-200"
+    >
+      <i class="fas fa-plus-circle"></i>
+      <span i18n="@@conversations-list-new-conversation">Nueva Conversación</span>
+    </a>
+  </div>
+
+  <!-- Loading -->
+  @if (isLoading()) {
+    <div class="flex-1 flex flex-col items-center justify-center gap-3 py-10 text-gray-400">
+      <div class="w-12 h-12 rounded-full bg-gray-800 flex items-center justify-center">
+        <i class="fas fa-spinner fa-spin text-xl text-teal-400"></i>
+      </div>
+      <span class="text-sm" i18n="@@conversations-list-loading">Cargando conversaciones...</span>
+    </div>
+  }
+
+  <!-- Error -->
+  @else if (hasError()) {
+    <div class="flex-1 flex flex-col items-center justify-center gap-3 py-10 text-gray-400">
+      <div class="w-12 h-12 rounded-full bg-red-900/30 flex items-center justify-center">
+        <i class="fas fa-exclamation-triangle text-xl text-red-400"></i>
+      </div>
+      <span class="text-sm text-red-300" i18n="@@conversations-list-error">Error al cargar conversaciones</span>
+      <button
+        (click)="retry()"
+        [disabled]="isRetrying()"
+        class="flex items-center gap-2 mt-1 px-4 py-1.5 text-xs font-medium text-teal-400 hover:text-teal-300 bg-gray-800 hover:bg-gray-750 border border-gray-700 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        <i class="fas" [class.fa-redo-alt]="!isRetrying()" [class.fa-spinner]="isRetrying()" [class.fa-spin]="isRetrying()"></i>
+        @if (isRetrying()) {
+          <span i18n="@@conversations-list-retrying">Reintentando...</span>
+        } @else {
+          <span i18n="@@conversations-list-retry">Reintentar</span>
+        }
+      </button>
+    </div>
+  }
+
+  <!-- Empty -->
+  @else if (conversations().length === 0) {
+    <div class="flex-1 flex flex-col items-center justify-center gap-3 py-10 text-gray-400">
+      <div class="w-12 h-12 rounded-full bg-gray-800 flex items-center justify-center">
+        <i class="fas fa-comments text-xl text-gray-500"></i>
+      </div>
+      <span class="text-sm" i18n="@@conversations-list-empty">No tienes conversaciones aún</span>
+    </div>
+  }
+
+  <!-- List -->
+  @else {
+    <div class="flex-1 overflow-y-auto">
+      <ul class="divide-y divide-gray-800">
+        @for (conv of conversations(); track conv.session_id) {
+          <li>
+            <a
+              [routerLink]="[assistantBasePath(), conv.session_id]"
+              routerLinkActive="bg-teal-900/40 text-teal-400 font-semibold"
+              class="flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-teal-400 transition-all duration-200"
+            >
+              <i class="fas fa-comment-dots text-sm text-teal-500 shrink-0"></i>
+              <div class="flex flex-col min-w-0">
+                <span class="text-sm truncate">{{ conv.session_title }}</span>
+                <span class="text-xs text-gray-500 truncate">
+                  {{ conv.created_at | date:'short' }}
+                </span>
+              </div>
+            </a>
+          </li>
+        }
+      </ul>
+
+      <!-- Load more -->
+      @if (hasMore()) {
+        <div class="px-4 py-3 border-t border-gray-800">
+          <button
+            (click)="loadMore()"
+            [disabled]="isLoadingMore()"
+            class="w-full flex items-center justify-center gap-2 py-2 px-4 text-sm text-teal-400 hover:text-teal-300 hover:bg-gray-800 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            @if (isLoadingMore()) {
+              <i class="fas fa-spinner fa-spin"></i>
+              <span i18n="@@conversations-list-loading-more">Cargando...</span>
+            } @else {
+              <i class="fas fa-chevron-down"></i>
+              <span i18n="@@conversations-list-load-more">Cargar más</span>
+            }
+          </button>
+        </div>
+      }
+    </div>
+  }
+</nav>

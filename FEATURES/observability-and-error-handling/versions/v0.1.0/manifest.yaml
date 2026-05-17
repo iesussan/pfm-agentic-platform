@@ -1,0 +1,103 @@
+feature: observability-and-error-handling
+release: 0.1.0
+created_at: 2026-05-16
+status_at_snapshot: released
+artifacts:
+  spec: 0.1.3
+  plan: 0.1.7
+  tasks: 0.1.7
+  feature_yaml: 0.1.0
+  changelog: 0.1.0
+adr_root: ADR-004
+adr_status_at_snapshot: accepted
+fingerprints_sha256:
+  spec.md:        "819454155fda1b46e5889a91f73883e013f3a20faffbd3df903cb393685c6f22"
+  plan.md:        "0dadabc0c831e0ada455115aa090382ccd5ddad71276d7c3740092e56d7f2f73"
+  tasks.md:       "01af7963975ba804c2c46c00715979ff3695dfc74bfe03d7ce133c0a71dc08b6"
+  feature.yaml:   "484423ee2610ee50fb8c9c368ab9f1d6149435b00c10a51d4c5f7165ab9d2979"
+  CHANGELOG.md:   "0489c9fe412c3468cc2977ee4365719eb66f4414e92feef294000b230d17b705"
+suite_baseline_at_snapshot:
+  passed: 391
+  failed: 0
+  deselected: 3
+acceptance_criteria_full:
+  - AC1
+  - AC2
+  - AC3
+  - AC4
+  - AC5
+  - AC6
+  - AC7
+  - AC8
+  - AC9
+  - AC10
+  - AC11
+  - AC12
+  - AC13
+  - AC14
+  - AC15
+decisions:
+  - D1
+  - D2
+  - D3
+  - D4
+  - D5
+  - D6
+  - D7
+findings_closed:
+  - BUG-1
+  - BUG-2
+  - "GAP-A..V"
+  - "GAP-W/X/Y"
+  - "GAP-MM/PP/QQ/RR"
+  - "GAP-AA/BB/GG/SS/TT"
+  - "GAP-UU/VV/WW/XX/YY/ZZ/AAA"
+  - GAP-BBB
+  - CONCERN-1
+  - CONCERN-3
+  - H-2.1
+  - H-2.2
+  - H-2.3
+  - H-2.7
+  - H-2.8
+  - H-2.9
+  - H-2.10
+  - H-2.11
+  - H-2.12
+  - H-2.13
+  - H-2.14
+  - H-2.15
+  - H-2.16
+  - RD13-1
+  - RD13-2
+  - RD13-3
+  - RD13-4
+findings_future:
+  - CONCERN-2
+  - CONCERN-4
+  - "CONCERN-5(a)"
+evidence:
+  pr1:
+    - evidencias/pr1/grep_except_exception_baseline.txt
+    - evidencias/pr1/pytest_framework_verbose.txt
+    - evidencias/pr1/pytest_full_suite.txt
+    - evidencias/pr1/ruff_ble_framework.txt
+  pr2:
+    - evidencias/pr2/app_error_rename.txt
+    - evidencias/pr2/auth_classification
+    - evidencias/pr2/cleanup_ble
+    - evidencias/pr2/log_salt_enforcement
+    - evidencias/pr2/migration_health
+    - evidencias/pr2/mount_failures
+    - evidencias/pr2/reconciliacion_d6
+    - evidencias/pr2/t2_10_t2_3_t2_11_ac1_ble_cleanup.txt
+    - evidencias/pr2/t2_16_users_repo_data_corruption.txt
+  pr3:
+    - evidencias/pr3/pr3_ac5_6_8_12_close.txt
+  legacy_root:
+    - evidencias/t2_7_oauth_resolver_classify.txt
+    - evidencias/t2_8_d6_external_validators.txt
+    - evidencias/t2_9_test_resolver_classify.txt
+    - evidencias/t2_15_oauth_resolver_config.txt
+ship_notes: |
+  Feature transversal cerrado en un único release 0.1.0. Implementa la capability cross-feature de observabilidad y manejo tipado de excepciones para todo backend/src/framework/. 3 PRs: PR 1 foundations, PR 2 hardening (analisis-pdf-bcp-visa + framework auth), PR 3 framework hardening (SSE envelope + cero allowlist + 4-criteria audit). Sin alias backward-compat introducidos. ADR-004 promovido a accepted post-SHIP.

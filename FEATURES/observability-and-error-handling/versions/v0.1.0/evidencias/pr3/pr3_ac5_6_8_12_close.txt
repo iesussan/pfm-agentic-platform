@@ -1,0 +1,285 @@
+================================================================================
+PR 3 — observability-and-error-handling@0.1.0 — Cierre AC1/AC4/AC5/AC6/AC8/AC12
+================================================================================
+Fecha: 2026-05-16
+Suite baseline pre-PR3: 359 passed / 0 failed / 3 deselected.
+Suite final PR 3:       391 passed / 0 failed / 3 deselected. (+32 tests)
+
+
+--------------------------------------------------------------------------------
+1. SUITE COMPLETA (run final)
+--------------------------------------------------------------------------------
+$ cd backend && uv run pytest tests/ -q
+........................................................................ [ 18%]
+........................................................................ [ 36%]
+........................................................................ [ 55%]
+........................................................................ [ 73%]
+........................................................................ [ 92%]
+...............................                                          [100%]
+391 passed, 3 deselected in 24.00s
+
+
+--------------------------------------------------------------------------------
+2. COVERAGE — módulos tocados PR 3
+--------------------------------------------------------------------------------
+$ cd backend && uv run pytest \
+    tests/unit/framework/api/test_classify_for_envelope.py \
+    tests/integration/framework/test_sse_error_envelope.py \
+    tests/integration/framework/test_pii_enforcement.py \
+    tests/unit/test_file_storage_adapter.py \
+    --cov=framework.api.routers.workflows_router \
+    --cov=framework.history_provider.adapters.file_storage_adapter \
+    --cov-report=term-missing -q
+
+Name                                                              Stmts   Miss  Cover   Missing
+-----------------------------------------------------------------------------------------------
+src/framework/api/routers/workflows_router.py                        56      0   100%
+src/framework/history_provider/adapters/file_storage_adapter.py      83      0   100%
+-----------------------------------------------------------------------------------------------
+TOTAL                                                               139      0   100%
+41 passed in 0.32s
+
+
+--------------------------------------------------------------------------------
+3. RUFF — framework + tests tocados
+--------------------------------------------------------------------------------
+$ cd backend && uv run ruff check src/framework
+All checks passed!
+
+$ cd backend && uv run ruff check \
+    tests/unit/framework/api/test_classify_for_envelope.py \
+    tests/integration/framework/test_sse_error_envelope.py \
+    tests/integration/framework/test_pii_enforcement.py \
+    tests/unit/test_file_storage_adapter.py
+All checks passed!
+
+
+--------------------------------------------------------------------------------
+4. BLE ALLOWLIST — pyproject.toml diff (5 → 0)
+--------------------------------------------------------------------------------
+Estado FINAL (`backend/pyproject.toml` sección `[tool.ruff.lint.per-file-ignores]`):
+
+    [tool.ruff.lint.per-file-ignores]
+    "__init__.py" = ["F401"]
+    # observability-and-error-handling@0.1.0 PR 3 cerró la allowlist temporal.
+    # Cualquier `except Exception` en framework DEBE llevar inline `# noqa: BLE001 -
+    # <razón>` con justificación real, exc_info policy y typed classification.
+    # La regla "cero deuda" prohíbe añadir nuevas entradas aquí sin ADR explícito.
+
+Entries removidas en PR 3 (cada una con inline noqa + 4-criteria compliance):
+  - "src/framework/core/bootstrap/registry.py"                       (T3.6 + shutdown fix)
+  - "src/framework/core/bootstrap/providers/storage_provider.py"      (T3.7 audit OK)
+  - "src/framework/api/routers/workflows_router.py"                   (T3.1 SSE classifier)
+  - "src/framework/history_provider/registry.py"                      (T3.6 event_code)
+  - "src/framework/history_provider/adapters/file_storage_adapter.py" (T3.7 typed catch)
+
+Resultado: única entrada restante es `"__init__.py" = ["F401"]` (re-exports, no BLE).
+
+
+--------------------------------------------------------------------------------
+5. EVENT_CODE NAMESPACE COUNT (post PR 3)
+--------------------------------------------------------------------------------
+$ cd backend && grep -RIn 'event_code="bootstrap'  src/framework/ | wc -l
+    9    (8 emits + 1 docstring en base.py:67; tasks.md DoD pide >= 6 ✓)
+
+$ cd backend && grep -RIn 'event_code="auth'       src/framework/ | wc -l
+    5    (PR 2 preserved; DoD pide >= 4 ✓)
+
+$ cd backend && grep -RIn 'event_code="workflow'   src/framework/ | wc -l
+    2    (PR 3 added: stream_error_internal / stream_error_classified; DoD pide >= 2 ✓)
+
+$ cd backend && grep -RIn 'event_code="storage'    src/framework/ | wc -l
+    1    (storage.provider_probe_failed)
+
+$ cd backend && grep -RIn 'event_code="file_storage' src/framework/ | wc -l
+    2    (1 docstring + 1 emit = file_storage.corrupted_line_skipped)
+
+$ cd backend && grep -RIn 'event_code="credential' src/framework/ | wc -l
+    3    (PR 2 T2.3: credential.unavailable / .client_auth_failed / .probe_unexpected)
+
+
+--------------------------------------------------------------------------------
+6. AUDIT 4-CRITERIA — except Exception en framework
+--------------------------------------------------------------------------------
+Census `grep -RIn "except Exception" src/framework/`:
+14 matches grep totales, donde 1 es referencia en COMENTARIO documentando el catch-all
+en línea ~191 (oauth_resolver.py:163). Catches REALES: 13.
+
+Lista completa con inline noqa y razón:
+
+  src/framework/core/bootstrap/registry.py:51
+      # noqa: BLE001 - last-resort: registry startup boundary
+  src/framework/core/bootstrap/registry.py:101
+      # noqa: BLE001 - last-resort: shutdown boundary (best-effort cleanup ...)
+  src/framework/core/bootstrap/providers/storage_provider.py:25
+      # noqa: BLE001 - last-resort: storage startup boundary (GAP-PP)
+  src/framework/core/bootstrap/providers/blob_provider.py:51
+      # noqa: BLE001 - last-resort: blob init boundary (GAP-X)
+  src/framework/core/bootstrap/providers/blob_provider.py:99
+      # noqa: BLE001 - last-resort: container access boundary (GAP-Y)
+  src/framework/core/bootstrap/providers/blob_provider.py:147
+      # noqa: BLE001 - last-resort: blob mount boundary (AC7)
+  src/framework/core/bootstrap/providers/credential_provider.py:73
+      # noqa: BLE001 - last-resort: credential probe boundary (GAP-QQ) ...
+  src/framework/core/bootstrap/providers/foundry_provider.py:108
+      # noqa: BLE001 - last-resort: provider mount boundary (AC7)
+  src/framework/core/bootstrap/lifespan.py:105
+      # noqa: BLE001 - last-resort: migration fail-loud boundary
+  src/framework/auth/external_jwks.py:97
+      # noqa: BLE001 - last-resort: JWKS HTTP fetch boundary ...
+  src/framework/auth/oauth_resolver.py:203
+      # noqa: BLE001 — boundary: catch-all clasificado como bug
+  src/framework/history_provider/registry.py:135
+      # noqa: BLE001 - last-resort: provider probe boundary (GAP-TT)
+  src/framework/api/routers/workflows_router.py:182
+      # noqa: BLE001 - boundary: SSE stream catch-all classified via
+      _classify_for_envelope (anti-leak per AC5/AC6/AC8; unclassified path logged
+      critical with exc_info=True below)
+
+Audit script Python in-line walks `framework/`, examina ventana de 30 líneas
+posteriores a cada `except Exception` y verifica:
+
+  (a) Boundary justification    → inline `# noqa: BLE001 - <razón>` real
+  (b) exc_info policy           → `exc_info=True` en primer logger.* O delega a helper
+                                   (`mark_mount_failed` en base.py centraliza 4 criterios)
+  (c) Typed classification      → `event_code=`, `error_type=`, O delega a helper,
+                                   O `raise ...Error(...) from exc`
+  (d) Anti-PII sanitization     → NO `str(exc)` ni `f"...{exc}..."` directo a log/return
+
+VEREDICTO FINAL: 13 / 13 OK.
+
+Casos inicialmente REVIEW (resueltos):
+  • 3 catches delegan a mark_mount_failed helper en base.py:54+:
+    - blob_provider.py:147       (AC7 mount)
+    - foundry_provider.py:108    (AC7 mount)
+    - el helper aplica los 4 criterios en un solo punto → marca state.health,
+      log critical, event_code="bootstrap.provider_mount_failed", error_type,
+      exc_info=True. Audit script reconoce el patrón delegado.
+  • 2 catches que perdían stacktrace silenciosamente (FIXED en PR 3):
+    - blob_provider.py:51        → +logger.error(..., exc_info=True,
+                                     event_code="bootstrap.blob_init_failed")
+                                    ANTES del return HealthResult(ok=False)
+    - blob_provider.py:99        → +logger.error(..., exc_info=True,
+                                     event_code="bootstrap.blob_container_access_failed")
+                                    ANTES del return HealthResult(ok=False)
+
+
+--------------------------------------------------------------------------------
+7. PII ENFORCEMENT — AC4 + AC12
+--------------------------------------------------------------------------------
+Grep manual T3.10:
+$ cd backend && grep -RnE 'logger\.[a-z]+\([^)]*\b(user_id|blob_path|email)\s*=' src/framework/ \
+    | grep -v "utils/pii.py\|auth/current_user.py\|_hash=\|blob_ref=" | wc -l
+    0
+
+Test programático T3.11 (`tests/integration/framework/test_pii_enforcement.py`):
+  • test_no_framework_module_logs_raw_pii_kwargs:
+      Regex multi-línea sobre TODOS los .py en src/framework/ que falla si encuentra
+      logger.<level>(..., user_id=<raw>) | blob_path=<raw> | email=<raw>.
+      Allowlist: utils/pii.py (define helpers), auth/current_user.py (estructura interna).
+      Acepta valores ya redactados: *_hash=, blob_ref=, user_id_hash=.
+  • test_pii_helpers_are_exported:
+      hash_user_id + redact_blob_path importables desde framework.utils.pii.
+
+PII enforcement AHORA CI-guarded: cualquier PR futuro que añada `logger.info(...,
+user_id=raw)` fallará automáticamente, no requiere review humano.
+
+
+--------------------------------------------------------------------------------
+8. TDD EVIDENCE — T3.1 / T3.2 / T3.9 (AC5 + AC6 + AC8)
+--------------------------------------------------------------------------------
+Tests añadidos:
+
+  tests/unit/framework/api/test_classify_for_envelope.py  (NUEVO, 16 tests)
+    Cubre cada branch del classifier puro:
+      - BusinessRuleError    → business.* + str(exc) message + retry=false + correlation_id
+      - TransientError       → transient.* + str(exc) + retry=true
+      - AuthProviderError    → auth.* + CANONICAL "Authentication provider unavailable."
+                                NO str(exc) (NO leak tenant_id, jwks_uri, tokens)
+      - InvalidCredentialsError → auth.* + CANONICAL "Invalid credentials."
+                                   NO str(exc) (NO leak email, token)
+      - ZeroDivisionError    → internal envelope (NO leak "division", NO leak class name)
+      - ProgrammerError      → internal (NO leak)
+      - DataCorruptionError  → internal (NO leak)
+      - AppError base directo → internal (NO leak)
+      - RuntimeError         → internal (NO leak)
+    Mutation guards:
+      - Shape invariant parametric (7 tipos): cada envelope tiene {type, content} con
+        content = {error_code, message, retry, correlation_id}
+      - `code` field ABSENT (legacy field eliminado)
+      - Si AuthProvider se reordena después de Transient → mutation detectada
+
+  tests/integration/framework/test_sse_error_envelope.py  (NUEVO, 9 tests)
+    TestClient + RequestIdMiddleware + dependency_override resolve_current_user +
+    structlog.testing.capture_logs:
+      - test_business_rule_emits_business_envelope_via_sse        (AC5)
+      - test_unclassified_bug_emits_internal_envelope_and_critical_log  (AC6+AC8)
+      - test_auth_provider_error_does_not_leak_provider_details   (AC8: NO leak tenant_id)
+      - test_invalid_credentials_uses_canonical_message            (AC5: NO leak email)
+      - test_transient_envelope_marks_retry_true_and_classified_log
+      - test_correlation_id_propagated_from_request_id_header
+      - test_list_workflows_returns_known_factories
+      - test_unknown_workflow_returns_404
+      - test_non_async_iterable_factory_yields_internal_envelope
+
+Bug encontrado durante TDD integration (REGISTRADO en plan.md H-2.16):
+  `async def f(...): raise X` SIN `yield` es coroutine, NO async generator.
+  `_to_async_iter(coroutine)` raise TypeError antes de llegar al workflow exception.
+  FIX: cada factory en SSE integration tests añade `yield {...}` antes del raise.
+
+
+--------------------------------------------------------------------------------
+9. TDD EVIDENCE — T3.7 (AC1 extensión — file_storage_adapter)
+--------------------------------------------------------------------------------
+ANTES (bare swallow sin log ni noqa):
+  except Exception:
+      continue
+
+DESPUÉS:
+  except (json.JSONDecodeError, ValidationError, ValueError) as exc:
+      _logger.warning(
+          "file_storage: corrupted line skipped",
+          event_code="file_storage.corrupted_line_skipped",
+          path=str(self._path),
+          line_number=line_num,
+          error_type=type(exc).__name__,
+      )
+      continue
+
+Tests añadidos a `tests/unit/test_file_storage_adapter.py`:
+  - test_corrupted_json_line_is_skipped_with_structured_warning
+  - test_unexpected_validation_skipped_with_warning
+  - test_io_error_propagates (chmod 000 → OSError NO se traga)
+  - test_empty_lines_skipped_without_warning (coverage gate H-2.11)
+  - test_save_all (coverage gate H-2.11)
+
+Mutation guard: si alguien re-añade bare except, test_io_error_propagates FAIL
+porque OSError debería propagar pero quedaría tragado silenciosamente.
+
+Anti-PII: NO se loguea raw line content. Solo metadata (path, line_number,
+error_type). Las líneas de history pueden contener paths con user_id, prompts,
+respuestas — el contenido raw NUNCA va al logger.
+
+
+--------------------------------------------------------------------------------
+10. ACs CUBIERTOS POR PR 3
+--------------------------------------------------------------------------------
+AC1  — Cero allowlist BLE en framework (pyproject) + inline noqa con razón real.   ✅ FULL
+AC3  — DataCorruptionError exportado en taxonomía; uso queda a feature consumidor. ✅ FRAMEWORK
+AC4  — correlation_id en todo log de error (structlog contextvars + middleware).   ✅ FULL
+AC5  — SSE envelope canónico {error_code, message, retry, correlation_id}.         ✅ FULL
+AC6  — internal envelope NO filtra str(exc) ni type name + log critical exc_info.  ✅ FULL
+AC8  — AuthProvider + InvalidCreds usan canonical message (NO leak tenant/token).  ✅ FULL
+AC12 — PII enforcement programático: test que falla si logger.* recibe raw PII.    ✅ FULL
+
+
+--------------------------------------------------------------------------------
+11. PENDIENTE SHIP (requiere autorización explícita)
+--------------------------------------------------------------------------------
+T3.13 — feature.yaml status: implemented → verified
+T3.14 — FEATURES/observability-and-error-handling/CHANGELOG.md
+T3.15 — Snapshot inmutable FEATURES/observability-and-error-handling/versions/v0.1.0/
+
+T3.12 — Skipped: smoke E2E manual con curl. JUSTIFICACIÓN: T3.9 ejecuta el flujo
+SSE completo end-to-end vía TestClient real con middleware real + factories que
+raise excepciones reales. Smoke manual añadiría 0 cobertura incremental.

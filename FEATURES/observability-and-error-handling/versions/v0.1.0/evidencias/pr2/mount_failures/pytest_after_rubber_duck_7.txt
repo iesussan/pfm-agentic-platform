@@ -1,0 +1,21 @@
+============================= test session starts ==============================
+collecting ... collected 16 items
+
+tests/integration/framework/test_bootstrap_mount_failure.py::TestFoundryMountFailureMarksHealthDegraded::test_credential_missing_marks_health_degraded PASSED [  6%]
+tests/integration/framework/test_bootstrap_mount_failure.py::TestFoundryMountFailureMarksHealthDegraded::test_client_construction_raises_marks_health_degraded PASSED [ 12%]
+tests/integration/framework/test_bootstrap_mount_failure.py::TestFoundryMountFailureMarksHealthDegraded::test_client_construction_raises_logs_critical_with_event_code PASSED [ 18%]
+tests/integration/framework/test_bootstrap_mount_failure.py::TestFoundryMountFailureMarksHealthDegraded::test_happy_path_publishes_client_and_does_not_mark_health PASSED [ 25%]
+tests/integration/framework/test_bootstrap_mount_failure.py::TestBlobMountFailureMarksHealthDegraded::test_managed_identity_credential_missing_marks_health_degraded PASSED [ 31%]
+tests/integration/framework/test_bootstrap_mount_failure.py::TestBlobMountFailureMarksHealthDegraded::test_managed_identity_client_construction_raises_marks_degraded PASSED [ 37%]
+tests/integration/framework/test_bootstrap_mount_failure.py::TestBlobMountFailureMarksHealthDegraded::test_managed_identity_construction_raises_logs_critical PASSED [ 43%]
+tests/integration/framework/test_bootstrap_mount_failure.py::TestBlobMountFailureMarksHealthDegraded::test_connection_string_happy_path_publishes_client_without_marking_health PASSED [ 50%]
+tests/integration/framework/test_bootstrap_mount_failure.py::test_foundry_mount_partial_failure_resets_state_clients_to_none PASSED [ 56%]
+tests/integration/framework/test_bootstrap_mount_failure.py::test_registry_startup_exception_detail_is_sanitized PASSED [ 62%]
+tests/integration/framework/test_bootstrap_mount_failure.py::test_blob_startup_connection_string_init_error_detail_sanitized PASSED [ 68%]
+tests/integration/framework/test_bootstrap_mount_failure.py::test_blob_startup_container_access_failure_detail_sanitized PASSED [ 75%]
+tests/integration/framework/test_bootstrap_mount_failure.py::test_storage_provider_build_failure_detail_sanitized PASSED [ 81%]
+tests/integration/framework/test_bootstrap_mount_failure.py::test_credential_provider_probe_failure_detail_sanitized PASSED [ 87%]
+tests/integration/framework/test_bootstrap_mount_failure.py::test_workflow_provider_load_failure_errors_extra_sanitized PASSED [ 93%]
+tests/integration/framework/test_bootstrap_mount_failure.py::test_integration_foundry_mount_failure_readiness_503 PASSED [100%]
+
+============================== 16 passed in 1.26s ==============================
